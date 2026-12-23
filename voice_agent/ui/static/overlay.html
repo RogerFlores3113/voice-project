@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>voice-agent overlay</title>
+  <link rel="stylesheet" href="/static/overlay.css">
+</head>
+<body>
+  <main id="panel" class="panel" aria-label="voice-agent assistant">
+    <header class="header pywebview-drag-region" title="Drag to move">
+      <span id="mic-dot" class="mic-dot" aria-hidden="true"></span>
+      <span class="brand">voice-agent</span>
+      <span id="status" class="pill" data-state="idle" role="status" aria-live="polite">idle</span>
+      <span id="conn" class="conn" data-conn="connecting" title="Connecting…" aria-label="Connection: connecting"></span>
+      <button id="quit" class="quit" type="button" aria-label="Quit voice-agent" title="Quit voice-agent">&times;</button>
+    </header>
+
+    <button id="stop" class="stop" type="button" aria-label="Stop the agent (Escape)" title="Stop (Esc)">STOP</button>
+
+    <section class="transcript-wrap" aria-label="Transcript">
+      <div class="label">You said</div>
+      <div id="transcript" class="transcript" aria-live="polite" aria-atomic="true"><span class="muted">Hold the mic or type a request.</span></div>
+    </section>
+
+    <section id="current" class="current" aria-label="Current step" aria-live="polite" hidden>
+      <div id="current-label" class="label">Now</div>
+      <div id="current-summary" class="current-summary"></div>
+      <div id="current-preview" class="current-preview" hidden></div>
+      <div id="current-reason" class="current-reason"></div>
+    </section>
+
+    <section id="confirm" class="confirm" role="alertdialog" aria-modal="false"
+             aria-labelledby="confirm-title" aria-describedby="confirm-prompt" hidden>
+      <div id="confirm-title" class="confirm-title">Confirm action</div>
+      <p id="confirm-prompt" class="confirm-prompt"></p>
+      <details id="confirm-detail" class="confirm-detail" hidden>
+        <summary>Details</summary>
+        <pre id="confirm-detail-text" class="confirm-detail-text"></pre>
+      </details>
+      <div class="confirm-buttons">
+        <button id="confirm-yes" class="yes" type="button" aria-label="Yes, go ahead (Y key)">Yes <kbd>Y</kbd></button>
+        <button id="confirm-no" class="no" type="button" aria-label="No, don't do it (N key)">No <kbd>N</kbd></button>
+      </div>
+    </section>
+
+    <section class="log-wrap" aria-label="Recent steps">
+      <div class="label">Steps</div>
+      <ol id="log" class="log" aria-live="off"></ol>
+    </section>
+
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+    <footer class="footer">
+      <button id="mic" class="mic" type="button" aria-label="Hold to talk" aria-pressed="false" title="Hold to talk">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+          <path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/>
+        </svg>
+      </button>
+      <form id="text-form" class="text-form" autocomplete="off">
+        <label for="text-input" class="sr-only">Type a request</label>
+        <input id="text-input" type="text" maxlength="2000" placeholder="Type a request…" spellcheck="true">
+        <button id="send" type="submit" aria-label="Send typed request">Go</button>
+      </form>
+    </footer>
+  </main>
+  <script src="/static/overlay.js"></script>
+</body>
+</html>

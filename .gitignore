@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+dist/
+build/
+*.egg-info/
+data/
+tests/fixtures/audio/*.wav
+.coverage
+prove-evidence/

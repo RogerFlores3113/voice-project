@@ -1,0 +1,233 @@
+# Real-run proof on macOS (Apple Silicon runner): TextEdit and Terminal, AppleScript probe, `say`
+# for speech, faster-whisper speech in, screen recording, and a real local vision model.
+# Privacy (TCC) grants on hosted runners are best effort; audio goes through BlackHole when it
+# installs (best effort), else the "file" path. What it proves and the caveats: docs/CI.md.
+name: prove-macos
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Ollama vision model for the real-model run (small: the runner VM has no usable GPU for it)"
+        type: string
+        default: "qwen3-vl:2b"
+      fallback_model:
+        description: "Pulled when the first model cannot be"
+        type: string
+        default: "qwen2.5vl:3b"
+      scenarios:
+        description: "all, or a list like S1,S3,S8"
+        type: string
+        default: "all"
+      audio:
+        description: "auto = try BlackHole, use device if it shows up, else file"
+        type: choice
+        options: [auto, device, file]
+        default: auto
+      runner:
+        description: "Runner label (arm64: macos-15, macos-26, macos-latest)"
+        type: string
+        default: "macos-15"
+      run_ollama:
+        description: "Also run the real-model pass"
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prove-macos-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+env:
+  MODEL: ${{ inputs.model || 'qwen3-vl:2b' }}
+  FALLBACK_MODEL: ${{ inputs.fallback_model || 'qwen2.5vl:3b' }}
+  SCENARIOS: ${{ inputs.scenarios || 'all' }}
+  AUDIO_CHOICE: ${{ inputs.audio || 'auto' }}
+  RUN_OLLAMA: ${{ github.event_name == 'push' || inputs.run_ollama }}
+  OLLAMA_HOST: "127.0.0.1:11434"
+  OLLAMA_KEEP_ALIVE: "2h"
+  OLLAMA_NUM_PARALLEL: "1"
+  VA_OLLAMA__REQUEST_TIMEOUT_S: "900"
+  VA_OLLAMA__KEEP_ALIVE: "2h"
+  VA_SCREEN__MAX_IMAGE_SIDE: "768"
+  VA_AGENT__MAX_STEPS: "10"
+  VA_DEBUG__LOG_LEVEL: "DEBUG"
+  # mlx-whisper needs Metal, which hosted macOS VMs may not expose; faster-whisper runs on CPU.
+  VA_AUDIO__STT: "faster_whisper"
+  VA_UI__MENUBAR: "false"
+  HOMEBREW_NO_AUTO_UPDATE: "1"
+  HOMEBREW_NO_INSTALL_CLEANUP: "1"
+  PYTHONUNBUFFERED: "1"
+  PYTHONIOENCODING: "utf-8"
+
+jobs:
+  prove:
+    name: prove (macOS)
+    runs-on: ${{ inputs.runner || 'macos-15' }}
+    timeout-minutes: 240
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Paths
+        run: |
+          echo "OLLAMA_MODELS=$RUNNER_TEMP/ollama-models" >> "$GITHUB_ENV"
+          echo "EVIDENCE=$GITHUB_WORKSPACE/evidence" >> "$GITHUB_ENV"
+          mkdir -p "$GITHUB_WORKSPACE/evidence"
+          sw_vers; uname -m; system_profiler SPDisplaysDataType | grep -E "Resolution|Metal|Chipset" || true
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install voice-agent (pip install -e .[mac])
+        run: |
+          python --version
+          python -m pip install -U pip
+          # faster-whisper: see VA_AUDIO__STT above. "prove" is listed for forward compatibility.
+          python -m pip install -e ".[mac,dev,prove]" faster-whisper
+          voice-agent --version
+
+      - name: ffmpeg
+        run: |
+          command -v ffmpeg >/dev/null || brew install ffmpeg
+          ffmpeg -hide_banner -version | head -n1
+
+      - name: Privacy grants for the runner (best effort)
+        continue-on-error: true
+        run: |
+          bash scripts/macos_ci_tcc.sh "$(python -c 'import sys; print(sys.executable)')" \
+            "$(python -c 'import sys,os; print(os.path.realpath(sys.executable))')" "$(command -v ffmpeg)"
+
+      - name: BlackHole loopback audio (best effort)
+        if: env.AUDIO_CHOICE != 'file'
+        continue-on-error: true
+        run: |
+          brew install --cask blackhole-2ch
+          sudo killall coreaudiod || true
+          sleep 5
+          system_profiler SPAudioDataType | grep -i -A2 blackhole || echo "BlackHole not listed"
+
+      - uses: actions/cache/restore@v5
+        id: models-cache
+        with:
+          path: ${{ runner.temp }}/ollama-models
+          key: ollama-${{ runner.os }}-${{ env.MODEL }}-${{ env.FALLBACK_MODEL }}-v1
+
+      - name: Install Ollama (Homebrew) and pull the model
+        id: ollama
+        if: env.RUN_OLLAMA == 'true'
+        run: |
+          brew install ollama
+          mkdir -p "$OLLAMA_MODELS"
+          nohup ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          python scripts/ollama_models.py wait --timeout 120
+          ollama --version
+          chosen=$(python scripts/ollama_models.py ensure "$MODEL" --fallback "$FALLBACK_MODEL" | tail -n1)
+          echo "model=$chosen" >> "$GITHUB_OUTPUT"
+          python scripts/ollama_models.py list
+
+      - uses: actions/cache/save@v5
+        if: steps.ollama.outputs.model != '' && steps.models-cache.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/ollama-models
+          key: ollama-${{ runner.os }}-${{ env.MODEL }}-${{ env.FALLBACK_MODEL }}-v1
+
+      - uses: actions/cache@v5
+        with:
+          path: ~/.cache/huggingface
+          key: hf-${{ runner.os }}-stt-v1
+
+      - name: Audio path
+        id: audio
+        run: |
+          if [ "$AUDIO_CHOICE" = "auto" ]; then
+            path=$(python scripts/detect_audio_path.py -v)
+          else
+            path="$AUDIO_CHOICE"
+          fi
+          echo "audio path: $path"
+          echo "path=$path" >> "$GITHUB_OUTPUT"
+
+      - name: voice-agent doctor --json
+        run: |
+          voice-agent doctor --json | tee "$EVIDENCE/doctor.json" || echo "doctor reported problems (see doctor.json)"
+
+      - name: prove --model scripted
+        id: scripted
+        timeout-minutes: 60
+        run: |
+          set +e
+          voice-agent prove --model scripted --audio "${{ steps.audio.outputs.path }}" \
+            --scenarios "$SCENARIOS" --out "$EVIDENCE" --record --keep-going
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "prove scripted exit code: $code"
+
+      - name: prove --model ollama:${{ steps.ollama.outputs.model }}
+        id: real
+        if: steps.ollama.outputs.model != ''
+        timeout-minutes: 150
+        env:
+          VA_OLLAMA__VISION_MODEL: ${{ steps.ollama.outputs.model }}
+        run: |
+          set +e
+          voice-agent prove --model "ollama:${{ steps.ollama.outputs.model }}" --audio "${{ steps.audio.outputs.path }}" \
+            --scenarios "$SCENARIOS" --out "$EVIDENCE" --record --keep-going
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "prove ollama exit code: $code"
+
+      - name: Results page for this job
+        if: always()
+        run: |
+          voice-agent prove --report "$EVIDENCE" --results "$EVIDENCE/RESULTS-macos.md" \
+            || python -m voice_agent.prove.results --report "$EVIDENCE" --results "$EVIDENCE/RESULTS-macos.md" \
+            || echo "no results page (no evidence folder was written)"
+
+      - name: Collect service logs
+        if: always()
+        run: |
+          mkdir -p "$EVIDENCE/ci-logs"
+          cp "$RUNNER_TEMP/ollama.log" "$EVIDENCE/ci-logs/" 2>/dev/null || true
+          system_profiler SPAudioDataType > "$EVIDENCE/ci-logs/audio-devices.txt" 2>&1 || true
+          # What TCC actually holds for our clients (best effort; the system db needs sudo).
+          sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" \
+            "select service, client, auth_value from access where client like '%python%' or client like '%ffmpeg%' or client like '%provisioner%' or client like '%bash%';" \
+            2>&1 | tee "$EVIDENCE/ci-logs/tcc-system.txt" >/dev/null || true
+
+      - name: Job summary
+        if: always()
+        run: |
+          python scripts/ci_summary.py --evidence "$EVIDENCE" --results "$EVIDENCE/RESULTS-macos.md" \
+            --title "prove on macOS (${{ inputs.runner || 'macos-15' }})" \
+            --exit "scripted=${{ steps.scripted.outputs.code }}" \
+            --exit "ollama:${{ steps.ollama.outputs.model || 'not run' }}=${{ steps.real.outputs.code }}"
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: prove-macos-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Pass only if every prove run passed
+        if: always()
+        run: |
+          s="${{ steps.scripted.outputs.code }}"; r="${{ steps.real.outputs.code }}"
+          echo "scripted=${s:-did not run} ollama=${r:-did not run} (run_ollama=$RUN_OLLAMA)"
+          [ "$s" = "0" ] || exit 1
+          if [ "$RUN_OLLAMA" = "true" ]; then [ "$r" = "0" ] || exit 1; fi

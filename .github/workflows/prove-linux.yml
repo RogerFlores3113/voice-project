@@ -1,0 +1,221 @@
+# Real-run proof on Linux: Xvfb + openbox desktop, AT-SPI, PulseAudio virtual mic, mousepad and
+# xterm, espeak-ng + mbrola speech in, real STT, and a real local vision model on CPU.
+# What it proves and how to read the artifacts: docs/CI.md.
+name: prove-linux
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Ollama vision model for the real-model run (CPU-only runner: keep it small)"
+        type: string
+        default: "qwen3-vl:2b"
+      fallback_model:
+        description: "Pulled when the first model cannot be"
+        type: string
+        default: "qwen2.5vl:3b"
+      scenarios:
+        description: "all, or a list like S1,S3,S8"
+        type: string
+        default: "all"
+      audio:
+        description: "auto = device when the virtual mic is up, else file"
+        type: choice
+        options: [auto, device, file]
+        default: auto
+      runner:
+        description: "Runner label (ubuntu-24.04 matches the dev container)"
+        type: string
+        default: "ubuntu-24.04"
+      run_ollama:
+        description: "Also run the real-model pass"
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prove-linux-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+env:
+  MODEL: ${{ inputs.model || 'qwen3-vl:2b' }}
+  FALLBACK_MODEL: ${{ inputs.fallback_model || 'qwen2.5vl:3b' }}
+  SCENARIOS: ${{ inputs.scenarios || 'all' }}
+  AUDIO_CHOICE: ${{ inputs.audio || 'auto' }}
+  RUN_OLLAMA: ${{ github.event_name == 'push' || inputs.run_ollama }}
+  OLLAMA_HOST: "127.0.0.1:11434"
+  OLLAMA_KEEP_ALIVE: "2h"
+  OLLAMA_NUM_PARALLEL: "1"
+  # CPU inference is slow: generous timeouts, smaller screenshots, fewer steps per turn.
+  VA_OLLAMA__REQUEST_TIMEOUT_S: "900"
+  VA_OLLAMA__KEEP_ALIVE: "2h"
+  VA_SCREEN__MAX_IMAGE_SIDE: "768"
+  VA_AGENT__MAX_STEPS: "10"
+  VA_DEBUG__LOG_LEVEL: "DEBUG"
+  PYTHONUNBUFFERED: "1"
+  PYTHONIOENCODING: "utf-8"
+
+jobs:
+  prove:
+    name: prove (Linux)
+    runs-on: ${{ inputs.runner || 'ubuntu-24.04' }}
+    timeout-minutes: 240
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Paths
+        run: |
+          echo "OLLAMA_MODELS=$RUNNER_TEMP/ollama-models" >> "$GITHUB_ENV"
+          echo "EVIDENCE=$GITHUB_WORKSPACE/evidence" >> "$GITHUB_ENV"
+          mkdir -p "$GITHUB_WORKSPACE/evidence"
+
+      - name: System packages (Xvfb, openbox, PulseAudio, mousepad, xterm, espeak-ng, mbrola-us2, AT-SPI, ffmpeg)
+        run: bash scripts/linux_install_deps.sh
+
+      - name: Desktop, accessibility bus and virtual audio
+        env:
+          PROVE_LOG_DIR: ${{ runner.temp }}/desktop-logs
+        run: bash scripts/linux_desktop_up.sh "$RUNNER_TEMP/desktop.env"
+
+      - uses: actions/cache@v5
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ runner.os }}-${{ hashFiles('pyproject.toml') }}
+          restore-keys: pip-${{ runner.os }}-
+
+      # Ubuntu's own Python 3.12 with system site packages: pyatspi (AT-SPI) is only packaged by
+      # apt (python3-pyatspi), not on PyPI, so a setup-python interpreter could not import it.
+      - name: Install voice-agent (pip install -e .[desktop,audio,pocketsphinx])
+        run: |
+          python3 --version
+          python3 -m venv --system-site-packages .venv
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+          . .venv/bin/activate
+          python -m pip install -U pip
+          # "prove" is listed for forward compatibility; pip only warns if the extra is absent.
+          python -m pip install -e ".[desktop,audio,pocketsphinx,dev,prove]"
+          python -c "import pyatspi, sounddevice; print('pyatspi + sounddevice ok')"
+          voice-agent --version
+
+      - uses: actions/cache/restore@v5
+        id: models-cache
+        with:
+          path: ${{ runner.temp }}/ollama-models
+          key: ollama-${{ runner.os }}-${{ env.MODEL }}-${{ env.FALLBACK_MODEL }}-v1
+
+      - name: Install Ollama (official script) and pull the model
+        id: ollama
+        if: env.RUN_OLLAMA == 'true'
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          # Run our own server so models land in the cached folder.
+          sudo systemctl stop ollama 2>/dev/null || true
+          mkdir -p "$OLLAMA_MODELS"
+          nohup ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          python3 scripts/ollama_models.py wait --timeout 120
+          ollama --version
+          chosen=$(python3 scripts/ollama_models.py ensure "$MODEL" --fallback "$FALLBACK_MODEL" | tail -n1)
+          echo "model=$chosen" >> "$GITHUB_OUTPUT"
+          python3 scripts/ollama_models.py list
+
+      - uses: actions/cache/save@v5
+        if: steps.ollama.outputs.model != '' && steps.models-cache.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/ollama-models
+          key: ollama-${{ runner.os }}-${{ env.MODEL }}-${{ env.FALLBACK_MODEL }}-v1
+
+      - uses: actions/cache@v5
+        with:
+          path: ~/.cache/huggingface
+          key: hf-${{ runner.os }}-stt-v1
+
+      - name: Audio path
+        id: audio
+        run: |
+          if [ "$AUDIO_CHOICE" = "auto" ]; then
+            path=$(python scripts/detect_audio_path.py -v)
+          else
+            path="$AUDIO_CHOICE"
+          fi
+          echo "audio path: $path"
+          echo "path=$path" >> "$GITHUB_OUTPUT"
+
+      - name: voice-agent doctor --json
+        run: |
+          voice-agent doctor --json | tee "$EVIDENCE/doctor.json" || echo "doctor reported problems (see doctor.json)"
+
+      - name: prove --model scripted
+        id: scripted
+        timeout-minutes: 60
+        run: |
+          set +e
+          voice-agent prove --model scripted --audio "${{ steps.audio.outputs.path }}" \
+            --scenarios "$SCENARIOS" --out "$EVIDENCE" --record --keep-going
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "prove scripted exit code: $code"
+
+      - name: prove --model ollama:${{ steps.ollama.outputs.model }}
+        id: real
+        if: steps.ollama.outputs.model != ''
+        timeout-minutes: 150
+        env:
+          VA_OLLAMA__VISION_MODEL: ${{ steps.ollama.outputs.model }}
+        run: |
+          set +e
+          voice-agent prove --model "ollama:${{ steps.ollama.outputs.model }}" --audio "${{ steps.audio.outputs.path }}" \
+            --scenarios "$SCENARIOS" --out "$EVIDENCE" --record --keep-going
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "prove ollama exit code: $code"
+
+      - name: Results page for this job
+        if: always()
+        run: |
+          voice-agent prove --report "$EVIDENCE" --results "$EVIDENCE/RESULTS-linux.md" \
+            || python -m voice_agent.prove.results --report "$EVIDENCE" --results "$EVIDENCE/RESULTS-linux.md" \
+            || echo "no results page (no evidence folder was written)"
+
+      - name: Collect service logs
+        if: always()
+        run: |
+          mkdir -p "$EVIDENCE/ci-logs"
+          cp "$RUNNER_TEMP/ollama.log" "$EVIDENCE/ci-logs/" 2>/dev/null || true
+          cp -r "$RUNNER_TEMP/desktop-logs" "$EVIDENCE/ci-logs/" 2>/dev/null || true
+          pactl list short sinks > "$EVIDENCE/ci-logs/pactl.txt" 2>&1 || true
+          pactl list short sources >> "$EVIDENCE/ci-logs/pactl.txt" 2>&1 || true
+
+      - name: Job summary
+        if: always()
+        run: |
+          python3 scripts/ci_summary.py --evidence "$EVIDENCE" --results "$EVIDENCE/RESULTS-linux.md" \
+            --title "prove on Linux (${{ inputs.runner || 'ubuntu-24.04' }})" \
+            --exit "scripted=${{ steps.scripted.outputs.code }}" \
+            --exit "ollama:${{ steps.ollama.outputs.model || 'not run' }}=${{ steps.real.outputs.code }}"
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: prove-linux-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Pass only if every prove run passed
+        if: always()
+        run: |
+          s="${{ steps.scripted.outputs.code }}"; r="${{ steps.real.outputs.code }}"
+          echo "scripted=${s:-did not run} ollama=${r:-did not run} (run_ollama=$RUN_OLLAMA)"
+          [ "$s" = "0" ] || exit 1
+          if [ "$RUN_OLLAMA" = "true" ]; then [ "$r" = "0" ] || exit 1; fi

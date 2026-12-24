@@ -151,6 +151,7 @@ jobs:
       - name: Pull the model
         id: ollama
         if: env.RUN_OLLAMA == 'true'
+        continue-on-error: true  # the scripted proof run does not need Ollama
         run: |
           pwsh -NoProfile -File scripts/ci_ollama_up.ps1 -TimeoutSeconds 120
           python scripts/ollama_models.py wait --timeout 120

@@ -9,8 +9,17 @@ if (-not $exe) { $exe = Join-Path $env:LOCALAPPDATA 'Programs\Ollama\ollama.exe'
 Write-Host "starting $exe serve"
 $log = Join-Path $env:RUNNER_TEMP 'ollama.log'
 $out = Join-Path $env:RUNNER_TEMP 'ollama.out.log'
-# cmd /c start keeps the server alive after this step's PowerShell exits.
-cmd /c start "ollama" /b "$exe" serve 1>> $out 2>> $log
+# Start the server through WMI so it is not part of this step's job object: the Actions runner
+# ends every process a step started when the step finishes. A WMI-created process does not inherit
+# this environment, so pass the settings on the command line.
+$vars = @('OLLAMA_MODELS', 'OLLAMA_HOST', 'OLLAMA_KEEP_ALIVE', 'OLLAMA_NUM_PARALLEL') |
+  Where-Object { [Environment]::GetEnvironmentVariable($_) } |
+  ForEach-Object { "set `"$_=$([Environment]::GetEnvironmentVariable($_))`"" }
+$setPart = if ($vars) { ($vars -join ' && ') + ' && ' } else { '' }
+$cmdLine = "cmd.exe /c $setPart`"$exe`" serve 1>>`"$out`" 2>>`"$log`""
+Write-Host "command: $cmdLine"
+$r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $cmdLine; CurrentDirectory = $env:RUNNER_TEMP }
+Write-Host "Win32_Process.Create returned $($r.ReturnValue), pid $($r.ProcessId)"
 $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
 while ((Get-Date) -lt $deadline) {
   if (Test-Ollama) { Write-Host 'Ollama is answering'; exit 0 }

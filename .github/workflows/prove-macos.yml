@@ -128,6 +128,7 @@ jobs:
       - name: Install Ollama (Homebrew) and pull the model
         id: ollama
         if: env.RUN_OLLAMA == 'true'
+        continue-on-error: true  # the scripted proof run does not need Ollama
         run: |
           brew install ollama
           mkdir -p "$OLLAMA_MODELS"

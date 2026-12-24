@@ -116,6 +116,7 @@ jobs:
       - name: Install Ollama (official script) and pull the model
         id: ollama
         if: env.RUN_OLLAMA == 'true'
+        continue-on-error: true  # the scripted proof run does not need Ollama
         run: |
           curl -fsSL https://ollama.com/install.sh | sh
           # Run our own server so models land in the cached folder.

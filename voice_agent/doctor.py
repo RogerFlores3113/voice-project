@@ -187,6 +187,12 @@ class Doctor:
         self.rows.extend(res if isinstance(res, list) else [res])
 
     def _importable(self, mod: str) -> tuple[bool, str]:
+        if mod == "pyautogui" and self.importer is importlib.import_module:
+            # pyautogui imports mouseinfo, which sys.exit()s on Linux without tkinter: that ended
+            # `doctor` with no output on CI. Same guard the agent uses (actions/pgload.py).
+            from voice_agent.actions.pgload import guard_mouseinfo  # noqa: PLC0415
+
+            guard_mouseinfo(self.platform)
         try:
             self.importer(mod)
             return True, ""

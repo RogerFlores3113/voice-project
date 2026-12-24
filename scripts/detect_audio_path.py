@@ -4,7 +4,7 @@
 "device" needs a virtual microphone that the harness can play into:
   Linux    the PulseAudio source va_mic (scripts/linux_desktop_up.sh creates it)
   Windows  VB-Audio Virtual Cable ("CABLE Output" as a recording device)
-  macOS    BlackHole (an input and an output device named BlackHole)
+  macOS    BlackHole 2ch (its input and output devices)
 Anything else prints "file" (the WAV goes into the same speech to text without a device).
 
 --require-device exits 1 instead of printing "file". -v explains the decision on stderr.
@@ -56,9 +56,11 @@ def detect(verbose: bool = False) -> tuple[str, str]:
             return "device", "VB-Audio Virtual Cable present"
         return "file", "no VB-Audio Virtual Cable device"
     if plat == "darwin":
-        if _has(devs, "BlackHole", "in") and _has(devs, "BlackHole", "out"):
-            return "device", "BlackHole present"
-        return "file", "no BlackHole device"
+        # the harness plays into "BlackHole 2ch" and the agent records it (BlackHole 16ch, when
+        # present, is the speaker monitor, not the microphone)
+        if _has(devs, "BlackHole 2ch", "in") and _has(devs, "BlackHole 2ch", "out"):
+            return "device", "BlackHole 2ch present"
+        return "file", "no BlackHole 2ch device"
     return "file", f"unknown platform {plat}"
 
 

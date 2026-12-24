@@ -20,8 +20,10 @@ itself runs as administrator; the runtime says so when such a window comes forwa
 from __future__ import annotations
 
 import asyncio
+import collections
 import logging
 import sys
+import threading
 import time
 from collections.abc import Callable
 from types import ModuleType
@@ -36,6 +38,13 @@ INSTALL_HINT = "pip install 'voice-agent[desktop]'"
 #: playing the part of the user's keyboard, and are handled like real key presses. (A program
 #: that can inject input could type into any app anyway, so this opens nothing new.)
 HARNESS_TAG = 0x56414B31  # "VAK1"
+#: pynput's Windows hook only *queues* each event (the filter runs in the hook, the callbacks run
+#: later from the listener's message loop), so a tag must be matched to its own event, not read
+#: from "the last event seen": while the agent types, its untagged keys are hooked in between.
+#: Tagged events wait here per (virtual key, key up) until their callback runs, at most this long.
+TAG_TTL_S = 2.0
+WM_KEYUP, WM_SYSKEYUP = 0x0101, 0x0105
+VK_PACKET = 0xE7
 
 
 def load_keyboard() -> ModuleType | None:
@@ -174,7 +183,10 @@ class HotkeyManager:
         self._esc = TripleEscDetector(clock=clock)
         self.started = False
         self.platform = platform
-        self._last_extra = 0  # Windows: dwExtraInfo of the key event being handled
+        self._last_extra = 0  # Windows: dwExtraInfo of the last key event the hook saw
+        self._clock = clock
+        self._tags: dict[tuple[int | None, bool], collections.deque[float]] = {}
+        self._tag_lock = threading.Lock()
 
     # -- setup ---------------------------------------------------------------
     def _setup_keys(self, kb: Any) -> None:
@@ -245,15 +257,46 @@ class HotkeyManager:
         return key
 
     def _win32_filter(self, msg: Any, data: Any) -> bool:
-        """pynput's Windows hook filter: remember the event's dwExtraInfo, suppress nothing."""
+        """pynput's Windows hook filter: note harness-tagged events (by virtual key and direction,
+        see ``TAG_TTL_S``), suppress nothing."""
         try:
             self._last_extra = int(getattr(data, "dwExtraInfo", 0) or 0)
         except (TypeError, ValueError):
             self._last_extra = 0
+        if self._last_extra == HARNESS_TAG:
+            vk = getattr(data, "vkCode", None)
+            key = (int(vk) if isinstance(vk, int) else None, msg in (WM_KEYUP, WM_SYSKEYUP))
+            now = self._clock()
+            with self._tag_lock:
+                self._tags.setdefault(key, collections.deque()).append(now)
         return True
 
-    def _tagged(self) -> bool:
-        return self.platform == "win32" and self._last_extra == HARNESS_TAG
+    @staticmethod
+    def _vk_of(key: Any) -> int | None:
+        vk = getattr(key, "vk", None)
+        if vk is None:
+            vk = getattr(getattr(key, "value", None), "vk", None)
+        if vk is None and getattr(key, "char", None) is not None:
+            return VK_PACKET  # a unicode packet (pynput reports it with a char, no vk)
+        return vk if isinstance(vk, int) else None
+
+    def _take_tag(self, key: Any, up: bool) -> bool:
+        """Was this (injected) event sent by the proof harness? Consumes its tag."""
+        if self.platform != "win32":
+            return False
+        now = self._clock()
+        with self._tag_lock:
+            for k in list(self._tags):
+                q = self._tags[k]
+                while q and now - q[0] > TAG_TTL_S:
+                    q.popleft()
+                if not q:
+                    del self._tags[k]
+            q = self._tags.get((self._vk_of(key), up))
+            if q:
+                q.popleft()
+                return True
+        return False
 
     # -- listener callbacks (pynput thread) ---------------------------------------
     @property
@@ -262,7 +305,7 @@ class HotkeyManager:
         return self.started and (self._kill_hotkey is not None or bool(self.cfg.triple_esc_stops))
 
     def _on_press(self, key: Any, injected: bool = False) -> None:
-        if injected and not self._tagged():  # posted by us (pyautogui), not typed by the user
+        if injected and not self._take_tag(key, False):  # posted by us (pyautogui), not the user
             return
         if not injected and _posted_by_agent(key):  # X11: XTEST events carry no injected flag
             return
@@ -280,7 +323,7 @@ class HotkeyManager:
             log.exception("hotkey press handler failed")
 
     def _on_release(self, key: Any, injected: bool = False) -> None:
-        if injected and not self._tagged():
+        if injected and not self._take_tag(key, True):
             return
         try:
             if self._ptt_key is not None and same_key(key, self._ptt_key) and self._ptt_down:

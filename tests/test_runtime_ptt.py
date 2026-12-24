@@ -327,7 +327,8 @@ async def test_run_forever_serves_loopback_and_writes_ui_json(tmp_path, monkeypa
     assert not task.done(), task.exception() if task.done() else None
     ui = tmp_path / "ui.json"
     assert ui.exists()
-    assert stat.S_IMODE(os.stat(ui).st_mode) == 0o600
+    if os.name == "posix":  # Windows has no owner-only mode bits (the file lives in the user's profile)
+        assert stat.S_IMODE(os.stat(ui).st_mode) == 0o600
     assert rt.url.startswith("http://127.0.0.1:") and rt.token in rt.url
     base = rt.url.split("/?")[0]
     async with httpx.AsyncClient() as c:

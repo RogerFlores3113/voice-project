@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import sys
 from types import SimpleNamespace
 
 import numpy as np
@@ -138,6 +139,8 @@ def test_parent_pids_walks_until_init(monkeypatch) -> None:
     assert runtime_mod.parent_pids(lambda p: None) == [500]
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows registers its own ancestor pids "
+                    "(test_win_ui_runtime.test_register_cli_terminal_on_windows)")
 async def test_text_turn_registers_terminal_pids_on_macos(monkeypatch) -> None:
     tracker = macos.TargetTracker(self_pid=1)
     monkeypatch.setattr(macos, "TRACKER", tracker)
@@ -205,7 +208,8 @@ async def test_ptt_digital_silence_emits_notice_and_skips_stt() -> None:
     rt.ptt_release()
     await rt.wait_idle()
     assert rt.stt.calls == 0 and rt.agent.handled == []
-    assert any(e.data["message"] == runtime_mod.MSG_MIC_SILENCE for e in rt.bus.of_type("notice"))
+    expected = runtime_mod.MSG_MIC_SILENCE_WIN if sys.platform == "win32" else runtime_mod.MSG_MIC_SILENCE
+    assert any(e.data["message"] == expected for e in rt.bus.of_type("notice"))
     assert "Privacy & Security > Microphone" in runtime_mod.MSG_MIC_SILENCE
     assert rt.state == "idle"
 

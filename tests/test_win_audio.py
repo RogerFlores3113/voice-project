@@ -112,6 +112,18 @@ async def test_sapi_unavailable_raises_clearly():
         await tts.speak("hi")
 
 
+async def test_sapi_without_an_audio_device_says_so():
+    class NoSpeakers(FakeVoice):
+        def Speak(self, text, flags):  # noqa: N802
+            raise OSError(-2147200966, None, (None, None, None, 0, None))  # what comtypes raised in CI
+
+    tts = T.SapiTTS(factory=NoSpeakers, com_init=lambda: None)
+    with pytest.raises(RuntimeError, match="no audio output device|audio output device"):
+        await tts.speak("hi")
+    tts.close()
+    assert T._explain_sapi_error(ValueError("other")).args == ("other",)
+
+
 def test_powershell_tts_command_reads_text_from_stdin():
     t = T.PowerShellSpeechTTS(voice="Zi'ra", rate=200, binary="powershell.exe")
     cmd = t.build_command()

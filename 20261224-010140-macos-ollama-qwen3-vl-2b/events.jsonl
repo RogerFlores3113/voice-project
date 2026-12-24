@@ -1,0 +1,21 @@
+{"ts": 1798074101.696838, "type": "notice", "data": {"message": "Getting ready: checking Ollama, the model and the screen\u2026"}}
+{"ts": 1798074102.426419, "type": "notice", "data": {"message": "Loading the model into memory\u2026"}}
+{"ts": 1798074102.433436, "type": "notice", "data": {"message": "Loading the speech model\u2026"}}
+{"ts": 1798074117.0314739, "type": "notice", "data": {"message": "Speech model loaded."}}
+{"ts": 1798074126.8155131, "type": "notice", "data": {"message": "Model loaded."}}
+{"ts": 1798074126.818559, "type": "notice", "data": {"message": "Ready."}}
+{"ts": 1798074143.19404, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798074158.254335, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798074173.310876, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798074188.349046, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798074203.403784, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798074218.4286551, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798074233.468894, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798074290.303572, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798074293.261384, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798074294.853169, "type": "notice", "data": {"message": "The microphone recorded pure silence. Check microphone permission for your terminal app in System Settings > Privacy & Security > Microphone."}}
+{"ts": 1798074294.8533099, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798074320.8542788, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798074335.922691, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798074350.956058, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798074350.971224, "type": "state", "data": {"state": "idle"}}

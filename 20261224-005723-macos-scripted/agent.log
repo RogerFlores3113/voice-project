@@ -1,0 +1,29 @@
+2026-12-24 00:57:24,358 INFO voice_agent.hotkeys voice-agent-loop: Hotkeys: push-to-talk=alt_r kill=<ctrl>+<alt>+<cmd>+k triple-esc=True
+2026-12-24 00:57:24,359 INFO voice_agent.runtime voice-agent-loop: voice-agent overlay: http://127.0.0.1:49276/
+2026-12-24 00:57:24,612 INFO voice_agent.ui MainThread: Overlay window opened (pywebview)
+2026-12-24 00:57:25,343 INFO voice_agent.ui MainThread: Overlay window settings applied: sharing, spaces, accessory
+2026-12-24 00:57:39,835 INFO voice_agent.runtime voice-agent-loop: voice-agent ready
+2026-12-24 00:57:41,295 INFO voice_agent.prove voice-agent-loop: prove: S1 voice in -> STT -> act in a real app
+2026-12-24 00:57:56,345 INFO voice_agent.prove voice-agent-loop: prove: S1 -> error
+2026-12-24 00:57:56,346 INFO voice_agent.prove voice-agent-loop: prove: S2 answers about the screen without acting
+2026-12-24 00:58:11,399 INFO voice_agent.prove voice-agent-loop: prove: S2 -> error
+2026-12-24 00:58:11,400 INFO voice_agent.prove voice-agent-loop: prove: S3 confirmation, voice yes
+2026-12-24 00:58:26,467 INFO voice_agent.prove voice-agent-loop: prove: S3 -> error
+2026-12-24 00:58:26,469 INFO voice_agent.prove voice-agent-loop: prove: S4 confirmation, voice no
+2026-12-24 00:58:41,499 INFO voice_agent.prove voice-agent-loop: prove: S4 -> error
+2026-12-24 00:58:41,500 INFO voice_agent.prove voice-agent-loop: prove: S5 confirmation, no answer
+2026-12-24 00:58:56,540 INFO voice_agent.prove voice-agent-loop: prove: S5 -> error
+2026-12-24 00:58:56,542 INFO voice_agent.prove voice-agent-loop: prove: S6 kill hotkey stops typing
+2026-12-24 00:59:11,575 INFO voice_agent.prove voice-agent-loop: prove: S6 -> error
+2026-12-24 00:59:11,576 INFO voice_agent.prove voice-agent-loop: prove: S7 focus pin
+2026-12-24 00:59:26,606 INFO voice_agent.prove voice-agent-loop: prove: S7 -> error
+2026-12-24 00:59:26,607 INFO voice_agent.prove voice-agent-loop: prove: S8 speech to text accuracy
+2026-12-24 01:00:22,976 INFO voice_agent.prove voice-agent-loop: prove: S8 -> fail
+2026-12-24 01:00:22,978 INFO voice_agent.prove voice-agent-loop: prove: S9 spoken reply is real audio
+2026-12-24 01:00:27,782 WARNING voice_agent.audio.capture voice-agent-loop: The microphone recorded pure digital silence. On macOS this means Microphone permission is denied for the app that launched voice-agent (`voice-agent doctor`).
+2026-12-24 01:00:27,783 WARNING voice_agent.runtime voice-agent-loop: push-to-talk recording is pure digital silence (microphone permission?)
+2026-12-24 01:00:53,771 INFO voice_agent.prove voice-agent-loop: prove: S9 -> fail
+2026-12-24 01:00:53,771 INFO voice_agent.prove voice-agent-loop: prove: S10 the overlay is real and invisible to the agent
+2026-12-24 01:01:08,831 INFO voice_agent.prove voice-agent-loop: prove: S10 -> error
+2026-12-24 01:01:08,831 INFO voice_agent.prove voice-agent-loop: prove: S11 no answer leaves no side effects across a stop
+2026-12-24 01:01:23,901 INFO voice_agent.prove voice-agent-loop: prove: S11 -> error

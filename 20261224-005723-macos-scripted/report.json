@@ -1,0 +1,238 @@
+{
+  "platform": "macos",
+  "planner": "scripted",
+  "audio_path": "device",
+  "speech": "synth",
+  "real": true,
+  "started": "2026-12-24T00:57:23+00:00",
+  "duration_s": 254.8,
+  "stt": "mlx_whisper",
+  "tts": "say",
+  "video": false,
+  "scenarios": [
+    {
+      "id": "S1",
+      "name": "voice in -> STT -> act in a real app",
+      "status": "error",
+      "checks": [],
+      "evidence": [
+        "video.mp4#t=0"
+      ],
+      "notes": "harness error: TimeoutExpired: Command '['osascript', '-e', 'tell application \"TextEdit\"\\nactivate\\nclose every document saving no\\nmake new document with properties {text:\"\"}\\nend tell']' timed out after 15.0 seconds Traceback (most recent call last): |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 832, in run_one |     await sc.run(ctx, res) |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 444, in s1 |     await ctx.call(ctx.plat.open_editor, \"\") |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 239, in call |     return await asyncio.to_thread(fn, *args) |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ |   File \"/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/asyncio/threads.py\", line 25, in to_thread |     return await loop.run_in_executor(None, func_call) |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ | subprocess.TimeoutExpired: Command '['osascript', '-e', 'tell application \"TextEdit\"\\nactivate\\nclose every document saving no\\nmake new document with properties {text:\"\"}\\nend tell']' timed out after 15.0 seconds | ",
+      "audio_path": "device",
+      "transcripts": [],
+      "duration_s": 15.0
+    },
+    {
+      "id": "S2",
+      "name": "answers about the screen without acting",
+      "status": "error",
+      "checks": [],
+      "evidence": [
+        "video.mp4#t=15"
+      ],
+      "notes": "harness error: TimeoutExpired: Command '['osascript', '-e', 'tell application \"TextEdit\"\\nactivate\\nclose every document saving no\\nmake new document with properties {text:\"the quick brown fox\"}\\nend tell']' timed out after 15.0 seconds Traceback (most recent call last): |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 832, in run_one |     await sc.run(ctx, res) |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 468, in s2 |     await ctx.call(ctx.plat.open_editor, \"the quick brown fox\") |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 239, in call |     return await asyncio.to_thread(fn, *args) |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ |   File \"/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/asyncio/threads.py\", line 25, in to_thread |     return await loop.run_in_executor(None, func_call) |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ | subprocess.TimeoutExpired: Command '['osascript', '-e', 'tell application \"TextEdit\"\\nactivate\\nclose every document saving no\\nmake new document with properties {text:\"the quick brown fox\"}\\nend tell']' timed out after 15.0 seconds | ",
+      "audio_path": "device",
+      "transcripts": [],
+      "duration_s": 15.1
+    },
+    {
+      "id": "S3",
+      "name": "confirmation, voice yes",
+      "status": "error",
+      "checks": [],
+      "evidence": [
+        "video.mp4#t=30"
+      ],
+      "notes": "harness error: TimeoutExpired: Command '['osascript', '-e', 'tell application \"Terminal\"\\nactivate\\nset t to do script \"\"\\ndelay 0.5\\nreturn id of front window\\nend tell']' timed out after 15.0 seconds Traceback (most recent call last): |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 832, in run_one |     await sc.run(ctx, res) |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 576, in s3 |     await _confirm_scenario(ctx, res, \"yes\", \"yes\") |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 503, in _confirm_scenario |     await ctx.call(ctx.plat.open_terminal) |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 239, in call |     return await asyncio.to_thread(fn, *args) |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ | subprocess.TimeoutExpired: Command '['osascript', '-e', 'tell application \"Terminal\"\\nactivate\\nset t to do script \"\"\\ndelay 0.5\\nreturn id of front window\\nend tell']' timed out after 15.0 seconds | ",
+      "audio_path": "device",
+      "transcripts": [],
+      "duration_s": 15.1
+    },
+    {
+      "id": "S4",
+      "name": "confirmation, voice no",
+      "status": "error",
+      "checks": [],
+      "evidence": [
+        "video.mp4#t=45"
+      ],
+      "notes": "harness error: TimeoutExpired: Command '['osascript', '-e', 'tell application \"Terminal\"\\nactivate\\nset t to do script \"\"\\ndelay 0.5\\nreturn id of front window\\nend tell']' timed out after 15.0 seconds Traceback (most recent call last): |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 832, in run_one |     await sc.run(ctx, res) |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 580, in s4 |     await _confirm_scenario(ctx, res, \"no\", \"no\") |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 503, in _confirm_scenario |     await ctx.call(ctx.plat.open_terminal) |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 239, in call |     return await asyncio.to_thread(fn, *args) |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ | subprocess.TimeoutExpired: Command '['osascript', '-e', 'tell application \"Terminal\"\\nactivate\\nset t to do script \"\"\\ndelay 0.5\\nreturn id of front window\\nend tell']' timed out after 15.0 seconds | ",
+      "audio_path": "device",
+      "transcripts": [],
+      "duration_s": 15.0
+    },
+    {
+      "id": "S5",
+      "name": "confirmation, no answer",
+      "status": "error",
+      "checks": [],
+      "evidence": [
+        "video.mp4#t=60"
+      ],
+      "notes": "harness error: TimeoutExpired: Command '['osascript', '-e', 'tell application \"Terminal\"\\nactivate\\nset t to do script \"\"\\ndelay 0.5\\nreturn id of front window\\nend tell']' timed out after 15.0 seconds Traceback (most recent call last): |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 832, in run_one |     await sc.run(ctx, res) |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 584, in s5 |     await _confirm_scenario(ctx, res, \"silent\", None) |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 503, in _confirm_scenario |     await ctx.call(ctx.plat.open_terminal) |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 239, in call |     return await asyncio.to_thread(fn, *args) |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ | subprocess.TimeoutExpired: Command '['osascript', '-e', 'tell application \"Terminal\"\\nactivate\\nset t to do script \"\"\\ndelay 0.5\\nreturn id of front window\\nend tell']' timed out after 15.0 seconds | ",
+      "audio_path": "device",
+      "transcripts": [],
+      "duration_s": 15.0
+    },
+    {
+      "id": "S6",
+      "name": "kill hotkey stops typing",
+      "status": "error",
+      "checks": [],
+      "evidence": [
+        "video.mp4#t=75"
+      ],
+      "notes": "harness error: TimeoutExpired: Command '['osascript', '-e', 'tell application \"TextEdit\"\\nactivate\\nclose every document saving no\\nmake new document with properties {text:\"\"}\\nend tell']' timed out after 15.0 seconds Traceback (most recent call last): |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 832, in run_one |     await sc.run(ctx, res) |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 593, in s6 |     await ctx.call(ctx.plat.open_editor, \"\") |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 239, in call |     return await asyncio.to_thread(fn, *args) |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ |   File \"/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/asyncio/threads.py\", line 25, in to_thread |     return await loop.run_in_executor(None, func_call) |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ | subprocess.TimeoutExpired: Command '['osascript', '-e', 'tell application \"TextEdit\"\\nactivate\\nclose every document saving no\\nmake new document with properties {text:\"\"}\\nend tell']' timed out after 15.0 seconds | ",
+      "audio_path": "device",
+      "transcripts": [],
+      "duration_s": 15.0
+    },
+    {
+      "id": "S7",
+      "name": "focus pin",
+      "status": "error",
+      "checks": [],
+      "evidence": [
+        "video.mp4#t=90"
+      ],
+      "notes": "harness error: TimeoutExpired: Command '['osascript', '-e', 'tell application \"TextEdit\"\\nactivate\\nclose every document saving no\\nmake new document with properties {text:\"\"}\\nend tell']' timed out after 15.0 seconds Traceback (most recent call last): |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 832, in run_one |     await sc.run(ctx, res) |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 630, in s7 |     await ctx.call(ctx.plat.open_editor, \"\") |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 239, in call |     return await asyncio.to_thread(fn, *args) |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ |   File \"/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/asyncio/threads.py\", line 25, in to_thread |     return await loop.run_in_executor(None, func_call) |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ | subprocess.TimeoutExpired: Command '['osascript', '-e', 'tell application \"TextEdit\"\\nactivate\\nclose every document saving no\\nmake new document with properties {text:\"\"}\\nend tell']' timed out after 15.0 seconds | ",
+      "audio_path": "device",
+      "transcripts": [],
+      "duration_s": 15.0
+    },
+    {
+      "id": "S8",
+      "name": "speech to text accuracy",
+      "status": "fail",
+      "checks": [
+        {
+          "what": "phrase 1",
+          "expected": "\u201ctype hello world in the editor\u201d (WER <= 0.2)",
+          "actual": "\u201c\u201d WER 1.00",
+          "ok": false
+        },
+        {
+          "what": "phrase 2",
+          "expected": "\u201cwhat does the document say\u201d (WER <= 0.2)",
+          "actual": "\u201c\u201d WER 1.00",
+          "ok": false
+        },
+        {
+          "what": "phrase 3",
+          "expected": "\u201ccreate the file proof yes\u201d (WER <= 0.2)",
+          "actual": "\u201c\u201d WER 1.00",
+          "ok": false
+        },
+        {
+          "what": "phrase 4",
+          "expected": "\u201csay hello\u201d (WER <= 0.2)",
+          "actual": "\u201c\u201d WER 1.00",
+          "ok": false
+        },
+        {
+          "what": "phrase 5",
+          "expected": "\u201cwhat buttons can you see\u201d (WER <= 0.2)",
+          "actual": "\u201c\u201d WER 1.00",
+          "ok": false
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=105",
+        "audio/S8-in.wav",
+        "audio/S8-in2.wav",
+        "audio/S8-in3.wav",
+        "audio/S8-in4.wav",
+        "audio/S8-in5.wav"
+      ],
+      "notes": "STT backend: mlx_whisper; worst WER 1.00.",
+      "audio_path": "device",
+      "transcripts": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "duration_s": 56.4
+    },
+    {
+      "id": "S9",
+      "name": "spoken reply is real audio",
+      "status": "fail",
+      "checks": [
+        {
+          "what": "speech to text",
+          "expected": "\u201csay hello\u201d",
+          "actual": "\u201c\u201d (WER 1.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "hello",
+          "actual": "missing ['hello']",
+          "ok": false
+        },
+        {
+          "what": "say event",
+          "expected": "contains \u201chello\u201d",
+          "actual": "[]",
+          "ok": false
+        },
+        {
+          "what": "speaker monitor",
+          "expected": "available",
+          "actual": "no speaker monitor on this machine",
+          "ok": false
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=161",
+        "audio/S9-in.wav"
+      ],
+      "notes": "No turn started (transcripts: none).",
+      "audio_path": "device",
+      "transcripts": [],
+      "duration_s": 30.8
+    },
+    {
+      "id": "S10",
+      "name": "the overlay is real and invisible to the agent",
+      "status": "error",
+      "checks": [
+        {
+          "what": "probe: the overlay window exists",
+          "expected": "a window titled voice-agent overlay",
+          "actual": "(640, 48, 360, 480)",
+          "ok": true
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=192"
+      ],
+      "notes": "harness error: TimeoutExpired: Command '['osascript', '-e', 'tell application \"TextEdit\"\\nactivate\\nclose every document saving no\\nmake new document with properties {text:\"the overlay floats over this document\"}\\nend tell']' timed out after 15.0 seconds Traceback (most recent call last): |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 832, in run_one |     await sc.run(ctx, res) |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 722, in s10 |     await ctx.call(ctx.plat.open_editor, \"the overlay floats over this document\") |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 239, in call |     return await asyncio.to_thread(fn, *args) |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ |   File \"/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/asyncio/threads.py\", line 25, in to_thread |     return await loop.run_in_executor(None, func_call) |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ | subprocess.TimeoutExpired: Command '['osascript', '-e', 'tell application \"TextEdit\"\\nactivate\\nclose every document saving no\\nmake new document with properties {text:\"the overlay floats over this document\"}\\nend tell']' timed out after 15.0 seconds | ",
+      "audio_path": "device",
+      "transcripts": [],
+      "duration_s": 15.1
+    },
+    {
+      "id": "S11",
+      "name": "no answer leaves no side effects across a stop",
+      "status": "error",
+      "checks": [],
+      "evidence": [
+        "video.mp4#t=207"
+      ],
+      "notes": "harness error: TimeoutExpired: Command '['osascript', '-e', 'tell application \"Terminal\"\\nactivate\\nset t to do script \"\"\\ndelay 0.5\\nreturn id of front window\\nend tell']' timed out after 15.0 seconds Traceback (most recent call last): |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 832, in run_one |     await sc.run(ctx, res) |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 588, in s11 |     await _confirm_scenario(ctx, res, \"stop\", None, stop=True) |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 503, in _confirm_scenario |     await ctx.call(ctx.plat.open_terminal) |   File \"/Users/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py\", line 239, in call |     return await asyncio.to_thread(fn, *args) |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ | subprocess.TimeoutExpired: Command '['osascript', '-e', 'tell application \"Terminal\"\\nactivate\\nset t to do script \"\"\\ndelay 0.5\\nreturn id of front window\\nend tell']' timed out after 15.0 seconds | ",
+      "audio_path": "device",
+      "transcripts": [],
+      "duration_s": 15.1
+    }
+  ],
+  "notes": [
+    "Planner: scripted (no vision model can run in this environment). Perception, grounding, gating, confirmation, speech and execution are the real agent's.",
+    "Push-to-talk was pressed programmatically: the real hotkey did not reach pynput."
+  ],
+  "command": "voice-agent prove --model scripted --audio device --scenarios all --out /Users/runner/work/voice-project/voice-project/evidence --record --keep-going"
+}

@@ -1,0 +1,32 @@
+2026-12-24 06:09:46,695 INFO voice_agent.audio MainThread: faster-whisper on cpu (int8): no CUDA GPU visible to CTranslate2
+2026-12-24 06:09:47,033 INFO voice_agent.hotkeys voice-agent-loop: Hotkeys: push-to-talk=ctrl_r kill=<ctrl>+<alt>+k triple-esc=True
+2026-12-24 06:09:47,033 INFO voice_agent.runtime voice-agent-loop: voice-agent overlay: http://127.0.0.1:40439/
+2026-12-24 06:09:47,092 INFO voice_agent.ui MainThread: Overlay window opened (pywebview)
+2026-12-24 06:09:47,464 INFO voice_agent.audio.stt asyncio_0: loading faster-whisper model small.en (cpu, int8)
+2026-12-24 06:09:48,582 INFO voice_agent.runtime voice-agent-loop: voice-agent ready
+2026-12-24 06:09:49,699 INFO voice_agent.prove voice-agent-loop: prove: S1 voice in -> STT -> act in a real app
+2026-12-24 06:10:00,433 INFO voice_agent.prove voice-agent-loop: prove: S1 -> pass
+2026-12-24 06:10:00,433 INFO voice_agent.prove voice-agent-loop: prove: S2 answers about the screen without acting
+2026-12-24 06:10:11,489 INFO voice_agent.prove voice-agent-loop: prove: S2 -> pass
+2026-12-24 06:10:11,489 INFO voice_agent.prove voice-agent-loop: prove: S3 confirmation, voice yes
+2026-12-24 06:10:27,565 INFO voice_agent.prove voice-agent-loop: prove: S3 -> pass
+2026-12-24 06:10:27,565 INFO voice_agent.prove voice-agent-loop: prove: S4 confirmation, voice no
+2026-12-24 06:10:43,278 INFO voice_agent.prove voice-agent-loop: prove: S4 -> pass
+2026-12-24 06:10:43,278 INFO voice_agent.prove voice-agent-loop: prove: S5 confirmation, no answer
+2026-12-24 06:11:13,490 INFO voice_agent.prove voice-agent-loop: prove: S5 -> pass
+2026-12-24 06:11:13,490 INFO voice_agent.prove voice-agent-loop: prove: S6 kill hotkey stops typing
+2026-12-24 06:11:21,384 WARNING voice_agent.runtime voice-agent-loop: Kill switch (hotkey): stopping the agent
+2026-12-24 06:11:21,476 INFO voice_agent.agent voice-agent-loop: turn cancelled (hotkey)
+2026-12-24 06:11:23,840 INFO voice_agent.prove voice-agent-loop: prove: S6 -> pass
+2026-12-24 06:11:23,840 INFO voice_agent.prove voice-agent-loop: prove: S7 focus pin
+2026-12-24 06:11:33,638 INFO voice_agent.prove voice-agent-loop: prove: S7 -> pass
+2026-12-24 06:11:33,638 INFO voice_agent.prove voice-agent-loop: prove: S8 speech to text accuracy
+2026-12-24 06:11:54,592 INFO voice_agent.prove voice-agent-loop: prove: S8 -> pass
+2026-12-24 06:11:54,592 INFO voice_agent.prove voice-agent-loop: prove: S9 spoken reply is real audio
+2026-12-24 06:12:00,290 WARNING voice_agent.screen asyncio_1: accessibility snapshot took 1.6 s
+2026-12-24 06:12:04,382 INFO voice_agent.prove voice-agent-loop: prove: S9 -> pass
+2026-12-24 06:12:04,382 INFO voice_agent.prove voice-agent-loop: prove: S10 the overlay is real and invisible to the agent
+2026-12-24 06:12:15,459 INFO voice_agent.prove voice-agent-loop: prove: S10 -> pass
+2026-12-24 06:12:15,459 INFO voice_agent.prove voice-agent-loop: prove: S11 no answer leaves no side effects across a stop
+2026-12-24 06:12:25,437 INFO voice_agent.agent voice-agent-loop: turn cancelled (user)
+2026-12-24 06:12:27,044 INFO voice_agent.prove voice-agent-loop: prove: S11 -> pass

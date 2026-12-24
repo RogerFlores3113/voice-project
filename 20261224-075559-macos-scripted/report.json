@@ -1,0 +1,21 @@
+{
+  "platform": "macos",
+  "planner": "scripted",
+  "audio_path": "device",
+  "speech": "synth",
+  "real": true,
+  "started": "2026-12-24T07:55:59+00:00",
+  "duration_s": 151.0,
+  "stt": "faster_whisper",
+  "tts": "say",
+  "video": false,
+  "scenarios": [],
+  "notes": [
+    "TextEdit was already running, so its own text settings apply (automatic capitalization or correction can change typed text); quit it before a run for exact text probes.",
+    "Script Editor was already running, so its own text settings apply (automatic capitalization or correction can change typed text); quit it before a run for exact text probes.",
+    "macOS permissions: responsible process /opt/hca/hosted-compute-agent; Accessibility not granted; Apple Events allowed for every target app.",
+    "Planner: scripted (no vision model can run in this environment). Perception, grounding, gating, confirmation, speech and execution are the real agent's.",
+    "Harness: the agent did not get ready (['Screen Recording permission not granted: System Settings > Privacy & Security > Screen & System Audio Recording, enable the app that launched voice-agent (Terminal, iTerm2, VS Code...; permissions attach to the launching app), then quit and reopen it. `voice-agent doctor --fix-permissions` opens the right pane.'])"
+  ],
+  "command": "voice-agent prove --model scripted --audio device --scenarios all --out /Users/runner/work/voice-project/voice-project/evidence --record --keep-going"
+}

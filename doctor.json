@@ -1,0 +1,119 @@
+{
+  "ok": false,
+  "checks": [
+    {
+      "name": "Python",
+      "status": "OK",
+      "detail": "3.12.10",
+      "fix": ""
+    },
+    {
+      "name": "Config",
+      "status": "OK",
+      "detail": "no unknown keys",
+      "fix": ""
+    },
+    {
+      "name": "Privacy (Ollama host)",
+      "status": "OK",
+      "detail": "screenshots stay on this machine",
+      "fix": ""
+    },
+    {
+      "name": "Ollama",
+      "status": "OK",
+      "detail": "reachable at http://127.0.0.1:11434 (1 models)",
+      "fix": ""
+    },
+    {
+      "name": "Model: qwen3-vl:8b",
+      "status": "FAIL",
+      "detail": "vision model not pulled",
+      "fix": "ollama pull qwen3-vl:8b (or use the installed qwen3-vl:2b-instruct: VA_OLLAMA__VISION_MODEL=qwen3-vl:2b-instruct, or vision_model in config.toml)"
+    },
+    {
+      "name": "Speech to text",
+      "status": "OK",
+      "detail": "faster_whisper importable (model small.en)",
+      "fix": ""
+    },
+    {
+      "name": "Text to speech",
+      "status": "OK",
+      "detail": "say available",
+      "fix": ""
+    },
+    {
+      "name": "Microphone",
+      "status": "OK",
+      "detail": "4 input device(s), e.g. Apple Virtual Sound Device",
+      "fix": ""
+    },
+    {
+      "name": "Microphone permission",
+      "status": "OK",
+      "detail": "granted",
+      "fix": ""
+    },
+    {
+      "name": "Global hotkeys (pynput)",
+      "status": "OK",
+      "detail": "importable",
+      "fix": ""
+    },
+    {
+      "name": "Input control (pyautogui)",
+      "status": "OK",
+      "detail": "importable",
+      "fix": ""
+    },
+    {
+      "name": "Screen capture (mss)",
+      "status": "OK",
+      "detail": "importable",
+      "fix": ""
+    },
+    {
+      "name": "Permissions go to",
+      "status": "OK",
+      "detail": "permissions attach to the launching app (Python: /Library/Frameworks/Python.framework/Versions/3.12/bin/python)",
+      "fix": ""
+    },
+    {
+      "name": "Accessibility permission",
+      "status": "FAIL",
+      "detail": "not granted",
+      "fix": "run `voice-agent doctor --fix-permissions`, or System Settings > Privacy & Security > Accessibility: enable the app that launches voice-agent (/Library/Frameworks/Python.framework/Versions/3.12/bin/python)"
+    },
+    {
+      "name": "Screen Recording permission",
+      "status": "FAIL",
+      "detail": "not granted",
+      "fix": "run `voice-agent doctor --fix-permissions`, or System Settings > Privacy & Security > Screen & System Audio Recording: enable the app that launches voice-agent (/Library/Frameworks/Python.framework/Versions/3.12/bin/python), then restart it"
+    },
+    {
+      "name": "Input Monitoring permission",
+      "status": "FAIL",
+      "detail": "not granted: push-to-talk and the kill hotkey will not work",
+      "fix": "run `voice-agent doctor --fix-permissions`, or System Settings > Privacy & Security > Input Monitoring: enable the app that launches voice-agent (/Library/Frameworks/Python.framework/Versions/3.12/bin/python)"
+    },
+    {
+      "name": "Automation permission",
+      "status": "OK",
+      "detail": "macOS asks once per target app (Mail, Music...) the first time a script runs: allow it",
+      "fix": ""
+    },
+    {
+      "name": "Overlay window (pywebview)",
+      "status": "OK",
+      "detail": "importable",
+      "fix": ""
+    },
+    {
+      "name": "Menu bar (rumps)",
+      "status": "OK",
+      "detail": "importable",
+      "fix": ""
+    }
+  ]
+}

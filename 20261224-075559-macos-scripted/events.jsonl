@@ -1,0 +1,4 @@
+{"ts": 1798098961.157302, "type": "notice", "data": {"message": "Getting ready: checking Ollama, the model and the screen\u2026"}}
+{"ts": 1798098961.252288, "type": "error", "data": {"message": "Screen Recording permission not granted: System Settings > Privacy & Security > Screen & System Audio Recording, enable the app that launched voice-agent (Terminal, iTerm2, VS Code...; permissions attach to the launching app), then quit and reopen it. `voice-agent doctor --fix-permissions` opens the right pane."}}
+{"ts": 1798098961.255229, "type": "notice", "data": {"message": "Accessibility is unavailable, so I'll work from the screenshot only (Accessibility permission not granted: System Settings > Privacy & Security > Accessibility, enable the app that launched voice-agent (Terminal, iTerm2, VS Code...; permissions attach to the launching app), then restart voice-agent)."}}
+{"ts": 1798099111.472794, "type": "state", "data": {"state": "idle"}}

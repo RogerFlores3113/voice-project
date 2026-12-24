@@ -1,0 +1,6 @@
+2026-12-24 07:58:33,541 INFO voice_agent.audio MainThread: faster-whisper on cpu (int8): macOS has no CUDA
+2026-12-24 07:58:33,772 INFO voice_agent.hotkeys voice-agent-loop: Hotkeys: push-to-talk=alt_r kill=<ctrl>+<alt>+<cmd>+k triple-esc=True
+2026-12-24 07:58:33,772 INFO voice_agent.runtime voice-agent-loop: voice-agent overlay: http://127.0.0.1:49292/
+2026-12-24 07:58:33,882 WARNING voice_agent.screen asyncio_0: Accessibility is unavailable, so I'll work from the screenshot only (Accessibility permission not granted: System Settings > Privacy & Security > Accessibility, enable the app that launched voice-agent (Terminal, iTerm2, VS Code...; permissions attach to the launching app), then restart voice-agent).
+2026-12-24 07:58:33,891 INFO voice_agent.ui MainThread: Overlay window opened (pywebview)
+2026-12-24 07:58:34,269 INFO voice_agent.ui MainThread: Overlay window settings applied: sharing, spaces, accessory

@@ -110,6 +110,8 @@ async def test_cancel_kills_running_process(spawn):
     await t.stop()
 
 
+@pytest.mark.skipif(sys.platform == "win32",
+                    reason="SayTTS is macOS-only; killing a POSIX shell's sleep is not reliable on Windows")
 async def test_stop_drops_queued_speech(spawn):
     s = spawn("exec sleep 30")
     t = SayTTS()

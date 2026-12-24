@@ -1,0 +1,2 @@
+
+(mousepad:7829): Mousepad-WARNING **: 15:44:23.217: Some 'autosave-*' files in directory '/home/runner/work/voice-project/voice-project/evidence/20261224-151219-linux-ollama-qwen3-vl-4b-instruct/tmp/home/data/Mousepad' do not correspond to any session backup anymore. They will not be deleted automatically: please do it manually to remove this warning.

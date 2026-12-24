@@ -1,0 +1,47 @@
+2026-12-24 07:58:17,123 INFO voice_agent.audio MainThread: faster-whisper on cpu (int8): no CUDA GPU visible to CTranslate2
+2026-12-24 07:58:17,507 INFO voice_agent.hotkeys voice-agent-loop: Hotkeys: push-to-talk=ctrl_r kill=<ctrl>+<alt>+k triple-esc=True
+2026-12-24 07:58:17,509 INFO voice_agent.runtime voice-agent-loop: voice-agent overlay: http://127.0.0.1:54433/
+2026-12-24 07:58:18,137 INFO voice_agent.ui MainThread: Overlay window opened (pywebview)
+2026-12-24 07:58:18,333 INFO voice_agent.ui Thread-2: Overlay window settings applied: exclude_from_capture, toolwindow, topmost
+2026-12-24 07:58:18,910 INFO voice_agent.audio.stt asyncio_1: loading faster-whisper model small.en (cpu, int8)
+2026-12-24 07:58:32,068 INFO voice_agent.runtime voice-agent-loop: voice-agent ready
+2026-12-24 07:58:32,183 WARNING voice_agent.runtime voice-agent-loop: could not speak 'Ready.': SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))
+2026-12-24 07:58:34,750 INFO voice_agent.prove voice-agent-loop: prove: S1 voice in -> STT -> act in a real app
+2026-12-24 08:01:45,814 WARNING voice_agent.agent voice-agent-loop: TTS failed: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))
+2026-12-24 08:01:47,610 INFO voice_agent.prove voice-agent-loop: prove: S1 -> pass
+2026-12-24 08:01:47,610 INFO voice_agent.prove voice-agent-loop: prove: S2 answers about the screen without acting
+2026-12-24 08:03:13,144 WARNING voice_agent.agent voice-agent-loop: TTS failed: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))
+2026-12-24 08:03:14,316 INFO voice_agent.prove voice-agent-loop: prove: S2 -> pass
+2026-12-24 08:03:14,317 INFO voice_agent.prove voice-agent-loop: prove: S3 confirmation, voice yes
+2026-12-24 08:05:52,703 WARNING voice_agent.confirm voice-agent-loop: TTS failed while confirming: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))
+2026-12-24 08:07:18,506 WARNING voice_agent.agent voice-agent-loop: TTS failed: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))
+2026-12-24 08:07:20,183 INFO voice_agent.prove voice-agent-loop: prove: S3 -> pass
+2026-12-24 08:07:20,183 INFO voice_agent.prove voice-agent-loop: prove: S4 confirmation, voice no
+2026-12-24 08:10:02,662 WARNING voice_agent.confirm voice-agent-loop: TTS failed while confirming: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))
+2026-12-24 08:10:06,519 WARNING voice_agent.agent voice-agent-loop: TTS failed: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))
+2026-12-24 08:10:08,221 INFO voice_agent.prove voice-agent-loop: prove: S4 -> pass
+2026-12-24 08:10:08,223 INFO voice_agent.prove voice-agent-loop: prove: S5 confirmation, no answer
+2026-12-24 08:12:55,479 WARNING voice_agent.confirm voice-agent-loop: TTS failed while confirming: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))
+2026-12-24 08:13:15,483 WARNING voice_agent.agent voice-agent-loop: TTS failed: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))
+2026-12-24 08:13:17,190 INFO voice_agent.prove voice-agent-loop: prove: S5 -> pass
+2026-12-24 08:13:17,192 INFO voice_agent.prove voice-agent-loop: prove: S6 kill hotkey stops typing
+2026-12-24 08:14:52,994 WARNING voice_agent.runtime voice-agent-loop: Kill switch (hotkey): stopping the agent
+2026-12-24 08:14:53,130 INFO voice_agent.agent voice-agent-loop: turn cancelled (hotkey)
+2026-12-24 08:14:56,479 INFO voice_agent.prove voice-agent-loop: prove: S6 -> pass
+2026-12-24 08:14:56,479 INFO voice_agent.prove voice-agent-loop: prove: S7 focus pin
+2026-12-24 08:17:48,918 WARNING voice_agent.agent voice-agent-loop: TTS failed: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))
+2026-12-24 08:17:51,166 INFO voice_agent.prove voice-agent-loop: prove: S7 -> pass
+2026-12-24 08:17:51,167 INFO voice_agent.prove voice-agent-loop: prove: S8 speech to text accuracy
+2026-12-24 08:18:12,491 INFO voice_agent.prove voice-agent-loop: prove: S8 -> pass
+2026-12-24 08:18:12,491 INFO voice_agent.prove voice-agent-loop: prove: S9 spoken reply is real audio
+2026-12-24 08:21:00,628 WARNING voice_agent.confirm voice-agent-loop: TTS failed while confirming: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))
+2026-12-24 08:21:20,631 WARNING voice_agent.agent voice-agent-loop: TTS failed: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))
+2026-12-24 08:21:21,638 INFO voice_agent.prove voice-agent-loop: prove: S9 -> fail
+2026-12-24 08:21:21,638 INFO voice_agent.prove voice-agent-loop: prove: S10 the overlay is real and invisible to the agent
+2026-12-24 08:23:02,042 WARNING voice_agent.agent voice-agent-loop: TTS failed: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))
+2026-12-24 08:23:02,286 INFO voice_agent.prove voice-agent-loop: prove: S10 -> pass
+2026-12-24 08:23:02,286 INFO voice_agent.prove voice-agent-loop: prove: S11 no answer leaves no side effects across a stop
+2026-12-24 08:25:54,655 WARNING voice_agent.confirm voice-agent-loop: TTS failed while confirming: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))
+2026-12-24 08:25:58,472 WARNING voice_agent.runtime voice-agent-loop: Kill switch (hotkey): stopping the agent
+2026-12-24 08:25:58,474 INFO voice_agent.agent voice-agent-loop: turn cancelled (hotkey)
+2026-12-24 08:26:00,171 INFO voice_agent.prove voice-agent-loop: prove: S11 -> pass

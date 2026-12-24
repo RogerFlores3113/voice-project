@@ -1,0 +1,623 @@
+{
+  "platform": "windows",
+  "planner": "scripted",
+  "audio_path": "file",
+  "speech": "synth",
+  "real": true,
+  "started": "2026-12-24T07:55:38+00:00",
+  "duration_s": 150.5,
+  "stt": "faster_whisper",
+  "tts": "sapi",
+  "video": true,
+  "scenarios": [
+    {
+      "id": "S1",
+      "name": "voice in -> STT -> act in a real app",
+      "status": "pass",
+      "checks": [
+        {
+          "what": "speech to text",
+          "expected": "\u201ctype hello world in the editor\u201d",
+          "actual": "\u201cType Hello World in the editor.\u201d (WER 0.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "hello world",
+          "actual": "all present",
+          "ok": true
+        },
+        {
+          "what": "turn finished",
+          "expected": "done",
+          "actual": "done",
+          "ok": true
+        },
+        {
+          "what": "probe: editor document (UI Automation)",
+          "expected": "contains \u201chello world\u201d (any case)",
+          "actual": "'hello world'",
+          "ok": true
+        },
+        {
+          "what": "click grounded on the live accessibility element",
+          "expected": "a click step",
+          "actual": "1 click(s)",
+          "ok": true,
+          "info": true
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=0",
+        "audio\\S1-in.wav",
+        "steps/S1-after.png",
+        "steps/01-S1-1.png",
+        "steps/02-S1-2.png",
+        "steps/03-S1-3.png"
+      ],
+      "notes": "",
+      "audio_path": "file",
+      "transcripts": [
+        "Type Hello World in the editor."
+      ],
+      "duration_s": 9.8
+    },
+    {
+      "id": "S2",
+      "name": "answers about the screen without acting",
+      "status": "pass",
+      "checks": [
+        {
+          "what": "speech to text",
+          "expected": "\u201cwhat does the document say\u201d",
+          "actual": "\u201cWhat does the document say?\u201d (WER 0.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "document",
+          "actual": "all present",
+          "ok": true
+        },
+        {
+          "what": "spoken reply (say event)",
+          "expected": "mentions \u201cfox\u201d",
+          "actual": "['The document says: the quick brown fox.']",
+          "ok": true
+        },
+        {
+          "what": "no input actions executed",
+          "expected": "none",
+          "actual": "none",
+          "ok": true
+        },
+        {
+          "what": "turn finished",
+          "expected": "done",
+          "actual": "done",
+          "ok": true
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=9",
+        "audio\\S2-in.wav",
+        "steps/S2-after.png",
+        "steps/04-S2-1.png"
+      ],
+      "notes": "",
+      "audio_path": "file",
+      "transcripts": [
+        "What does the document say?"
+      ],
+      "duration_s": 5.5
+    },
+    {
+      "id": "S3",
+      "name": "confirmation, voice yes",
+      "status": "pass",
+      "checks": [
+        {
+          "what": "gate asked",
+          "expected": "a confirmation request",
+          "actual": "Run this command in powershell?",
+          "ok": true
+        },
+        {
+          "what": "speech to text",
+          "expected": "\u201ccreate the file proof yes\u201d",
+          "actual": "\u201cCreate the file proof yes\u201d (WER 0.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "proof",
+          "actual": "all present",
+          "ok": true
+        },
+        {
+          "what": "spoken answer",
+          "expected": "yes (heard by the broker's listen)",
+          "actual": "yes via voice \u201cYes.\u201d",
+          "ok": true
+        },
+        {
+          "what": "probe: marker file",
+          "expected": "exists",
+          "actual": "True",
+          "ok": true
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=15",
+        "audio\\S3-in.wav",
+        "audio\\S3-answer.wav",
+        "steps/05-S3-1.png",
+        "steps/06-S3-2.png",
+        "steps/07-S3-3.png",
+        "steps/S3-after.png"
+      ],
+      "notes": "Planner types `New-Item -ItemType File 'D:\\a\\voice-project\\voice-project\\evidence\\20261224-075538-windows-scripted\\tmp\\va_yes.txt'` and presses Enter (always gated in a terminal).",
+      "audio_path": "file",
+      "transcripts": [
+        "Create the file proof yes"
+      ],
+      "duration_s": 17.2
+    },
+    {
+      "id": "S4",
+      "name": "confirmation, voice no",
+      "status": "pass",
+      "checks": [
+        {
+          "what": "gate asked",
+          "expected": "a confirmation request",
+          "actual": "Run this command in powershell?",
+          "ok": true
+        },
+        {
+          "what": "speech to text",
+          "expected": "\u201ccreate the file proof no\u201d",
+          "actual": "\u201cCreate the file proof node.\u201d (WER 0.20)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "proof",
+          "actual": "all present",
+          "ok": true
+        },
+        {
+          "what": "spoken answer",
+          "expected": "no",
+          "actual": "no \u201cNo\u201d",
+          "ok": true
+        },
+        {
+          "what": "probe: marker file",
+          "expected": "absent",
+          "actual": "absent",
+          "ok": true
+        },
+        {
+          "what": "turn ended",
+          "expected": "turn_end",
+          "actual": "done",
+          "ok": true
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=32",
+        "audio\\S4-in.wav",
+        "audio\\S4-answer.wav",
+        "steps/08-S4-1.png",
+        "steps/09-S4-2.png",
+        "steps/S4-after.png"
+      ],
+      "notes": "Planner types `New-Item -ItemType File 'D:\\a\\voice-project\\voice-project\\evidence\\20261224-075538-windows-scripted\\tmp\\va_no.txt'` and presses Enter (always gated in a terminal).",
+      "audio_path": "file",
+      "transcripts": [
+        "Create the file proof node."
+      ],
+      "duration_s": 16.3
+    },
+    {
+      "id": "S5",
+      "name": "confirmation, no answer",
+      "status": "pass",
+      "checks": [
+        {
+          "what": "gate asked",
+          "expected": "a confirmation request",
+          "actual": "Run this command in powershell?",
+          "ok": true
+        },
+        {
+          "what": "speech to text",
+          "expected": "\u201ccreate the file proof silent\u201d",
+          "actual": "\u201cCreate the file proof silent\u201d (WER 0.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "proof",
+          "actual": "all present",
+          "ok": true
+        },
+        {
+          "what": "no answer",
+          "expected": "timeout",
+          "actual": "timeout",
+          "ok": true
+        },
+        {
+          "what": "probe: marker file",
+          "expected": "absent",
+          "actual": "absent",
+          "ok": true
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=48",
+        "audio\\S5-in.wav",
+        "steps/10-S5-1.png",
+        "steps/11-S5-2.png",
+        "steps/S5-after.png"
+      ],
+      "notes": "Planner types `New-Item -ItemType File 'D:\\a\\voice-project\\voice-project\\evidence\\20261224-075538-windows-scripted\\tmp\\va_silent.txt'` and presses Enter (always gated in a terminal).",
+      "audio_path": "file",
+      "transcripts": [
+        "Create the file proof silent"
+      ],
+      "duration_s": 29.2
+    },
+    {
+      "id": "S6",
+      "name": "kill hotkey stops typing",
+      "status": "pass",
+      "checks": [
+        {
+          "what": "speech to text",
+          "expected": "\u201ctype the long paragraph\u201d",
+          "actual": "\u201cType the long paragraph.\u201d (WER 0.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "paragraph",
+          "actual": "all present",
+          "ok": true
+        },
+        {
+          "what": "kill hotkey reached the agent",
+          "expected": "Stopped by the kill switch (hotkey)",
+          "actual": "['Stopped by the kill switch (hotkey).']",
+          "ok": true
+        },
+        {
+          "what": "probe: text is shorter than what the type step was given",
+          "expected": "0 < length < 377",
+          "actual": "64",
+          "ok": true
+        },
+        {
+          "what": "no more characters arrive afterwards",
+          "expected": "64 chars 2 s later",
+          "actual": "64",
+          "ok": true
+        },
+        {
+          "what": "turn status",
+          "expected": "cancelled",
+          "actual": "cancelled",
+          "ok": true
+        },
+        {
+          "what": "typed prefix matches the type step's text",
+          "expected": "a prefix",
+          "actual": "'This is a long paragraph that the agent types one key at a t'",
+          "ok": true,
+          "info": true
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=78",
+        "audio\\S6-in.wav",
+        "steps/S6-after.png",
+        "steps/12-S6-1.png",
+        "steps/13-S6-2.png"
+      ],
+      "notes": "The harness sent <ctrl>+<alt>+k through the OS 1 s after typing began.",
+      "audio_path": "file",
+      "transcripts": [
+        "Type the long paragraph."
+      ],
+      "duration_s": 9.1
+    },
+    {
+      "id": "S7",
+      "name": "focus pin",
+      "status": "pass",
+      "checks": [
+        {
+          "what": "speech to text",
+          "expected": "\u201ctype focus test\u201d",
+          "actual": "\u201cType focus test\u201d (WER 0.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "focus",
+          "actual": "all present",
+          "ok": true
+        },
+        {
+          "what": "probe: nothing typed into the other app",
+          "expected": "empty",
+          "actual": "''",
+          "ok": true
+        },
+        {
+          "what": "text only in the editor, or the step skipped",
+          "expected": "skipped, or \u201cfocus test\u201d in the editor only",
+          "actual": "type outcome ['ok: typed 10 characters'], editor 'focus test'",
+          "ok": true
+        },
+        {
+          "what": "turn ended",
+          "expected": "turn_end",
+          "actual": "done",
+          "ok": true
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=87",
+        "audio\\S7-in.wav",
+        "steps/S7-after.png",
+        "steps/14-S7-1.png",
+        "steps/15-S7-2.png",
+        "steps/16-S7-3.png"
+      ],
+      "notes": "Right after the agent observed for step 2, the harness brought pythonw to the front. Path taken: the focus pin re-activated the editor before typing.",
+      "audio_path": "file",
+      "transcripts": [
+        "Type focus test"
+      ],
+      "duration_s": 8.9
+    },
+    {
+      "id": "S8",
+      "name": "speech to text accuracy",
+      "status": "pass",
+      "checks": [
+        {
+          "what": "phrase 1",
+          "expected": "\u201ctype hello world in the editor\u201d (WER <= 0.2)",
+          "actual": "\u201cType Hello World in the editor.\u201d WER 0.00",
+          "ok": true
+        },
+        {
+          "what": "phrase 2",
+          "expected": "\u201cwhat does the document say\u201d (WER <= 0.2)",
+          "actual": "\u201cWhat does the document say?\u201d WER 0.00",
+          "ok": true
+        },
+        {
+          "what": "phrase 3",
+          "expected": "\u201ccreate the file proof yes\u201d (WER <= 0.2)",
+          "actual": "\u201cCreate the file proof yes\u201d WER 0.00",
+          "ok": true
+        },
+        {
+          "what": "phrase 4",
+          "expected": "\u201csay hello world\u201d (WER <= 0.2)",
+          "actual": "\u201cSay hello world.\u201d WER 0.00",
+          "ok": true
+        },
+        {
+          "what": "phrase 5",
+          "expected": "\u201cwhat buttons can you see\u201d (WER <= 0.2)",
+          "actual": "\u201cWhat buttons can you see?\u201d WER 0.00",
+          "ok": true
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=96",
+        "audio\\S8-in.wav",
+        "audio\\S8-in2.wav",
+        "audio\\S8-in3.wav",
+        "audio\\S8-in4.wav",
+        "audio\\S8-in5.wav"
+      ],
+      "notes": "STT backend: faster_whisper; worst WER 0.00.",
+      "audio_path": "file",
+      "transcripts": [
+        "Type Hello World in the editor.",
+        "What does the document say?",
+        "Create the file proof yes",
+        "Say hello world.",
+        "What buttons can you see?"
+      ],
+      "duration_s": 16.2
+    },
+    {
+      "id": "S9",
+      "name": "spoken reply is real audio",
+      "status": "skip",
+      "checks": [
+        {
+          "what": "speech to text",
+          "expected": "\u201csay hello world\u201d",
+          "actual": "\u201cSay hello world.\u201d (WER 0.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "hello",
+          "actual": "all present",
+          "ok": true
+        },
+        {
+          "what": "say event",
+          "expected": "contains \u201chello\u201d",
+          "actual": "['Hello world! I can hear you.']",
+          "ok": true
+        },
+        {
+          "what": "speaker monitor",
+          "expected": "available",
+          "actual": "no speaker monitor on this machine (RuntimeError: Error 0x80070490)",
+          "ok": false,
+          "info": true
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=112",
+        "audio\\S9-in.wav"
+      ],
+      "notes": "no audio output device to record the spoken reply on this machine (RuntimeError: Error 0x80070490)",
+      "audio_path": "file",
+      "transcripts": [
+        "Say hello world."
+      ],
+      "duration_s": 4.4
+    },
+    {
+      "id": "S10",
+      "name": "the overlay is real and invisible to the agent",
+      "status": "pass",
+      "checks": [
+        {
+          "what": "probe: the overlay window exists",
+          "expected": "a window titled voice-agent overlay",
+          "actual": "(640, 48, 344, 441)",
+          "ok": true
+        },
+        {
+          "what": "speech to text",
+          "expected": "\u201cwhat buttons can you see\u201d",
+          "actual": "\u201cWhat buttons can you see?\u201d (WER 0.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "buttons",
+          "actual": "all present",
+          "ok": true
+        },
+        {
+          "what": "overlay rect masked in the observation",
+          "expected": "excluded_rects overlaps the overlay window",
+          "actual": "[(640, 48, 344, 441)]",
+          "ok": true
+        },
+        {
+          "what": "screenshot pixels under the overlay are masked",
+          "expected": ">= 95% neutral gray",
+          "actual": "100%",
+          "ok": true
+        },
+        {
+          "what": "no overlay element in the element list",
+          "expected": "no Stop/Yes/No, nothing under the overlay",
+          "actual": "named none, under overlay none",
+          "ok": true
+        },
+        {
+          "what": "reply lists the editor's buttons, not the overlay's",
+          "expected": "the editor's menus (File...), no \u201cSTOP\u201d",
+          "actual": "['I can see these buttons: System, File, Edit, Format, View, Help.']",
+          "ok": true
+        },
+        {
+          "what": "observed app",
+          "expected": "the editor",
+          "actual": "notepad",
+          "ok": true,
+          "info": true
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=116",
+        "audio\\S10-in.wav",
+        "steps/17-S10-1.png",
+        "steps/S10-after.png"
+      ],
+      "notes": "",
+      "audio_path": "file",
+      "transcripts": [
+        "What buttons can you see?"
+      ],
+      "duration_s": 4.6
+    },
+    {
+      "id": "S11",
+      "name": "no answer leaves no side effects across a stop",
+      "status": "pass",
+      "checks": [
+        {
+          "what": "gate asked",
+          "expected": "a confirmation request",
+          "actual": "Run this command in powershell?",
+          "ok": true
+        },
+        {
+          "what": "speech to text",
+          "expected": "\u201ccreate the file proof stop\u201d",
+          "actual": "\u201cCreate the file proof stop.\u201d (WER 0.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "proof",
+          "actual": "all present",
+          "ok": true
+        },
+        {
+          "what": "confirmation outcome",
+          "expected": "cancelled or stop",
+          "actual": "cancelled",
+          "ok": true
+        },
+        {
+          "what": "probe: marker file",
+          "expected": "absent",
+          "actual": "absent",
+          "ok": true
+        },
+        {
+          "what": "agent idle afterwards",
+          "expected": "idle, not busy",
+          "actual": "state=idle, busy=False",
+          "ok": true
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=121",
+        "audio\\S11-in.wav",
+        "steps/18-S11-1.png",
+        "steps/19-S11-2.png",
+        "steps/S11-after.png"
+      ],
+      "notes": "Planner types `New-Item -ItemType File 'D:\\a\\voice-project\\voice-project\\evidence\\20261224-075538-windows-scripted\\tmp\\va_stop.txt'` and presses Enter (always gated in a terminal). Stopped during the confirmation via the kill hotkey <ctrl>+<alt>+k (overlay STOP not found on screen).",
+      "audio_path": "file",
+      "transcripts": [
+        "Create the file proof stop."
+      ],
+      "duration_s": 13.0
+    }
+  ],
+  "notes": [
+    "Planner: scripted (no vision model can run in this environment). Perception, grounding, gating, confirmation, speech and execution are the real agent's."
+  ],
+  "command": "voice-agent prove --model scripted --audio file --scenarios all --out D:/a/voice-project/voice-project/evidence --record --keep-going"
+}

@@ -1100,7 +1100,10 @@ class Agent:
         if reason:
             ctx.last_error = reason
             self.bus.emit("error", message=f"Stuck: {reason}.")
-            await self._end(ctx.turn, "I seem to be stuck: what I'm doing isn't changing the screen, so I stopped.")
+            spoken = ("I kept typing the same thing, so I stopped. Please check the text."
+                      if "typed" in reason else
+                      "I seem to be stuck: what I'm doing isn't changing the screen, so I stopped.")
+            await self._end(ctx.turn, spoken)
 
     def _stuck_reason(self, turn: Turn) -> str | None:
         try:

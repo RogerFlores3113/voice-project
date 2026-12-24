@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       model:
-        description: "Ollama vision model for the real-model run (small: the runner VM has no usable GPU for it)"
+        description: "Ollama vision model for the real-model run (the same 4B model as Windows and Linux; the 2B one was too unreliable)"
         type: string
-        default: "qwen3-vl:2b-instruct"
+        default: "qwen3-vl:4b-instruct"
       fallback_model:
         description: "Pulled, in order, when the first model cannot be (space separated)"
         type: string
@@ -54,7 +54,7 @@ env:
   # think=false (CI run 51471868821: 214-512 hidden tokens per step at ~15 tokens/s on CPU).
   # The macOS VM runs the model slowly, so CI runs the 2B model on two scenarios; the full
   # real-model proof on a Mac comes from scripts/prove_my_mac.sh on real hardware.
-  MODEL: ${{ inputs.model || 'qwen3-vl:2b-instruct' }}
+  MODEL: ${{ inputs.model || 'qwen3-vl:4b-instruct' }}
   FALLBACK_MODEL: ${{ inputs.fallback_model || 'qwen2.5vl:3b' }}
   SCENARIOS: ${{ inputs.scenarios || 'all' }}
   MODEL_SCENARIOS: ${{ inputs.model_scenarios || 'S1,S2' }}

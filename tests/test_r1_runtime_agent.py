@@ -877,6 +877,13 @@ async def test_brain_stop_reason_ends_the_turn():
     assert any("did not change the screen" in e.data["message"] for e in h.bus.of_type("error"))
 
 
+async def test_retype_stop_says_it_kept_typing():
+    h = Harness([act("type", text="hi")] * 3)
+    h.brain.stop_reason = lambda turn: "the same text was typed 4 times in a row" if turn.steps else None
+    res = await h.say("type hi")
+    assert res.turn.status == "failed" and "kept typing the same thing" in res.turn.reply
+
+
 async def test_ready_is_said_only_after_the_model_is_loaded():
     order = []
 

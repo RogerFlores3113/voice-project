@@ -1,0 +1,186 @@
+{"ts": 1798118065.368591, "type": "notice", "data": {"message": "Getting ready: checking Ollama, the model and the screen\u2026"}}
+{"ts": 1798118065.8801053, "type": "notice", "data": {"message": "Loading the speech model\u2026"}}
+{"ts": 1798118072.7901971, "type": "notice", "data": {"message": "Speech model loaded."}}
+{"ts": 1798118072.7919524, "type": "notice", "data": {"message": "Ready."}}
+{"ts": 1798118083.757638, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798118083.8018303, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798118086.424239, "type": "transcript", "data": {"text": "Type hello world in the editor.", "final": true}}
+{"ts": 1798118086.4262514, "type": "turn_start", "data": {"user": "Type hello world in the editor."}}
+{"ts": 1798118086.426712, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798118086.5337641, "type": "step", "data": {"index": 0, "thought": "scripted step 0", "action": {"kind": "click", "element": 8, "x": null, "y": null, "x2": null, "y2": null, "text": null, "keys": null, "amount": null, "reason": "scripted click text area 'Text Editor'", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "click element 8 text area 'Text Editor' at (520, 370) in notepad"}, "reason": "scripted click text area 'Text Editor'", "summary": "Click text area \"Text Editor\"", "target": "text area \"Text Editor\"", "timing": {"observe_ms": 110, "model_ms": 0}, "stats": {}, "duration_ms": 110, "preview": ""}}
+{"ts": 1798118086.5337641, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798118086.5982318, "type": "step_result", "data": {"index": 0, "outcome": "ok: clicked at (520, 370)", "timing": {"observe_ms": 110, "model_ms": 0, "act_ms": 62}, "duration_ms": 172}}
+{"ts": 1798118087.2070875, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798118087.2842305, "type": "step", "data": {"index": 1, "thought": "scripted step 1", "action": {"kind": "type", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "<11 chars>", "keys": null, "amount": null, "reason": "scripted type", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "type text (11 characters): hello world in notepad"}, "reason": "scripted type", "summary": "Type 11 characters into the focused field", "target": "the focused field", "timing": {"observe_ms": 78, "model_ms": 0}, "stats": {}, "duration_ms": 78, "preview": "hello world"}}
+{"ts": 1798118087.2842305, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798118087.5058677, "type": "step_result", "data": {"index": 1, "outcome": "ok: typed 11 characters", "timing": {"observe_ms": 78, "model_ms": 0, "act_ms": 218}, "duration_ms": 296}}
+{"ts": 1798118088.112309, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798118088.1895058, "type": "step", "data": {"index": 2, "thought": "scripted step 2", "action": {"kind": "done", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "Done.", "keys": null, "amount": null, "reason": "scripted done", "risk": "none"}, "verdict": {"decision": "allow", "risk": "none", "reasons": [], "prompt": "", "detail": ""}, "reason": "scripted done", "summary": "done: Done.", "target": "", "timing": {"observe_ms": 78, "model_ms": 0}, "stats": {}, "duration_ms": 78, "preview": ""}}
+{"ts": 1798118088.1895058, "type": "step_result", "data": {"index": 2, "outcome": "ok", "timing": {"observe_ms": 78, "model_ms": 0}, "duration_ms": 78}}
+{"ts": 1798118088.1895058, "type": "state", "data": {"state": "speaking"}}
+{"ts": 1798118088.1895058, "type": "say", "data": {"text": "Done."}}
+{"ts": 1798118088.1939595, "type": "error", "data": {"message": "Speech output failed: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))"}}
+{"ts": 1798118088.1939595, "type": "turn_end", "data": {"status": "done", "reply": "Done.", "duration_ms": 1766}}
+{"ts": 1798118088.1939595, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798118090.0770526, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798118091.2802904, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798118091.3407698, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798118093.1564367, "type": "transcript", "data": {"text": "What does the document say?", "final": true}}
+{"ts": 1798118093.1564367, "type": "turn_start", "data": {"user": "What does the document say?"}}
+{"ts": 1798118093.1584501, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798118093.2690349, "type": "step", "data": {"index": 0, "thought": "scripted step 0", "action": {"kind": "say", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "The document says: the quick brown fox.", "keys": null, "amount": null, "reason": "scripted say", "risk": "none"}, "verdict": {"decision": "allow", "risk": "none", "reasons": [], "prompt": "", "detail": ""}, "reason": "scripted say", "summary": "say: The document says: the quick brown fox.", "target": "", "timing": {"observe_ms": 109, "model_ms": 0}, "stats": {}, "duration_ms": 109, "preview": ""}}
+{"ts": 1798118093.2690349, "type": "step_result", "data": {"index": 0, "outcome": "ok", "timing": {"observe_ms": 109, "model_ms": 0}, "duration_ms": 109}}
+{"ts": 1798118093.2690349, "type": "state", "data": {"state": "speaking"}}
+{"ts": 1798118093.2690349, "type": "say", "data": {"text": "The document says: the quick brown fox."}}
+{"ts": 1798118093.2731662, "type": "error", "data": {"message": "Speech output failed: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))"}}
+{"ts": 1798118093.2731662, "type": "turn_end", "data": {"status": "done", "reply": "The document says: the quick brown fox.", "duration_ms": 125}}
+{"ts": 1798118093.2731662, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798118094.4356177, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798118096.5218117, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798118096.5754907, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798118098.3612792, "type": "transcript", "data": {"text": "Create the file proof yes", "final": true}}
+{"ts": 1798118098.362306, "type": "turn_start", "data": {"user": "Create the file proof yes"}}
+{"ts": 1798118098.363054, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798118098.4350264, "type": "step", "data": {"index": 0, "thought": "scripted step 0", "action": {"kind": "type", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "<115 chars>", "keys": null, "amount": null, "reason": "scripted type", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "type text (115 characters): New-Item -ItemType File 'D:\\a\\voice-project\\voice-project\\evidence\\20261224-131423-windows-scripted\\tmp\\va_yes.txt' in powershell"}, "reason": "scripted type", "summary": "Type 115 characters into the focused field", "target": "the focused field", "timing": {"observe_ms": 62, "model_ms": 0}, "stats": {}, "duration_ms": 62, "preview": "New-Item -ItemType File 'D:\\a\\voice-project\\voice-project\\evidence\\20261224-131423-windows-scripted\\tmp\\va_yes.txt'"}}
+{"ts": 1798118098.4350264, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798118100.421392, "type": "step_result", "data": {"index": 0, "outcome": "ok: typed 115 characters", "timing": {"observe_ms": 62, "model_ms": 0, "act_ms": 1985}, "duration_ms": 2047}}
+{"ts": 1798118101.012007, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798118101.0862832, "type": "step", "data": {"index": 1, "thought": "scripted step 1", "action": {"kind": "key", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": null, "keys": ["enter"], "amount": null, "reason": "scripted key", "risk": "none"}, "verdict": {"decision": "confirm", "risk": "high", "reasons": ["Enter in a terminal runs a command"], "prompt": "Run this command in powershell?", "detail": "keys enter (presses enter) in powershell"}, "reason": "scripted key", "summary": "press enter", "target": "", "timing": {"observe_ms": 79, "model_ms": 0}, "stats": {}, "duration_ms": 79, "preview": ""}}
+{"ts": 1798118101.0870898, "type": "state", "data": {"state": "confirming"}}
+{"ts": 1798118101.0870898, "type": "confirm_request", "data": {"id": "65303dc288df", "prompt": "Run this command in powershell?", "detail": "keys enter (presses enter) in powershell"}}
+{"ts": 1798118106.6379817, "type": "transcript", "data": {"text": "Yes.", "final": true}}
+{"ts": 1798118106.6379817, "type": "confirm_result", "data": {"id": "65303dc288df", "approved": true, "via": "voice", "outcome": "yes", "text": "Yes.", "source": "voice_handsfree"}}
+{"ts": 1798118106.6379817, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798118106.6928918, "type": "step_result", "data": {"index": 1, "outcome": "ok: pressed enter", "timing": {"observe_ms": 79, "model_ms": 0, "act_ms": 63}, "duration_ms": 5688}}
+{"ts": 1798118107.2913876, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798118107.379443, "type": "step", "data": {"index": 2, "thought": "scripted step 2", "action": {"kind": "done", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "Created the file.", "keys": null, "amount": null, "reason": "scripted done", "risk": "none"}, "verdict": {"decision": "allow", "risk": "none", "reasons": [], "prompt": "", "detail": ""}, "reason": "scripted done", "summary": "done: Created the file.", "target": "", "timing": {"observe_ms": 93, "model_ms": 0}, "stats": {}, "duration_ms": 93, "preview": ""}}
+{"ts": 1798118107.379443, "type": "step_result", "data": {"index": 2, "outcome": "ok", "timing": {"observe_ms": 93, "model_ms": 0}, "duration_ms": 93}}
+{"ts": 1798118107.379443, "type": "state", "data": {"state": "speaking"}}
+{"ts": 1798118107.379443, "type": "say", "data": {"text": "Created the file."}}
+{"ts": 1798118107.381899, "type": "error", "data": {"message": "Speech output failed: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))"}}
+{"ts": 1798118107.3824153, "type": "turn_end", "data": {"status": "done", "reply": "Created the file.", "duration_ms": 9015}}
+{"ts": 1798118107.3824153, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798118108.985308, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798118111.0613604, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798118111.09741, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798118112.9445455, "type": "transcript", "data": {"text": "Create the file proof node.", "final": true}}
+{"ts": 1798118112.9445455, "type": "turn_start", "data": {"user": "Create the file proof node."}}
+{"ts": 1798118112.9465373, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798118113.0430834, "type": "step", "data": {"index": 0, "thought": "scripted step 0", "action": {"kind": "type", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "<114 chars>", "keys": null, "amount": null, "reason": "scripted type", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "type text (114 characters): New-Item -ItemType File 'D:\\a\\voice-project\\voice-project\\evidence\\20261224-131423-windows-scripted\\tmp\\va_no.txt' in powershell"}, "reason": "scripted type", "summary": "Type 114 characters into the focused field", "target": "the focused field", "timing": {"observe_ms": 94, "model_ms": 0}, "stats": {}, "duration_ms": 94, "preview": "New-Item -ItemType File 'D:\\a\\voice-project\\voice-project\\evidence\\20261224-131423-windows-scripted\\tmp\\va_no.txt'"}}
+{"ts": 1798118113.0430834, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798118115.0182674, "type": "step_result", "data": {"index": 0, "outcome": "ok: typed 114 characters", "timing": {"observe_ms": 94, "model_ms": 0, "act_ms": 1984}, "duration_ms": 2078}}
+{"ts": 1798118115.6401012, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798118115.7067878, "type": "step", "data": {"index": 1, "thought": "scripted step 1", "action": {"kind": "key", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": null, "keys": ["enter"], "amount": null, "reason": "scripted key", "risk": "none"}, "verdict": {"decision": "confirm", "risk": "high", "reasons": ["Enter in a terminal runs a command"], "prompt": "Run this command in powershell?", "detail": "keys enter (presses enter) in powershell"}, "reason": "scripted key", "summary": "press enter", "target": "", "timing": {"observe_ms": 79, "model_ms": 0}, "stats": {}, "duration_ms": 79, "preview": ""}}
+{"ts": 1798118115.7067878, "type": "state", "data": {"state": "confirming"}}
+{"ts": 1798118115.7067878, "type": "confirm_request", "data": {"id": "506f545ed705", "prompt": "Run this command in powershell?", "detail": "keys enter (presses enter) in powershell"}}
+{"ts": 1798118121.2742395, "type": "transcript", "data": {"text": "No", "final": true}}
+{"ts": 1798118121.2742395, "type": "confirm_result", "data": {"id": "506f545ed705", "approved": false, "via": "voice", "outcome": "no", "text": "No", "source": "voice_handsfree"}}
+{"ts": 1798118121.2742395, "type": "step_result", "data": {"index": 1, "outcome": "declined: the user said no (via voice)", "timing": {"observe_ms": 79, "model_ms": 0}, "duration_ms": 5641}}
+{"ts": 1798118121.2742395, "type": "state", "data": {"state": "speaking"}}
+{"ts": 1798118121.2742395, "type": "say", "data": {"text": "Okay, I won't do that."}}
+{"ts": 1798118121.2786143, "type": "error", "data": {"message": "Speech output failed: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))"}}
+{"ts": 1798118121.2786143, "type": "turn_end", "data": {"status": "done", "reply": "Okay, I won't do that.", "duration_ms": 8328}}
+{"ts": 1798118121.2786143, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798118122.9004645, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798118124.6372776, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798118124.6891472, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798118126.4926567, "type": "transcript", "data": {"text": "Create the file proof silent", "final": true}}
+{"ts": 1798118126.4926567, "type": "turn_start", "data": {"user": "Create the file proof silent"}}
+{"ts": 1798118126.493407, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798118126.5726433, "type": "step", "data": {"index": 0, "thought": "scripted step 0", "action": {"kind": "type", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "<118 chars>", "keys": null, "amount": null, "reason": "scripted type", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "type text (118 characters): New-Item -ItemType File 'D:\\a\\voice-project\\voice-project\\evidence\\20261224-131423-windows-scripted\\tmp\\va_silent.txt' in powershell"}, "reason": "scripted type", "summary": "Type 118 characters into the focused field", "target": "the focused field", "timing": {"observe_ms": 78, "model_ms": 0}, "stats": {}, "duration_ms": 78, "preview": "New-Item -ItemType File 'D:\\a\\voice-project\\voice-project\\evidence\\20261224-131423-windows-scripted\\tmp\\va_silent.txt'"}}
+{"ts": 1798118126.5726433, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798118128.5914254, "type": "step_result", "data": {"index": 0, "outcome": "ok: typed 118 characters", "timing": {"observe_ms": 78, "model_ms": 0, "act_ms": 2016}, "duration_ms": 2094}}
+{"ts": 1798118129.183697, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798118129.2756677, "type": "step", "data": {"index": 1, "thought": "scripted step 1", "action": {"kind": "key", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": null, "keys": ["enter"], "amount": null, "reason": "scripted key", "risk": "none"}, "verdict": {"decision": "confirm", "risk": "high", "reasons": ["Enter in a terminal runs a command"], "prompt": "Run this command in powershell?", "detail": "keys enter (presses enter) in powershell"}, "reason": "scripted key", "summary": "press enter", "target": "", "timing": {"observe_ms": 94, "model_ms": 0}, "stats": {}, "duration_ms": 94, "preview": ""}}
+{"ts": 1798118129.2756677, "type": "state", "data": {"state": "confirming"}}
+{"ts": 1798118129.2756677, "type": "confirm_request", "data": {"id": "460b7b5d314c", "prompt": "Run this command in powershell?", "detail": "keys enter (presses enter) in powershell"}}
+{"ts": 1798118149.275393, "type": "confirm_result", "data": {"id": "460b7b5d314c", "approved": false, "via": "timeout", "outcome": "timeout", "text": "", "source": "timeout"}}
+{"ts": 1798118149.275393, "type": "step_result", "data": {"index": 1, "outcome": "declined: no answer (via timeout)", "timing": {"observe_ms": 94, "model_ms": 0}, "duration_ms": 20094}}
+{"ts": 1798118149.275393, "type": "state", "data": {"state": "speaking"}}
+{"ts": 1798118149.275393, "type": "say", "data": {"text": "Okay, I won't do that."}}
+{"ts": 1798118149.279846, "type": "error", "data": {"message": "Speech output failed: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))"}}
+{"ts": 1798118149.2801776, "type": "turn_end", "data": {"status": "done", "reply": "Okay, I won't do that.", "duration_ms": 22781}}
+{"ts": 1798118149.2801776, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798118150.890075, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798118151.7575512, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798118151.8106573, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798118153.652003, "type": "transcript", "data": {"text": "Type the long paragraph.", "final": true}}
+{"ts": 1798118153.652003, "type": "turn_start", "data": {"user": "Type the long paragraph."}}
+{"ts": 1798118153.6535037, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798118153.7702763, "type": "step", "data": {"index": 0, "thought": "scripted step 0", "action": {"kind": "click", "element": 8, "x": null, "y": null, "x2": null, "y2": null, "text": null, "keys": null, "amount": null, "reason": "scripted click text area 'Text Editor'", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "click element 8 text area 'Text Editor' at (520, 370) in notepad"}, "reason": "scripted click text area 'Text Editor'", "summary": "Click text area \"Text Editor\"", "target": "text area \"Text Editor\"", "timing": {"observe_ms": 125, "model_ms": 0}, "stats": {}, "duration_ms": 125, "preview": ""}}
+{"ts": 1798118153.7702763, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798118153.831694, "type": "step_result", "data": {"index": 0, "outcome": "ok: clicked at (520, 370)", "timing": {"observe_ms": 125, "model_ms": 0, "act_ms": 63}, "duration_ms": 188}}
+{"ts": 1798118154.4346538, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798118154.5416343, "type": "step", "data": {"index": 1, "thought": "scripted step 1", "action": {"kind": "type", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "<377 chars>", "keys": null, "amount": null, "reason": "scripted type", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "type text (377 characters): This is a long paragraph that the agent types one key at a time so that the kill hotkey can stop it in the middle. It k\u2026 in notepad"}, "reason": "scripted type", "summary": "Type 377 characters into the focused field", "target": "the focused field", "timing": {"observe_ms": 110, "model_ms": 0}, "stats": {}, "duration_ms": 110, "preview": "This is a long paragraph that the agent types one key at a time so that the kill hotkey can stop it in the middle. It keeps going with more ordinary words about the weather, the river, the trains tha\u2026"}}
+{"ts": 1798118154.5416343, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798118155.5429373, "type": "notice", "data": {"message": "Stopped by the kill switch (hotkey)."}}
+{"ts": 1798118155.6296675, "type": "step_result", "data": {"index": 1, "outcome": "interrupted: stopped by the user after typing 64 of 377 characters", "timing": {"observe_ms": 110, "model_ms": 0}, "duration_ms": 1203}}
+{"ts": 1798118155.63034, "type": "turn_end", "data": {"status": "cancelled", "reply": "", "duration_ms": 1984}}
+{"ts": 1798118155.63034, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798118158.8402424, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798118159.6800125, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798118159.7321932, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798118161.5643463, "type": "transcript", "data": {"text": "Type focus test", "final": true}}
+{"ts": 1798118161.5663657, "type": "turn_start", "data": {"user": "Type focus test"}}
+{"ts": 1798118161.5663657, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798118161.6824222, "type": "step", "data": {"index": 0, "thought": "scripted step 0", "action": {"kind": "click", "element": 8, "x": null, "y": null, "x2": null, "y2": null, "text": null, "keys": null, "amount": null, "reason": "scripted click text area 'Text Editor'", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "click element 8 text area 'Text Editor' at (520, 370) in notepad"}, "reason": "scripted click text area 'Text Editor'", "summary": "Click text area \"Text Editor\"", "target": "text area \"Text Editor\"", "timing": {"observe_ms": 109, "model_ms": 0}, "stats": {}, "duration_ms": 109, "preview": ""}}
+{"ts": 1798118161.6824222, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798118161.7754335, "type": "step_result", "data": {"index": 0, "outcome": "ok: clicked at (520, 370)", "timing": {"observe_ms": 109, "model_ms": 0, "act_ms": 94}, "duration_ms": 203}}
+{"ts": 1798118162.3934102, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798118163.3977208, "type": "step", "data": {"index": 1, "thought": "scripted step 1", "action": {"kind": "type", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "<10 chars>", "keys": null, "amount": null, "reason": "scripted type", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "type text (10 characters): focus test in notepad"}, "reason": "scripted type", "summary": "Type 10 characters into the focused field", "target": "the focused field", "timing": {"observe_ms": 78, "model_ms": 922}, "stats": {}, "duration_ms": 1000, "preview": "focus test"}}
+{"ts": 1798118163.3977208, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798118163.6594105, "type": "step_result", "data": {"index": 1, "outcome": "ok: typed 10 characters", "timing": {"observe_ms": 78, "model_ms": 922, "act_ms": 266}, "duration_ms": 1266}}
+{"ts": 1798118164.2696357, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798118164.3598082, "type": "step", "data": {"index": 2, "thought": "scripted step 2", "action": {"kind": "done", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "Done.", "keys": null, "amount": null, "reason": "scripted done", "risk": "none"}, "verdict": {"decision": "allow", "risk": "none", "reasons": [], "prompt": "", "detail": ""}, "reason": "scripted done", "summary": "done: Done.", "target": "", "timing": {"observe_ms": 78, "model_ms": 0}, "stats": {}, "duration_ms": 78, "preview": ""}}
+{"ts": 1798118164.3598082, "type": "step_result", "data": {"index": 2, "outcome": "ok", "timing": {"observe_ms": 78, "model_ms": 0}, "duration_ms": 78}}
+{"ts": 1798118164.3598082, "type": "state", "data": {"state": "speaking"}}
+{"ts": 1798118164.3598082, "type": "say", "data": {"text": "Done."}}
+{"ts": 1798118164.363045, "type": "error", "data": {"message": "Speech output failed: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))"}}
+{"ts": 1798118164.363045, "type": "turn_end", "data": {"status": "done", "reply": "Done.", "duration_ms": 2797}}
+{"ts": 1798118164.363728, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798118166.4676416, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798118177.3549235, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798118177.7037623, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798118177.7543213, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798118179.559689, "type": "transcript", "data": {"text": "Say hello world.", "final": true}}
+{"ts": 1798118179.559689, "type": "turn_start", "data": {"user": "Say hello world."}}
+{"ts": 1798118179.559689, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798118179.6586444, "type": "step", "data": {"index": 0, "thought": "scripted step 0", "action": {"kind": "say", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "Hello world! I can hear you.", "keys": null, "amount": null, "reason": "scripted say", "risk": "none"}, "verdict": {"decision": "allow", "risk": "none", "reasons": [], "prompt": "", "detail": ""}, "reason": "scripted say", "summary": "say: Hello world! I can hear you.", "target": "", "timing": {"observe_ms": 110, "model_ms": 0}, "stats": {}, "duration_ms": 110, "preview": ""}}
+{"ts": 1798118179.6586444, "type": "step_result", "data": {"index": 0, "outcome": "ok", "timing": {"observe_ms": 110, "model_ms": 0}, "duration_ms": 110}}
+{"ts": 1798118179.6586444, "type": "state", "data": {"state": "speaking"}}
+{"ts": 1798118179.6586444, "type": "say", "data": {"text": "Hello world! I can hear you."}}
+{"ts": 1798118179.6637387, "type": "error", "data": {"message": "Speech output failed: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))"}}
+{"ts": 1798118179.6643124, "type": "turn_end", "data": {"status": "done", "reply": "Hello world! I can hear you.", "duration_ms": 110}}
+{"ts": 1798118179.6643124, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798118180.6812446, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798118181.9088666, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798118181.967027, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798118183.7836518, "type": "transcript", "data": {"text": "What buttons can you see?", "final": true}}
+{"ts": 1798118183.785665, "type": "turn_start", "data": {"user": "What buttons can you see?"}}
+{"ts": 1798118183.7861886, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798118183.898395, "type": "step", "data": {"index": 0, "thought": "scripted step 0", "action": {"kind": "say", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "I can see these buttons: System, File, Edit, Format, View, Help.", "keys": null, "amount": null, "reason": "scripted say", "risk": "none"}, "verdict": {"decision": "allow", "risk": "none", "reasons": [], "prompt": "", "detail": ""}, "reason": "scripted say", "summary": "say: I can see these buttons: System, File, Edit, Format, View, Help.", "target": "", "timing": {"observe_ms": 109, "model_ms": 0}, "stats": {}, "duration_ms": 109, "preview": ""}}
+{"ts": 1798118183.898395, "type": "step_result", "data": {"index": 0, "outcome": "ok", "timing": {"observe_ms": 109, "model_ms": 0}, "duration_ms": 109}}
+{"ts": 1798118183.898395, "type": "state", "data": {"state": "speaking"}}
+{"ts": 1798118183.898395, "type": "say", "data": {"text": "I can see these buttons: System, File, Edit, Format, View, Help."}}
+{"ts": 1798118183.9020216, "type": "error", "data": {"message": "Speech output failed: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))"}}
+{"ts": 1798118183.9020216, "type": "turn_end", "data": {"status": "done", "reply": "I can see these buttons: System, File, Edit, Format, View, Help.", "duration_ms": 109}}
+{"ts": 1798118183.9020216, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798118184.1168404, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798118185.8431103, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798118185.904555, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798118187.6729338, "type": "transcript", "data": {"text": "Create the file proof stop.", "final": true}}
+{"ts": 1798118187.6729338, "type": "turn_start", "data": {"user": "Create the file proof stop."}}
+{"ts": 1798118187.6729338, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798118187.7676136, "type": "step", "data": {"index": 0, "thought": "scripted step 0", "action": {"kind": "type", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "<116 chars>", "keys": null, "amount": null, "reason": "scripted type", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "type text (116 characters): New-Item -ItemType File 'D:\\a\\voice-project\\voice-project\\evidence\\20261224-131423-windows-scripted\\tmp\\va_stop.txt' in powershell"}, "reason": "scripted type", "summary": "Type 116 characters into the focused field", "target": "the focused field", "timing": {"observe_ms": 93, "model_ms": 0}, "stats": {}, "duration_ms": 93, "preview": "New-Item -ItemType File 'D:\\a\\voice-project\\voice-project\\evidence\\20261224-131423-windows-scripted\\tmp\\va_stop.txt'"}}
+{"ts": 1798118187.7676136, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798118189.762671, "type": "step_result", "data": {"index": 0, "outcome": "ok: typed 116 characters", "timing": {"observe_ms": 93, "model_ms": 0, "act_ms": 2000}, "duration_ms": 2093}}
+{"ts": 1798118190.3572242, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798118190.431306, "type": "step", "data": {"index": 1, "thought": "scripted step 1", "action": {"kind": "key", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": null, "keys": ["enter"], "amount": null, "reason": "scripted key", "risk": "none"}, "verdict": {"decision": "confirm", "risk": "high", "reasons": ["Enter in a terminal runs a command"], "prompt": "Run this command in powershell?", "detail": "keys enter (presses enter) in powershell"}, "reason": "scripted key", "summary": "press enter", "target": "", "timing": {"observe_ms": 78, "model_ms": 0}, "stats": {}, "duration_ms": 78, "preview": ""}}
+{"ts": 1798118190.431306, "type": "state", "data": {"state": "confirming"}}
+{"ts": 1798118190.431306, "type": "confirm_request", "data": {"id": "e674c2227524", "prompt": "Run this command in powershell?", "detail": "keys enter (presses enter) in powershell"}}
+{"ts": 1798118194.3032424, "type": "notice", "data": {"message": "Stopped by the kill switch (hotkey)."}}
+{"ts": 1798118194.3052554, "type": "confirm_result", "data": {"id": "e674c2227524", "approved": false, "via": "cancelled", "outcome": "cancelled", "text": "", "source": "cancelled"}}
+{"ts": 1798118194.305859, "type": "turn_end", "data": {"status": "cancelled", "reply": "", "duration_ms": 6640}}
+{"ts": 1798118194.305859, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798118195.939633, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798118196.50212, "type": "state", "data": {"state": "idle"}}

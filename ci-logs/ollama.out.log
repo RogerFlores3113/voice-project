@@ -1,0 +1,32 @@
+Couldn't find 'C:\Users\runneradmin\.ollama\id_ed25519'. Generating new private key.
+Your new public key is: 
+
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOLhfdDSf42T4FV//kDGUAvC9mLOYVoTo2iAyLDuuegY
+
+[GIN] 2026/12/24 - 00:39:48 | 200 |       0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2026/12/24 - 00:39:48 | 200 |       0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2026/12/24 - 00:39:49 | 200 |       0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2026/12/24 - 00:39:49 | 200 |       0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2026/12/24 - 00:39:49 | 200 |       0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2026/12/24 - 00:39:49 | 200 |  666.7µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2026/12/24 - 00:39:49 | 200 |       0s |       127.0.0.1 | HEAD     "/"
+[GIN] 2026/12/24 - 00:39:58 | 200 |    8.41s |       127.0.0.1 | POST     "/api/pull"
+[GIN] 2026/12/24 - 00:39:58 | 200 |  79.95ms |       127.0.0.1 | POST     "/api/show"
+[GIN] 2026/12/24 - 00:39:58 | 200 |       0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2026/12/24 - 00:39:58 | 200 |   2.77ms |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2026/12/24 - 00:39:58 | 200 |   2.51ms |       127.0.0.1 | POST     "/api/show"
+[GIN] 2026/12/24 - 00:40:11 | 200 |   2.87ms |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2026/12/24 - 00:40:11 | 200 |       0s |       127.0.0.1 | GET      "/api/ps"
+[GIN] 2026/12/24 - 00:42:40 | 200 |       0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2026/12/24 - 00:42:41 | 200 |   5.17ms |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2026/12/24 - 00:42:41 | 200 |    3.2ms |       127.0.0.1 | POST     "/api/show"
+[GIN] 2026/12/24 - 00:42:45 | 200 |    3.34s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/24 - 00:43:56 | 500 |     1m0s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/24 - 00:45:04 | 500 |     1m0s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/24 - 00:46:34 | 500 |    1m20s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/24 - 00:48:18 | 500 |     1m0s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/24 - 00:49:23 | 500 |     1m0s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/24 - 00:50:42 | 500 |     1m0s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/24 - 00:51:47 | 500 |     1m0s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/24 - 00:52:04 | 200 |   3.25ms |       127.0.0.1 | POST     "/api/show"
+[GIN] 2026/12/24 - 00:52:04 | 200 |       0s |       127.0.0.1 | GET      "/api/version"

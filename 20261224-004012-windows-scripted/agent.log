@@ -1,0 +1,36 @@
+2026-12-24 00:40:12,225 INFO voice_agent.audio MainThread: faster-whisper on cpu (int8): no CUDA GPU visible to CTranslate2
+2026-12-24 00:40:12,617 INFO voice_agent.hotkeys voice-agent-loop: Hotkeys: push-to-talk=ctrl_r kill=<ctrl>+<alt>+k triple-esc=True
+2026-12-24 00:40:12,617 INFO voice_agent.runtime voice-agent-loop: voice-agent overlay: http://127.0.0.1:64977/
+2026-12-24 00:40:13,153 INFO voice_agent.audio.stt asyncio_1: loading faster-whisper model small.en (cpu, int8)
+2026-12-24 00:40:13,799 INFO voice_agent.ui MainThread: Overlay window opened (pywebview)
+2026-12-24 00:40:14,950 INFO voice_agent.ui Thread-2: Overlay window settings applied: exclude_from_capture, toolwindow, topmost
+2026-12-24 00:40:28,806 INFO voice_agent.runtime voice-agent-loop: voice-agent ready
+2026-12-24 00:40:29,127 WARNING voice_agent.runtime voice-agent-loop: could not speak 'Ready.': (-2147200966, None, (None, None, None, 0, None))
+2026-12-24 00:40:30,077 INFO voice_agent.prove voice-agent-loop: prove: S1 voice in -> STT -> act in a real app
+2026-12-24 00:40:36,488 WARNING voice_agent.agent voice-agent-loop: TTS failed: (-2147200966, None, (None, None, None, 0, None))
+2026-12-24 00:40:38,254 INFO voice_agent.prove voice-agent-loop: prove: S1 -> pass
+2026-12-24 00:40:38,254 INFO voice_agent.prove voice-agent-loop: prove: S2 answers about the screen without acting
+2026-12-24 00:40:42,027 WARNING voice_agent.agent voice-agent-loop: TTS failed: (-2147200966, None, (None, None, None, 0, None))
+2026-12-24 00:40:43,204 INFO voice_agent.prove voice-agent-loop: prove: S2 -> pass
+2026-12-24 00:40:43,204 INFO voice_agent.prove voice-agent-loop: prove: S3 confirmation, voice yes
+2026-12-24 00:40:58,249 INFO voice_agent.prove voice-agent-loop: prove: S3 -> error
+2026-12-24 00:40:58,251 INFO voice_agent.prove voice-agent-loop: prove: S4 confirmation, voice no
+2026-12-24 00:41:13,377 INFO voice_agent.prove voice-agent-loop: prove: S4 -> error
+2026-12-24 00:41:13,377 INFO voice_agent.prove voice-agent-loop: prove: S5 confirmation, no answer
+2026-12-24 00:41:28,494 INFO voice_agent.prove voice-agent-loop: prove: S5 -> error
+2026-12-24 00:41:28,494 INFO voice_agent.prove voice-agent-loop: prove: S6 kill hotkey stops typing
+2026-12-24 00:41:40,243 WARNING voice_agent.agent voice-agent-loop: TTS failed: (-2147200966, None, (None, None, None, 0, None))
+2026-12-24 00:41:43,501 INFO voice_agent.prove voice-agent-loop: prove: S6 -> fail
+2026-12-24 00:41:43,501 INFO voice_agent.prove voice-agent-loop: prove: S7 focus pin
+2026-12-24 00:41:50,141 WARNING voice_agent.agent voice-agent-loop: TTS failed: (-2147200966, None, (None, None, None, 0, None))
+2026-12-24 00:41:52,294 INFO voice_agent.prove voice-agent-loop: prove: S7 -> pass
+2026-12-24 00:41:52,294 INFO voice_agent.prove voice-agent-loop: prove: S8 speech to text accuracy
+2026-12-24 00:42:09,111 INFO voice_agent.prove voice-agent-loop: prove: S8 -> pass
+2026-12-24 00:42:09,111 INFO voice_agent.prove voice-agent-loop: prove: S9 spoken reply is real audio
+2026-12-24 00:42:13,388 WARNING voice_agent.agent voice-agent-loop: TTS failed: (-2147200966, None, (None, None, None, 0, None))
+2026-12-24 00:42:14,412 INFO voice_agent.prove voice-agent-loop: prove: S9 -> fail
+2026-12-24 00:42:14,412 INFO voice_agent.prove voice-agent-loop: prove: S10 the overlay is real and invisible to the agent
+2026-12-24 00:42:19,581 WARNING voice_agent.agent voice-agent-loop: TTS failed: (-2147200966, None, (None, None, None, 0, None))
+2026-12-24 00:42:19,791 INFO voice_agent.prove voice-agent-loop: prove: S10 -> fail
+2026-12-24 00:42:19,792 INFO voice_agent.prove voice-agent-loop: prove: S11 no answer leaves no side effects across a stop
+2026-12-24 00:42:34,964 INFO voice_agent.prove voice-agent-loop: prove: S11 -> error

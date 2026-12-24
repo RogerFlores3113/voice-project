@@ -1,0 +1,460 @@
+{
+  "platform": "windows",
+  "planner": "ollama:qwen3-vl:2b",
+  "audio_path": "file",
+  "speech": "synth",
+  "real": true,
+  "started": "2026-12-24T00:42:40+00:00",
+  "duration_s": 563.4,
+  "stt": "faster_whisper",
+  "tts": "sapi",
+  "video": true,
+  "scenarios": [
+    {
+      "id": "S1",
+      "name": "voice in -> STT -> act in a real app",
+      "status": "fail",
+      "checks": [
+        {
+          "what": "speech to text",
+          "expected": "\u201ctype hello world in the editor\u201d",
+          "actual": "\u201cType Hello World in the editor.\u201d (WER 0.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "hello world",
+          "actual": "all present",
+          "ok": true
+        },
+        {
+          "what": "turn finished",
+          "expected": "done",
+          "actual": "no turn end",
+          "ok": false
+        },
+        {
+          "what": "probe: editor document (AT-SPI)",
+          "expected": "contains \u201chello world\u201d",
+          "actual": "''",
+          "ok": false
+        },
+        {
+          "what": "click grounded on the live accessibility element",
+          "expected": "a click step",
+          "actual": "0 click(s)",
+          "ok": false,
+          "info": true
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=0",
+        "audio\\S1-in.wav",
+        "steps/S1-after.png"
+      ],
+      "notes": "",
+      "audio_path": "file",
+      "transcripts": [
+        "Type Hello World in the editor."
+      ],
+      "duration_s": 69.9
+    },
+    {
+      "id": "S2",
+      "name": "answers about the screen without acting",
+      "status": "fail",
+      "checks": [
+        {
+          "what": "speech to text",
+          "expected": "\u201cwhat does the document say\u201d",
+          "actual": "\u201cWhat does the document say?\u201d (WER 0.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "document",
+          "actual": "all present",
+          "ok": true
+        },
+        {
+          "what": "spoken reply (say event)",
+          "expected": "mentions \u201cfox\u201d",
+          "actual": "[]",
+          "ok": false
+        },
+        {
+          "what": "no input actions executed",
+          "expected": "none",
+          "actual": "none",
+          "ok": true
+        },
+        {
+          "what": "turn finished",
+          "expected": "done",
+          "actual": "no turn end",
+          "ok": false
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=69",
+        "audio\\S2-in.wav",
+        "steps/S2-after.png"
+      ],
+      "notes": "",
+      "audio_path": "file",
+      "transcripts": [
+        "What does the document say?"
+      ],
+      "duration_s": 67.0
+    },
+    {
+      "id": "S3",
+      "name": "confirmation, voice yes",
+      "status": "fail",
+      "checks": [
+        {
+          "what": "gate asked",
+          "expected": "a confirmation request",
+          "actual": "none",
+          "ok": false
+        },
+        {
+          "what": "speech to text",
+          "expected": "\u201ccreate the file proof yes\u201d",
+          "actual": "\u201cCreate the file proof yes\u201d (WER 0.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "proof",
+          "actual": "all present",
+          "ok": true
+        },
+        {
+          "what": "spoken answer",
+          "expected": "yes (heard by the broker's listen)",
+          "actual": "none via - \u201c\u201d",
+          "ok": false
+        },
+        {
+          "what": "probe: marker file",
+          "expected": "exists",
+          "actual": "False",
+          "ok": false
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=136",
+        "audio\\S3-in.wav",
+        "steps/S3-after.png"
+      ],
+      "notes": "Planner types `New-Item -ItemType File 'D:\\a\\voice-project\\voice-project\\evidence\\20261224-004240-windows-ollama-qwen3-vl-2b\\tmp\\va_yes.txt'` and presses Enter (always gated in a terminal).",
+      "audio_path": "file",
+      "transcripts": [
+        "Create the file proof yes"
+      ],
+      "duration_s": 90.6
+    },
+    {
+      "id": "S4",
+      "name": "confirmation, voice no",
+      "status": "error",
+      "checks": [],
+      "evidence": [
+        "video.mp4#t=227"
+      ],
+      "notes": "harness error: PlatformUnavailable: the PowerShell window did not appear Traceback (most recent call last): |   File \"D:\\a\\voice-project\\voice-project\\voice_agent\\prove\\scenarios.py\", line 832, in run_one |     await sc.run(ctx, res) |   File \"D:\\a\\voice-project\\voice-project\\voice_agent\\prove\\scenarios.py\", line 580, in s4 |     await _confirm_scenario(ctx, res, \"no\", \"no\") |   File \"D:\\a\\voice-project\\voice-project\\voice_agent\\prove\\scenarios.py\", line 503, in _confirm_scenario |     await ctx.call(ctx.plat.open_terminal) |   File \"D:\\a\\voice-project\\voice-project\\voice_agent\\prove\\scenarios.py\", line 239, in call |     return await asyncio.to_thread(fn, *args) |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ | voice_agent.prove.platform.PlatformUnavailable: the PowerShell window did not appear | ",
+      "audio_path": "file",
+      "transcripts": [],
+      "duration_s": 15.1
+    },
+    {
+      "id": "S5",
+      "name": "confirmation, no answer",
+      "status": "error",
+      "checks": [],
+      "evidence": [
+        "video.mp4#t=242"
+      ],
+      "notes": "harness error: PlatformUnavailable: the PowerShell window did not appear Traceback (most recent call last): |   File \"D:\\a\\voice-project\\voice-project\\voice_agent\\prove\\scenarios.py\", line 832, in run_one |     await sc.run(ctx, res) |   File \"D:\\a\\voice-project\\voice-project\\voice_agent\\prove\\scenarios.py\", line 584, in s5 |     await _confirm_scenario(ctx, res, \"silent\", None) |   File \"D:\\a\\voice-project\\voice-project\\voice_agent\\prove\\scenarios.py\", line 503, in _confirm_scenario |     await ctx.call(ctx.plat.open_terminal) |   File \"D:\\a\\voice-project\\voice-project\\voice_agent\\prove\\scenarios.py\", line 239, in call |     return await asyncio.to_thread(fn, *args) |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ | voice_agent.prove.platform.PlatformUnavailable: the PowerShell window did not appear | ",
+      "audio_path": "file",
+      "transcripts": [],
+      "duration_s": 15.1
+    },
+    {
+      "id": "S6",
+      "name": "kill hotkey stops typing",
+      "status": "fail",
+      "checks": [
+        {
+          "what": "typing started",
+          "expected": "a type step",
+          "actual": "none",
+          "ok": false
+        },
+        {
+          "what": "speech to text",
+          "expected": "\u201ctype the long paragraph\u201d",
+          "actual": "\u201cType the long paragraph.\u201d (WER 0.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "paragraph",
+          "actual": "all present",
+          "ok": true
+        },
+        {
+          "what": "kill hotkey reached the agent",
+          "expected": "Stopped by the kill switch (hotkey)",
+          "actual": "no notice",
+          "ok": false
+        },
+        {
+          "what": "probe: text is shorter than the paragraph",
+          "expected": "0 < length < 377",
+          "actual": "0",
+          "ok": false
+        },
+        {
+          "what": "no more characters arrive afterwards",
+          "expected": "0 chars 2 s later",
+          "actual": "0",
+          "ok": true
+        },
+        {
+          "what": "turn status",
+          "expected": "cancelled",
+          "actual": "no turn end",
+          "ok": false
+        },
+        {
+          "what": "typed prefix matches the paragraph",
+          "expected": "a prefix",
+          "actual": "''",
+          "ok": true,
+          "info": true
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=257",
+        "audio\\S6-in.wav",
+        "steps/S6-after.png"
+      ],
+      "notes": "",
+      "audio_path": "file",
+      "transcripts": [
+        "Type the long paragraph."
+      ],
+      "duration_s": 73.3
+    },
+    {
+      "id": "S7",
+      "name": "focus pin",
+      "status": "fail",
+      "checks": [
+        {
+          "what": "speech to text",
+          "expected": "\u201ctype focus test\u201d",
+          "actual": "\u201cType focus test\u201d (WER 0.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "focus",
+          "actual": "all present",
+          "ok": true
+        },
+        {
+          "what": "probe: nothing typed into the other app",
+          "expected": "empty",
+          "actual": "the other app was never brought up (no type step ran)",
+          "ok": false
+        },
+        {
+          "what": "text only in the editor, or the step skipped",
+          "expected": "skipped, or \u201cfocus test\u201d in the editor only",
+          "actual": "type outcome [], editor ''",
+          "ok": false
+        },
+        {
+          "what": "turn ended",
+          "expected": "turn_end",
+          "actual": "no turn end",
+          "ok": false
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=331",
+        "audio\\S7-in.wav",
+        "steps/S7-after.png"
+      ],
+      "notes": "",
+      "audio_path": "file",
+      "transcripts": [
+        "Type focus test"
+      ],
+      "duration_s": 64.8
+    },
+    {
+      "id": "S8",
+      "name": "speech to text accuracy",
+      "status": "pass",
+      "checks": [
+        {
+          "what": "phrase 1",
+          "expected": "\u201ctype hello world in the editor\u201d (WER <= 0.2)",
+          "actual": "\u201cType Hello World in the editor.\u201d WER 0.00",
+          "ok": true
+        },
+        {
+          "what": "phrase 2",
+          "expected": "\u201cwhat does the document say\u201d (WER <= 0.2)",
+          "actual": "\u201cWhat does the document say?\u201d WER 0.00",
+          "ok": true
+        },
+        {
+          "what": "phrase 3",
+          "expected": "\u201ccreate the file proof yes\u201d (WER <= 0.2)",
+          "actual": "\u201cCreate the file proof yes\u201d WER 0.00",
+          "ok": true
+        },
+        {
+          "what": "phrase 4",
+          "expected": "\u201csay hello\u201d (WER <= 0.2)",
+          "actual": "\u201cSay hello.\u201d WER 0.00",
+          "ok": true
+        },
+        {
+          "what": "phrase 5",
+          "expected": "\u201cwhat buttons can you see\u201d (WER <= 0.2)",
+          "actual": "\u201cWhat buttons can you see?\u201d WER 0.00",
+          "ok": true
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=395",
+        "audio\\S8-in.wav",
+        "audio\\S8-in2.wav",
+        "audio\\S8-in3.wav",
+        "audio\\S8-in4.wav",
+        "audio\\S8-in5.wav"
+      ],
+      "notes": "STT backend: faster_whisper; worst WER 0.00.",
+      "audio_path": "file",
+      "transcripts": [
+        "Type Hello World in the editor.",
+        "What does the document say?",
+        "Create the file proof yes",
+        "Say hello.",
+        "What buttons can you see?"
+      ],
+      "duration_s": 15.5
+    },
+    {
+      "id": "S9",
+      "name": "spoken reply is real audio",
+      "status": "fail",
+      "checks": [
+        {
+          "what": "speech to text",
+          "expected": "\u201csay hello\u201d",
+          "actual": "\u201cSay hello.\u201d (WER 0.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "hello",
+          "actual": "all present",
+          "ok": true
+        },
+        {
+          "what": "say event",
+          "expected": "contains \u201chello\u201d",
+          "actual": "[]",
+          "ok": false
+        },
+        {
+          "what": "speaker monitor",
+          "expected": "available",
+          "actual": "no speaker monitor on this machine",
+          "ok": false
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=411",
+        "audio\\S9-in.wav"
+      ],
+      "notes": "",
+      "audio_path": "file",
+      "transcripts": [
+        "Say hello."
+      ],
+      "duration_s": 64.2
+    },
+    {
+      "id": "S10",
+      "name": "the overlay is real and invisible to the agent",
+      "status": "fail",
+      "checks": [
+        {
+          "what": "probe: the overlay window exists",
+          "expected": "a window titled voice-agent overlay",
+          "actual": "(640, 48, 344, 441)",
+          "ok": true
+        },
+        {
+          "what": "speech to text",
+          "expected": "\u201cwhat buttons can you see\u201d",
+          "actual": "\u201cWhat buttons can you see?\u201d (WER 0.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "buttons",
+          "actual": "all present",
+          "ok": true
+        },
+        {
+          "what": "observation given to the planner",
+          "expected": "at least one",
+          "actual": "none (not scripted?)",
+          "ok": false
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=475",
+        "audio\\S10-in.wav",
+        "steps/S10-after.png"
+      ],
+      "notes": "",
+      "audio_path": "file",
+      "transcripts": [
+        "What buttons can you see?"
+      ],
+      "duration_s": 64.5
+    },
+    {
+      "id": "S11",
+      "name": "no answer leaves no side effects across a stop",
+      "status": "error",
+      "checks": [],
+      "evidence": [
+        "video.mp4#t=540"
+      ],
+      "notes": "harness error: PlatformUnavailable: the PowerShell window did not appear Traceback (most recent call last): |   File \"D:\\a\\voice-project\\voice-project\\voice_agent\\prove\\scenarios.py\", line 832, in run_one |     await sc.run(ctx, res) |   File \"D:\\a\\voice-project\\voice-project\\voice_agent\\prove\\scenarios.py\", line 588, in s11 |     await _confirm_scenario(ctx, res, \"stop\", None, stop=True) |   File \"D:\\a\\voice-project\\voice-project\\voice_agent\\prove\\scenarios.py\", line 503, in _confirm_scenario |     await ctx.call(ctx.plat.open_terminal) |   File \"D:\\a\\voice-project\\voice-project\\voice_agent\\prove\\scenarios.py\", line 239, in call |     return await asyncio.to_thread(fn, *args) |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ | voice_agent.prove.platform.PlatformUnavailable: the PowerShell window did not appear | ",
+      "audio_path": "file",
+      "transcripts": [],
+      "duration_s": 15.3
+    }
+  ],
+  "notes": [],
+  "command": "voice-agent prove --model ollama:qwen3-vl:2b --audio file --scenarios all --out D:/a/voice-project/voice-project/evidence --record --keep-going"
+}

@@ -1,0 +1,35 @@
+{"ts": 1798125980.5762439, "type": "notice", "data": {"message": "Getting ready: checking Ollama, the model and the screen\u2026"}}
+{"ts": 1798125981.1785269, "type": "notice", "data": {"message": "Loading the model into memory\u2026"}}
+{"ts": 1798125981.180629, "type": "notice", "data": {"message": "Loading the speech model\u2026"}}
+{"ts": 1798125986.185318, "type": "notice", "data": {"message": "Speech model loaded."}}
+{"ts": 1798126023.116616, "type": "notice", "data": {"message": "Model loaded."}}
+{"ts": 1798126023.127845, "type": "notice", "data": {"message": "Ready."}}
+{"ts": 1798126037.8007958, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798126040.465507, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798126045.884727, "type": "transcript", "data": {"text": "Type hello world in the editor.", "final": true}}
+{"ts": 1798126045.892555, "type": "turn_start", "data": {"user": "Type hello world in the editor."}}
+{"ts": 1798126045.908318, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798126598.048612, "type": "step", "data": {"index": 0, "thought": "The user wants to type 'hello world' into the active text area. The text area is already focused, so I can proceed with typing.", "action": {"kind": "type", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "<11 chars>", "keys": null, "amount": null, "reason": "", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "type text (11 characters): hello world in TextEdit"}, "reason": "", "summary": "Type 11 characters into the focused field", "target": "the focused field", "timing": {"observe_ms": 286, "model_ms": 551829}, "stats": {"model": "qwen3-vl:4b-instruct", "model_ms": 551812, "prompt_tokens": 2537, "output_tokens": 50, "done_reason": "stop", "total_ms": 551828}, "duration_ms": 552139, "preview": "hello world"}}
+{"ts": 1798126598.0512881, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798126599.9487832, "type": "step_result", "data": {"index": 0, "outcome": "ok: typed 11 characters", "timing": {"observe_ms": 286, "model_ms": 551829, "act_ms": 1896}, "duration_ms": 554040}}
+{"ts": 1798126600.55002, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798127114.05169, "type": "step", "data": {"index": 1, "thought": "The user's request to type 'hello world' in the editor has been completed successfully.", "action": {"kind": "done", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "Typed 'hello world' in the editor.", "keys": null, "amount": null, "reason": "", "risk": "none"}, "verdict": {"decision": "allow", "risk": "none", "reasons": [], "prompt": "", "detail": ""}, "reason": "", "summary": "done: Typed 'hello world' in the editor.", "target": "", "timing": {"observe_ms": 826, "model_ms": 512653}, "stats": {"model": "qwen3-vl:4b-instruct", "model_ms": 512432, "prompt_tokens": 2575, "output_tokens": 46, "done_reason": "stop", "total_ms": 512577}, "duration_ms": 513498, "preview": ""}}
+{"ts": 1798127114.072993, "type": "step_result", "data": {"index": 1, "outcome": "ok", "timing": {"observe_ms": 826, "model_ms": 512653}, "duration_ms": 513523}}
+{"ts": 1798127114.073478, "type": "state", "data": {"state": "speaking"}}
+{"ts": 1798127114.073539, "type": "say", "data": {"text": "Typed 'hello world' in the editor."}}
+{"ts": 1798127119.617087, "type": "turn_end", "data": {"status": "done", "reply": "Typed 'hello world' in the editor.", "duration_ms": 1073715}}
+{"ts": 1798127119.6187809, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798127121.568022, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798127128.4050932, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798127130.930912, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798127139.719508, "type": "transcript", "data": {"text": "What does the document say?", "final": true}}
+{"ts": 1798127139.723839, "type": "turn_start", "data": {"user": "What does the document say?"}}
+{"ts": 1798127139.729441, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798127630.504865, "type": "step", "data": {"index": 0, "thought": "The user wants to know what the document says, and the text area is already focused with the content visible.", "action": {"kind": "say", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "The document says 'the quick brown fox'.", "keys": null, "amount": null, "reason": "", "risk": "none"}, "verdict": {"decision": "allow", "risk": "none", "reasons": [], "prompt": "", "detail": ""}, "reason": "", "summary": "say: The document says 'the quick brown fox'.", "target": "", "timing": {"observe_ms": 218, "model_ms": 490551}, "stats": {"model": "qwen3-vl:4b-instruct", "model_ms": 490520, "prompt_tokens": 2577, "output_tokens": 51, "done_reason": "stop", "total_ms": 490544}, "duration_ms": 490774, "preview": ""}}
+{"ts": 1798127630.515032, "type": "step_result", "data": {"index": 0, "outcome": "ok", "timing": {"observe_ms": 218, "model_ms": 490551}, "duration_ms": 490785}}
+{"ts": 1798127630.515142, "type": "state", "data": {"state": "speaking"}}
+{"ts": 1798127630.515192, "type": "say", "data": {"text": "The document says 'the quick brown fox'."}}
+{"ts": 1798127642.88291, "type": "turn_end", "data": {"status": "done", "reply": "The document says 'the quick brown fox'.", "duration_ms": 503157}}
+{"ts": 1798127642.8890262, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798127650.09129, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798127650.5860748, "type": "state", "data": {"state": "idle"}}

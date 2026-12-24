@@ -1,0 +1,83 @@
+{
+  "default_devices": [
+    0,
+    2
+  ],
+  "devices": [
+    "0: Apple Virtual Sound Device in=2 out=0",
+    "1: Apple Virtual Sound Device in=0 out=2",
+    "2: BlackHole 16ch in=16 out=16",
+    "3: BlackHole 2ch in=2 out=2",
+    "4: Null Audio Device in=2 out=2"
+  ],
+  "say_Samantha_on_BlackHole 16ch": {
+    "device": 2,
+    "peak_per_channel": [
+      0.0,
+      0.0,
+      0.7761,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "say_default_voice_on_BlackHole 16ch": {
+    "device": 2,
+    "peak_per_channel": [
+      0.0,
+      0.0,
+      0.7357,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "afplay_on_BlackHole 16ch": {
+    "device": 2,
+    "peak_per_channel": [
+      0.0,
+      0.0,
+      0.7338,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "play_to_mic_on_BlackHole 2ch": {
+    "device": 3,
+    "peak_per_channel": [
+      0.7311,
+      0.7311
+    ]
+  }
+}

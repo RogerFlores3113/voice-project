@@ -1,0 +1,131 @@
+{
+  "platform": "macos",
+  "planner": "ollama:qwen3-vl:4b-instruct",
+  "audio_path": "device",
+  "speech": "synth",
+  "real": true,
+  "started": "2026-12-24T15:26:19+00:00",
+  "duration_s": 1671.2,
+  "stt": "faster_whisper",
+  "tts": "say",
+  "video": true,
+  "scenarios": [
+    {
+      "id": "S1",
+      "name": "voice in -> STT -> act in a real app",
+      "status": "pass",
+      "checks": [
+        {
+          "what": "speech to text",
+          "expected": "\u201ctype hello world in the editor\u201d",
+          "actual": "\u201cType hello world in the editor.\u201d (WER 0.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "hello world",
+          "actual": "all present",
+          "ok": true
+        },
+        {
+          "what": "turn finished",
+          "expected": "done",
+          "actual": "done",
+          "ok": true
+        },
+        {
+          "what": "probe: editor document (AppleScript)",
+          "expected": "contains \u201chello world\u201d (any case)",
+          "actual": "'hello world'",
+          "ok": true
+        },
+        {
+          "what": "click grounded on the live accessibility element",
+          "expected": "a click step",
+          "actual": "0 click(s)",
+          "ok": false,
+          "info": true
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=0",
+        "audio/S1-in.wav",
+        "steps/S1-after.png",
+        "steps/01-S1-1.png",
+        "steps/02-S1-2.png"
+      ],
+      "notes": "",
+      "audio_path": "device",
+      "transcripts": [
+        "Type hello world in the editor."
+      ],
+      "duration_s": 1092.5
+    },
+    {
+      "id": "S2",
+      "name": "answers about the screen without acting",
+      "status": "pass",
+      "checks": [
+        {
+          "what": "speech to text",
+          "expected": "\u201cwhat does the document say\u201d",
+          "actual": "\u201cWhat does the document say?\u201d (WER 0.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "document",
+          "actual": "all present",
+          "ok": true
+        },
+        {
+          "what": "spoken reply (say event)",
+          "expected": "mentions \u201cfox\u201d",
+          "actual": "[\"The document says 'the quick brown fox'.\"]",
+          "ok": true
+        },
+        {
+          "what": "no input actions executed",
+          "expected": "none",
+          "actual": "none",
+          "ok": true
+        },
+        {
+          "what": "turn finished",
+          "expected": "done",
+          "actual": "done",
+          "ok": true
+        },
+        {
+          "what": "speaker capture transcribed",
+          "expected": "audio of the reply",
+          "actual": "rms 0.0097, \u201cthe document says the quick brown fox\u201d",
+          "ok": true,
+          "info": true
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=1092",
+        "audio/S2-in.wav",
+        "audio/S2-out.wav",
+        "steps/S2-after.png",
+        "steps/03-S2-1.png"
+      ],
+      "notes": "",
+      "audio_path": "device",
+      "transcripts": [
+        "What does the document say?"
+      ],
+      "duration_s": 528.5
+    }
+  ],
+  "notes": [
+    "TextEdit was already running, so its own text settings apply (automatic capitalization or correction can change typed text); quit it before a run for exact text probes.",
+    "Script Editor was already running, so its own text settings apply (automatic capitalization or correction can change typed text); quit it before a run for exact text probes.",
+    "macOS permissions: responsible process /opt/hca/hosted-compute-agent; Accessibility granted; Apple Events allowed for every target app.",
+    "The microphone stream delivered no audio before a request was spoken."
+  ],
+  "command": "voice-agent prove --model ollama:qwen3-vl:4b-instruct --audio device --scenarios S1,S2 --out /Users/runner/work/voice-project/voice-project/evidence --record --keep-going"
+}

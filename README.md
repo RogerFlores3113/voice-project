@@ -338,11 +338,13 @@ cell says "proven" only when a real harness run passed. As of now:
   Running `scripts/prove_my_pc.ps1` on a PC with a microphone and speakers is what proves those.
 - **Linux: green.** The real vision model passed 11 of 11 on GitHub Actions and in a container,
   with speech through a virtual microphone device and the spoken reply recorded.
-- **macOS: green with the scripted planner** on GitHub Actions (`macos-15`): 11 of 11, with
-  speech through a virtual microphone device (BlackHole) and the spoken reply recorded. With the
-  real vision model (the small `qwen3-vl:2b-instruct`, since a planning step takes about 6 minutes
-  on these virtual machines) it answered a spoken question about the screen out loud, but has not
-  finished an action task on a Mac yet. `scripts/prove_my_mac.sh` on a real Mac is the real test.
+- **macOS: green** on GitHub Actions (`macos-15`, Apple Silicon): the scripted planner passed
+  11 of 11 and the real vision model (`qwen3-vl:4b-instruct`, the same one as Windows and Linux)
+  passed both scenarios it gets there: it typed a spoken request into TextEdit and answered a
+  spoken question about the screen out loud. Speech went through a virtual microphone device
+  (BlackHole) and the spoken reply was recorded. A planning step takes several minutes on these
+  virtual machines, so CI gives the real model two scenarios; `scripts/prove_my_mac.sh` runs all
+  eleven on a real Mac.
 
 The known gaps are listed in [docs/LEFTOVERS.md](docs/LEFTOVERS.md).
 

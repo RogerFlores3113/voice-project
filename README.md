@@ -340,8 +340,9 @@ cell says "proven" only when a real harness run passed. As of now:
   with speech through a virtual microphone device and the spoken reply recorded.
 - **macOS: green with the scripted planner** on GitHub Actions (`macos-15`): 11 of 11, with
   speech through a virtual microphone device (BlackHole) and the spoken reply recorded. The real
-  vision model has not passed on a Mac yet: the runner's virtual GPU took 7 to 15 minutes a model
-  step, so CI now keeps the model on the CPU. `scripts/prove_my_mac.sh` on a real Mac proves it.
+  vision model has not passed on a Mac yet: it chose the right actions, but a planning step takes
+  about 7.5 minutes on these virtual machines, so CI now gives it two scenarios and more time.
+  `scripts/prove_my_mac.sh` on a real Mac is the real test.
 
 The known gaps are listed in [docs/LEFTOVERS.md](docs/LEFTOVERS.md).
 

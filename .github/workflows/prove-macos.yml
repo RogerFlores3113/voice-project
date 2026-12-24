@@ -52,30 +52,31 @@ concurrency:
 env:
   # Instruct builds: the plain qwen3-vl:2b tag is a thinking build that reasons even with
   # think=false (CI run 51471868821: 214-512 hidden tokens per step at ~15 tokens/s on CPU).
-  # The macOS VM runs the model on CPU only, so CI runs the 2B model on three scenarios; the full
+  # The macOS VM runs the model slowly, so CI runs the 2B model on two scenarios; the full
   # real-model proof on a Mac comes from scripts/prove_my_mac.sh on real hardware.
   MODEL: ${{ inputs.model || 'qwen3-vl:2b-instruct' }}
   FALLBACK_MODEL: ${{ inputs.fallback_model || 'qwen2.5vl:3b' }}
   SCENARIOS: ${{ inputs.scenarios || 'all' }}
-  MODEL_SCENARIOS: ${{ inputs.model_scenarios || 'S1,S2,S4' }}
+  MODEL_SCENARIOS: ${{ inputs.model_scenarios || 'S1,S2' }}
   AUDIO_CHOICE: ${{ inputs.audio || 'auto' }}
   RUN_OLLAMA: ${{ github.event_name == 'push' || inputs.run_ollama }}
   OLLAMA_HOST: "127.0.0.1:11434"
   OLLAMA_KEEP_ALIVE: "2h"
   OLLAMA_NUM_PARALLEL: "1"
-  VA_OLLAMA__REQUEST_TIMEOUT_S: "900"
+  VA_OLLAMA__REQUEST_TIMEOUT_S: "1200"
   VA_OLLAMA__KEEP_ALIVE: "2h"
-  # The runner's GPU is Apple's paravirtual Metal device (no simdgroup matrix multiply): a model
-  # step took 7 to 15 minutes on it. Keep every layer on the CPU instead.
+  # The runner's GPU is Apple's paravirtual Metal device (no simdgroup matrix multiply). Measured
+  # on these runners: a 2B planning step takes about 7.5 minutes on that GPU and about the same on
+  # the CPU (the ~6k-token prompt with a screenshot is the cost). CPU it is, so runs are steady.
   VA_OLLAMA__NUM_GPU: "0"
   # Ollama's Qwen3-VL scales every image up to at least 1 MP (~1000 image tokens), so a smaller
   # screenshot costs the same and is only blurrier: send 1280 px.
   VA_SCREEN__MAX_IMAGE_SIDE: "1280"
   VA_AGENT__MAX_STEPS: "10"
-  VA_AGENT__TURN_TIMEOUT_S: "900"
-  # The harness waits up to this long per model planning step (measured: ~50 s a step for 2B on
-  # these runners, more for 4B; this leaves room for one retry).
-  VA_PROVE_STEP_S: "180"
+  VA_AGENT__TURN_TIMEOUT_S: "2700"
+  # The harness waits up to this long per model planning step (about 7.5 minutes a step on
+  # these runners, see above; this leaves room for a slow step).
+  VA_PROVE_STEP_S: "660"
   VA_DEBUG__LOG_LEVEL: "DEBUG"
   # mlx-whisper needs Metal, which hosted macOS VMs may not expose; faster-whisper runs on CPU.
   VA_AUDIO__STT: "faster_whisper"

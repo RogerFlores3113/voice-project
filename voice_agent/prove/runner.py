@@ -65,6 +65,10 @@ class RecordingBus(EventBus):
             self._fh.close()
 
 
+OVERLAY_PAGE_WAIT_S = 20.0
+OVERLAY_SETTLE_S = 1.5
+
+
 def add_arguments(p: argparse.ArgumentParser) -> None:
     p.add_argument("--platform", default="auto", help="auto | linux | windows | macos")
     p.add_argument("--model", default="scripted", help="scripted (label-grounded script) | ollama:NAME (real model)")
@@ -362,6 +366,13 @@ def run(args: argparse.Namespace) -> int:
                 t_end = time.monotonic() + 10
                 while rt.overlay_rect is None and time.monotonic() < t_end:
                     time.sleep(0.1)
+                # The overlay's page (WebView2 on Windows) can take the keyboard focus when it
+                # finishes loading, after the first scenario has put its app in front: wait for
+                # the page to connect and settle before scenario 1 starts.
+                t_end = time.monotonic() + OVERLAY_PAGE_WAIT_S
+                while not getattr(rt, "overlay_clients", 0) and time.monotonic() < t_end:
+                    time.sleep(0.2)
+                time.sleep(OVERLAY_SETTLE_S)
             if args.record:
                 try:
                     plat.start_recording(out / "video.mp4")

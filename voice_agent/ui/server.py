@@ -21,6 +21,7 @@ screenshots and the gate can refuse clicks on it.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import inspect
 import logging
 import math
@@ -362,6 +363,8 @@ def create_app(rt: Any, token: str, port: int | None = None,
             await ws.close(code=1008)
             return
         await ws.accept()
+        with contextlib.suppress(Exception):  # the harness waits for the page before scenario 1
+            rt.overlay_clients = getattr(rt, "overlay_clients", 0) + 1
         bus = rt.bus
         # subscribe and copy history with no await in between: no gaps, no duplicates
         queue = bus.subscribe()

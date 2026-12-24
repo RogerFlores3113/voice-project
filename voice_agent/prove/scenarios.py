@@ -555,6 +555,7 @@ async def s1(ctx: ProveContext, res: ScenarioResult) -> None:
     await ctx.call(ctx.plat.open_editor, "")
     ctx.load(Script("S1", utter, keys, [{"click": {"role": "text area"}}, {"type": "hello world"},
                                          {"done": "Done."}]))
+    await ctx.call(ctx.plat.activate, "editor")  # the user's app is in front when they speak
     w = Watch(ctx.rt.bus)
     try:
         await ctx.speak_command(res, utter, w)

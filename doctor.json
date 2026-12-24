@@ -1,0 +1,131 @@
+{
+  "ok": false,
+  "checks": [
+    {
+      "name": "Python",
+      "status": "OK",
+      "detail": "3.12.10",
+      "fix": ""
+    },
+    {
+      "name": "Config",
+      "status": "OK",
+      "detail": "no unknown keys",
+      "fix": ""
+    },
+    {
+      "name": "Privacy (Ollama host)",
+      "status": "OK",
+      "detail": "screenshots stay on this machine",
+      "fix": ""
+    },
+    {
+      "name": "Ollama",
+      "status": "OK",
+      "detail": "reachable at http://127.0.0.1:11434 (1 models)",
+      "fix": ""
+    },
+    {
+      "name": "Model: qwen3-vl:8b",
+      "status": "FAIL",
+      "detail": "vision model not pulled",
+      "fix": "ollama pull qwen3-vl:8b (or use the installed qwen3-vl:4b-instruct: VA_OLLAMA__VISION_MODEL=qwen3-vl:4b-instruct, or vision_model in config.toml)"
+    },
+    {
+      "name": "Speech to text",
+      "status": "OK",
+      "detail": "faster_whisper importable (model small.en)",
+      "fix": ""
+    },
+    {
+      "name": "Text to speech",
+      "status": "OK",
+      "detail": "sapi available",
+      "fix": ""
+    },
+    {
+      "name": "Microphone",
+      "status": "FAIL",
+      "detail": "no input devices found",
+      "fix": "plug in a microphone / check OS sound settings"
+    },
+    {
+      "name": "Global hotkeys (pynput)",
+      "status": "OK",
+      "detail": "importable",
+      "fix": ""
+    },
+    {
+      "name": "Input control (pyautogui)",
+      "status": "OK",
+      "detail": "importable",
+      "fix": ""
+    },
+    {
+      "name": "Screen capture (mss)",
+      "status": "OK",
+      "detail": "importable",
+      "fix": ""
+    },
+    {
+      "name": "macOS permissions",
+      "status": "OK",
+      "detail": "not applicable on win32",
+      "fix": ""
+    },
+    {
+      "name": "Overlay window (pywebview)",
+      "status": "OK",
+      "detail": "importable",
+      "fix": ""
+    },
+    {
+      "name": "UI Automation",
+      "status": "OK",
+      "detail": "UIAutomationCore ready (root: Desktop 1)",
+      "fix": ""
+    },
+    {
+      "name": "DPI awareness",
+      "status": "OK",
+      "detail": "per_monitor (display scale 100%): screenshots, buttons and clicks share physical pixels",
+      "fix": ""
+    },
+    {
+      "name": "Microphone privacy",
+      "status": "OK",
+      "detail": "desktop apps may use the microphone",
+      "fix": ""
+    },
+    {
+      "name": "Administrator",
+      "status": "OK",
+      "detail": "running as administrator: every window can be controlled",
+      "fix": ""
+    },
+    {
+      "name": "Ollama GPU",
+      "status": "OK",
+      "detail": "no model is loaded right now (run once, then check again: `ollama ps`)",
+      "fix": ""
+    },
+    {
+      "name": "Speech to text device",
+      "status": "OK",
+      "detail": "CPU (int8): no CUDA GPU visible to CTranslate2",
+      "fix": ""
+    },
+    {
+      "name": "WebView2 runtime",
+      "status": "OK",
+      "detail": "version 158.0.4370.61 (the overlay window uses it)",
+      "fix": ""
+    },
+    {
+      "name": "ffmpeg",
+      "status": "OK",
+      "detail": "C:\\ProgramData\\Chocolatey\\bin\\ffmpeg.EXE (screen recording for `voice-agent prove`)",
+      "fix": ""
+    }
+  ]
+}

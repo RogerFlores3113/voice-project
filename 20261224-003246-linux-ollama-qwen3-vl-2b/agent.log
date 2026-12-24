@@ -1,0 +1,40 @@
+2026-12-24 00:32:46,541 INFO voice_agent.audio MainThread: faster-whisper on cpu (int8): no CUDA GPU visible to CTranslate2
+2026-12-24 00:32:46,850 INFO voice_agent.hotkeys voice-agent-loop: Hotkeys: push-to-talk=ctrl_r kill=<ctrl>+<alt>+k triple-esc=True
+2026-12-24 00:32:46,851 INFO voice_agent.runtime voice-agent-loop: voice-agent overlay: http://127.0.0.1:41259/
+2026-12-24 00:32:47,048 INFO voice_agent.audio.stt asyncio_1: loading faster-whisper model small.en (cpu, int8)
+2026-12-24 00:32:49,562 INFO voice_agent.runtime voice-agent-loop: voice-agent ready
+2026-12-24 00:32:50,659 INFO voice_agent.prove voice-agent-loop: prove: S1 voice in -> STT -> act in a real app
+2026-12-24 00:33:59,138 INFO voice_agent.agent voice-agent-loop: turn cancelled (scenario over)
+2026-12-24 00:33:59,239 INFO voice_agent.prove voice-agent-loop: prove: S1 -> fail
+2026-12-24 00:33:59,239 INFO voice_agent.prove voice-agent-loop: prove: S2 answers about the screen without acting
+2026-12-24 00:35:06,950 INFO voice_agent.agent voice-agent-loop: turn cancelled (scenario over)
+2026-12-24 00:35:07,050 INFO voice_agent.prove voice-agent-loop: prove: S2 -> fail
+2026-12-24 00:35:07,050 INFO voice_agent.prove voice-agent-loop: prove: S3 confirmation, voice yes
+2026-12-24 00:36:32,198 WARNING voice_agent.brain voice-agent-loop: the model used up num_predict while thinking; raise ollama.(planner_)num_predict or turn thinking off
+2026-12-24 00:36:32,198 INFO voice_agent.brain voice-agent-loop: unusable model reply (you used up the output limit while thinking; give the JSON answer directly); retrying once
+2026-12-24 00:36:38,049 INFO voice_agent.agent voice-agent-loop: turn cancelled (scenario over)
+2026-12-24 00:36:38,149 INFO voice_agent.prove voice-agent-loop: prove: S3 -> fail
+2026-12-24 00:36:38,149 INFO voice_agent.prove voice-agent-loop: prove: S4 confirmation, voice no
+2026-12-24 00:38:09,117 INFO voice_agent.agent voice-agent-loop: turn cancelled (scenario over)
+2026-12-24 00:38:09,217 INFO voice_agent.prove voice-agent-loop: prove: S4 -> fail
+2026-12-24 00:38:09,217 INFO voice_agent.prove voice-agent-loop: prove: S5 confirmation, no answer
+2026-12-24 00:39:35,405 WARNING voice_agent.brain voice-agent-loop: the model used up num_predict while thinking; raise ollama.(planner_)num_predict or turn thinking off
+2026-12-24 00:39:35,405 INFO voice_agent.brain voice-agent-loop: unusable model reply (you used up the output limit while thinking; give the JSON answer directly); retrying once
+2026-12-24 00:39:40,400 INFO voice_agent.agent voice-agent-loop: turn cancelled (scenario over)
+2026-12-24 00:39:40,500 INFO voice_agent.prove voice-agent-loop: prove: S5 -> fail
+2026-12-24 00:39:40,500 INFO voice_agent.prove voice-agent-loop: prove: S6 kill hotkey stops typing
+2026-12-24 00:40:51,777 INFO voice_agent.prove voice-agent-loop: prove: S6 -> fail
+2026-12-24 00:40:51,777 INFO voice_agent.prove voice-agent-loop: prove: S7 focus pin
+2026-12-24 00:41:58,425 INFO voice_agent.agent voice-agent-loop: turn cancelled (scenario over)
+2026-12-24 00:41:58,524 INFO voice_agent.prove voice-agent-loop: prove: S7 -> fail
+2026-12-24 00:41:58,524 INFO voice_agent.prove voice-agent-loop: prove: S8 speech to text accuracy
+2026-12-24 00:42:21,229 INFO voice_agent.prove voice-agent-loop: prove: S8 -> pass
+2026-12-24 00:42:21,229 INFO voice_agent.prove voice-agent-loop: prove: S9 spoken reply is real audio
+2026-12-24 00:43:26,748 INFO voice_agent.agent voice-agent-loop: turn cancelled (scenario over)
+2026-12-24 00:43:26,848 INFO voice_agent.prove voice-agent-loop: prove: S9 -> fail
+2026-12-24 00:43:26,848 INFO voice_agent.prove voice-agent-loop: prove: S10 the overlay is real and invisible to the agent
+2026-12-24 00:44:32,775 INFO voice_agent.agent voice-agent-loop: turn cancelled (scenario over)
+2026-12-24 00:44:32,875 INFO voice_agent.prove voice-agent-loop: prove: S10 -> fail
+2026-12-24 00:44:32,875 INFO voice_agent.prove voice-agent-loop: prove: S11 no answer leaves no side effects across a stop
+2026-12-24 00:46:14,072 INFO voice_agent.agent voice-agent-loop: turn cancelled (scenario over)
+2026-12-24 00:46:14,172 INFO voice_agent.prove voice-agent-loop: prove: S11 -> fail

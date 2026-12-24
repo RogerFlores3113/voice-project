@@ -1,0 +1,87 @@
+{"ts": 1798072366.8524637, "type": "notice", "data": {"message": "Getting ready: checking Ollama, the model and the screen\u2026"}}
+{"ts": 1798072367.005023, "type": "notice", "data": {"message": "Loading the model into memory\u2026"}}
+{"ts": 1798072367.0056174, "type": "notice", "data": {"message": "Loading the speech model\u2026"}}
+{"ts": 1798072368.3875394, "type": "notice", "data": {"message": "Speech model loaded."}}
+{"ts": 1798072369.5623155, "type": "notice", "data": {"message": "Model loaded."}}
+{"ts": 1798072369.5624533, "type": "notice", "data": {"message": "Ready."}}
+{"ts": 1798072371.4472036, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798072376.5855992, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798072378.2178235, "type": "transcript", "data": {"text": "Type Hello World in the editor.", "final": true}}
+{"ts": 1798072378.2180111, "type": "turn_start", "data": {"user": "Type Hello World in the editor."}}
+{"ts": 1798072378.2182174, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798072439.1387622, "type": "turn_end", "data": {"status": "cancelled", "reply": "", "duration_ms": 60921}}
+{"ts": 1798072439.1388254, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798072440.1969664, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798072443.690408, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798072445.3766773, "type": "transcript", "data": {"text": "What does the document say?", "final": true}}
+{"ts": 1798072445.3768463, "type": "turn_start", "data": {"user": "What does the document say?"}}
+{"ts": 1798072445.3770225, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798072506.950473, "type": "turn_end", "data": {"status": "cancelled", "reply": "", "duration_ms": 61574}}
+{"ts": 1798072506.950557, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798072508.0276144, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798072511.4913678, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798072512.9852045, "type": "transcript", "data": {"text": "Create the file proof, yes.", "final": true}}
+{"ts": 1798072512.9853654, "type": "turn_start", "data": {"user": "Create the file proof, yes."}}
+{"ts": 1798072512.9854963, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798072598.049573, "type": "turn_end", "data": {"status": "cancelled", "reply": "", "duration_ms": 85064}}
+{"ts": 1798072598.049634, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798072599.1257856, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798072602.5593314, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798072604.2409697, "type": "transcript", "data": {"text": "Create the file proof, no.", "final": true}}
+{"ts": 1798072604.2411227, "type": "turn_start", "data": {"user": "Create the file proof, no."}}
+{"ts": 1798072604.2412488, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798072668.2799747, "type": "step", "data": {"index": 0, "thought": "The user wants to create a file named 'proof' in the terminal. The next step is to type the command to create the file.", "action": {"kind": "type", "element": 0, "x": null, "y": null, "x2": null, "y2": null, "text": "<11 chars>", "keys": null, "amount": null, "reason": "", "risk": "none"}, "verdict": {"decision": "allow", "risk": "none", "reasons": [], "prompt": "", "detail": ""}, "reason": "", "summary": "Type 11 characters into element [0] (not on screen)", "target": "element [0] (not on screen)", "timing": {"observe_ms": 54, "model_ms": 63985}, "stats": {"model": "qwen3-vl:2b", "model_ms": 63984, "prompt_tokens": 2130, "output_tokens": 286, "done_reason": "stop", "total_ms": 63985}, "duration_ms": 64039, "preview": "touch proof"}}
+{"ts": 1798072668.2800994, "type": "step_result", "data": {"index": 0, "outcome": "error: There is no element [0] on the screen (known ids: none). Use an id from the element list.", "timing": {"observe_ms": 54, "model_ms": 63985}, "duration_ms": 64039}}
+{"ts": 1798072689.1177576, "type": "turn_end", "data": {"status": "cancelled", "reply": "", "duration_ms": 84877}}
+{"ts": 1798072689.117829, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798072690.1969702, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798072693.8413396, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798072695.421163, "type": "transcript", "data": {"text": "Create the file-proof silent.", "final": true}}
+{"ts": 1798072695.4213257, "type": "turn_start", "data": {"user": "Create the file-proof silent."}}
+{"ts": 1798072695.4214532, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798072780.4011405, "type": "turn_end", "data": {"status": "cancelled", "reply": "", "duration_ms": 84980}}
+{"ts": 1798072780.401228, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798072781.4082456, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798072784.7217114, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798072786.320306, "type": "transcript", "data": {"text": "Type the long paragraph", "final": true}}
+{"ts": 1798072786.3204675, "type": "turn_start", "data": {"user": "Type the long paragraph"}}
+{"ts": 1798072786.3205988, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798072846.6002057, "type": "step", "data": {"index": 0, "thought": "The user wants to type a long paragraph but didn't specify which one. I need to ask for clarification about which paragraph they want to type.", "action": {"kind": "ask", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "Which long paragraph would you like me to type?", "keys": null, "amount": null, "reason": "", "risk": "none"}, "verdict": {"decision": "allow", "risk": "none", "reasons": [], "prompt": "", "detail": ""}, "reason": "", "summary": "ask: Which long paragraph would you like me to type?", "target": "", "timing": {"observe_ms": 103, "model_ms": 60176}, "stats": {"model": "qwen3-vl:2b", "model_ms": 60176, "prompt_tokens": 2250, "output_tokens": 214, "done_reason": "stop", "total_ms": 60176}, "duration_ms": 60280, "preview": ""}}
+{"ts": 1798072846.600363, "type": "step_result", "data": {"index": 0, "outcome": "ok", "timing": {"observe_ms": 103, "model_ms": 60176}, "duration_ms": 60280}}
+{"ts": 1798072846.6003935, "type": "state", "data": {"state": "speaking"}}
+{"ts": 1798072846.6004095, "type": "say", "data": {"text": "Which long paragraph would you like me to type?"}}
+{"ts": 1798072849.4043062, "type": "turn_end", "data": {"status": "awaiting_reply", "reply": "Which long paragraph would you like me to type?", "duration_ms": 63084}}
+{"ts": 1798072849.404372, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798072851.7770307, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798072852.5875745, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798072855.7209368, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798072857.191979, "type": "transcript", "data": {"text": "Type focus test", "final": true}}
+{"ts": 1798072857.1921434, "type": "turn_start", "data": {"user": "Type focus test"}}
+{"ts": 1798072857.1922293, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798072918.4253087, "type": "turn_end", "data": {"status": "cancelled", "reply": "", "duration_ms": 61233}}
+{"ts": 1798072918.4253721, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798072941.229757, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798072941.445778, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798072943.918244, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798072945.4358425, "type": "transcript", "data": {"text": "Say hello", "final": true}}
+{"ts": 1798072945.4360182, "type": "turn_start", "data": {"user": "Say hello"}}
+{"ts": 1798072945.436146, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798073006.7483861, "type": "turn_end", "data": {"status": "cancelled", "reply": "", "duration_ms": 61312}}
+{"ts": 1798073006.7484524, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798073007.7565582, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798073010.8893907, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798073012.5738657, "type": "transcript", "data": {"text": "What buttons can you see?", "final": true}}
+{"ts": 1798073012.5740612, "type": "turn_start", "data": {"user": "What buttons can you see?"}}
+{"ts": 1798073012.574195, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798073072.7758155, "type": "turn_end", "data": {"status": "cancelled", "reply": "", "duration_ms": 60202}}
+{"ts": 1798073072.775878, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798073073.8621268, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798073077.4165194, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798073078.947976, "type": "transcript", "data": {"text": "Create the final proof stop", "final": true}}
+{"ts": 1798073078.948139, "type": "turn_start", "data": {"user": "Create the final proof stop"}}
+{"ts": 1798073078.9482715, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798073156.4792361, "type": "step", "data": {"index": 0, "thought": "The user wants to create a file named 'proof stop', so I'll type the command to create it in the terminal.", "action": {"kind": "type", "element": 0, "x": null, "y": null, "x2": null, "y2": null, "text": "<16 chars>", "keys": null, "amount": null, "reason": "", "risk": "none"}, "verdict": {"decision": "allow", "risk": "none", "reasons": [], "prompt": "", "detail": ""}, "reason": "", "summary": "Type 16 characters into element [0] (not on screen)", "target": "element [0] (not on screen)", "timing": {"observe_ms": 73, "model_ms": 77458}, "stats": {"model": "qwen3-vl:2b", "model_ms": 77458, "prompt_tokens": 2190, "output_tokens": 447, "done_reason": "stop", "total_ms": 77458}, "duration_ms": 77531, "preview": "touch proof stop"}}
+{"ts": 1798073156.4793358, "type": "step_result", "data": {"index": 0, "outcome": "error: There is no element [0] on the screen (known ids: none). Use an id from the element list.", "timing": {"observe_ms": 73, "model_ms": 77458}, "duration_ms": 77531}}
+{"ts": 1798073174.0723712, "type": "turn_end", "data": {"status": "cancelled", "reply": "", "duration_ms": 95124}}
+{"ts": 1798073174.072431, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798073174.286901, "type": "state", "data": {"state": "idle"}}

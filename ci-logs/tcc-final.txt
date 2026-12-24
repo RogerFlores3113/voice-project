@@ -1,0 +1,70 @@
+== responsible process / ancestors of this step's shell
+responsible	965	/opt/hca/hosted-compute-agent
+ancestor	59170	/bin/bash
+ancestor	59108	/bin/bash
+ancestor	983	/Users/runner/actions-runner/cached/bin/Runner.Worker
+ancestor	976	/Users/runner/actions-runner/cached/bin/Runner.Listener
+ancestor	965	/opt/hca/hosted-compute-agent
+ancestor	963	/bin/bash
+== system TCC.db (/Library/Application Support/com.apple.TCC/TCC.db)
+service | client | client_type | auth_value | auth_reason | indirect_object_identifier | io_identity_bytes
+kTCCServiceAccessibility | /bin/bash | 1 | 2 | 0 | UNUSED | 0
+kTCCServiceAccessibility | /opt/hca/hosted-compute-agent | 1 | 2 | 4 | UNUSED | 0
+kTCCServiceAccessibility | /opt/hca/start_hca.sh | 1 | 2 | 0 | UNUSED | 0
+kTCCServiceAccessibility | /usr/bin/osascript | 1 | 2 | 0 | UNUSED | 0
+kTCCServiceAccessibility | /usr/libexec/sshd-keygen-wrapper | 1 | 2 | 4 | UNUSED | 0
+kTCCServiceAccessibility | /usr/local/opt/runner/provisioner/provisioner | 1 | 2 | 4 | UNUSED | 0
+kTCCServiceAccessibility | /usr/local/opt/runner/runprovisioner.sh | 1 | 2 | 0 | UNUSED | 0
+kTCCServiceAccessibility | com.apple.Terminal | 0 | 2 | 0 | UNUSED | 0
+kTCCServiceAccessibility | com.apple.dt.Xcode-Helper | 0 | 2 | 0 | UNUSED | 0
+kTCCServiceAppleEvents | /bin/bash | 1 | 2 | 0 | com.apple.Safari | 0
+kTCCServiceAppleEvents | /bin/bash | 1 | 2 | 0 | com.apple.systemevents | 0
+kTCCServiceAppleEvents | /opt/hca/hosted-compute-agent | 1 | 2 | 0 | com.apple.Safari | 0
+kTCCServiceAppleEvents | /opt/hca/hosted-compute-agent | 1 | 2 | 3 | com.apple.finder | 44
+kTCCServiceAppleEvents | /usr/bin/osascript | 1 | 2 | 0 | com.apple.Safari | 0
+kTCCServiceAppleEvents | /usr/bin/osascript | 1 | 2 | 0 | com.apple.systemevents | 0
+kTCCServiceAppleEvents | /usr/local/opt/runner/provisioner/provisioner | 1 | 2 | 3 | com.apple.finder | 44
+kTCCServiceAppleEvents | com.apple.Terminal | 0 | 2 | 0 | UNUSED | 0
+kTCCServiceMicrophone | /opt/hca/hosted-compute-agent | 1 | 2 | 4 | UNUSED | 0
+kTCCServiceMicrophone | /opt/hca/start_hca.sh | 1 | 2 | 0 | UNUSED | 0
+kTCCServiceMicrophone | /usr/local/opt/runner/provisioner/provisioner | 1 | 2 | 4 | UNUSED | 0
+kTCCServiceMicrophone | /usr/local/opt/runner/runprovisioner.sh | 1 | 2 | 0 | UNUSED | 0
+kTCCServicePostEvent | /Library/Application Support/Veertu/Anka/addons/ankarund | 1 | 2 | 4 | UNUSED | 0
+kTCCServicePostEvent | /opt/hca/start_hca.sh | 1 | 2 | 0 | UNUSED | 0
+kTCCServicePostEvent | /usr/local/opt/runner/runprovisioner.sh | 1 | 2 | 0 | UNUSED | 0
+kTCCServiceScreenCapture | /bin/bash | 1 | 2 | 0 | UNUSED | 0
+kTCCServiceScreenCapture | /opt/hca/hosted-compute-agent | 1 | 2 | 4 | UNUSED | 0
+kTCCServiceScreenCapture | /usr/local/opt/runner/provisioner/provisioner | 1 | 2 | 4 | UNUSED | 0
+== user TCC.db (/Users/runner/Library/Application Support/com.apple.TCC/TCC.db)
+service | client | client_type | auth_value | auth_reason | indirect_object_identifier | io_identity_bytes
+kTCCServiceAccessibility | /bin/bash | 1 | 2 | 0 | UNUSED | 0
+kTCCServiceAccessibility | /usr/bin/osascript | 1 | 2 | 0 | UNUSED | 0
+kTCCServiceAccessibility | com.apple.Terminal | 0 | 2 | 0 | UNUSED | 0
+kTCCServiceAppleEvents | /Library/Application Support/Veertu/Anka/addons/ankarund | 1 | 2 | 3 | com.apple.Terminal | 48
+kTCCServiceAppleEvents | /Library/Application Support/Veertu/Anka/addons/ankarund | 1 | 2 | 3 | com.apple.finder | 44
+kTCCServiceAppleEvents | /Library/Application Support/Veertu/Anka/addons/ankarund | 1 | 2 | 3 | com.apple.systemevents | 52
+kTCCServiceAppleEvents | /bin/bash | 1 | 2 | 0 | com.apple.finder | 0
+kTCCServiceAppleEvents | /bin/bash | 1 | 2 | 0 | com.apple.systemevents | 0
+kTCCServiceAppleEvents | /opt/hca/hosted-compute-agent | 1 | 2 | 3 | com.apple.finder | 44
+kTCCServiceAppleEvents | /opt/hca/hosted-compute-agent | 1 | 2 | 3 | com.apple.systemevents | 52
+kTCCServiceAppleEvents | /opt/hca/start_hca.sh | 1 | 2 | 0 | com.apple.systemevents | 0
+kTCCServiceAppleEvents | /usr/bin/osascript | 1 | 2 | 0 | com.apple.finder | 0
+kTCCServiceAppleEvents | /usr/bin/osascript | 1 | 2 | 0 | com.apple.systemevents | 0
+kTCCServiceAppleEvents | /usr/libexec/sshd-keygen-wrapper | 1 | 2 | 3 | com.apple.Terminal | 48
+kTCCServiceAppleEvents | /usr/libexec/sshd-keygen-wrapper | 1 | 2 | 0 | com.apple.finder | 44
+kTCCServiceAppleEvents | /usr/libexec/sshd-keygen-wrapper | 1 | 2 | 3 | com.apple.systemevents | 52
+kTCCServiceAppleEvents | /usr/local/opt/runner/provisioner/provisioner | 1 | 2 | 3 | com.apple.finder | 44
+kTCCServiceAppleEvents | /usr/local/opt/runner/provisioner/provisioner | 1 | 2 | 3 | com.apple.systemevents | 52
+kTCCServiceAppleEvents | /usr/local/opt/runner/runprovisioner.sh | 1 | 2 | 0 | com.apple.systemevents | 0
+kTCCServiceAppleEvents | com.apple.Terminal | 0 | 2 | 0 | com.apple.systemevents | 52
+kTCCServiceMicrophone | /opt/hca/hosted-compute-agent | 1 | 2 | 4 | UNUSED | 0
+kTCCServiceMicrophone | /opt/hca/start_hca.sh | 1 | 2 | 0 | UNUSED | 0
+kTCCServiceMicrophone | /usr/local/opt/runner/provisioner/provisioner | 1 | 2 | 4 | UNUSED | 0
+kTCCServiceMicrophone | /usr/local/opt/runner/runprovisioner.sh | 1 | 2 | 0 | UNUSED | 0
+kTCCServiceMicrophone | com.apple.CoreSimulator.SimulatorTrampoline | 0 | 2 | 0 | UNUSED | 0
+kTCCServicePostEvent | /bin/bash | 1 | 2 | 0 | UNUSED | 0
+kTCCServiceScreenCapture | /bin/bash | 1 | 2 | 0 | UNUSED | 0
+kTCCServiceScreenCapture | /opt/hca/hosted-compute-agent | 1 | 2 | 4 | UNUSED | 0
+kTCCServiceScreenCapture | /usr/bin/osascript | 1 | 2 | 0 | UNUSED | 0
+kTCCServiceScreenCapture | /usr/local/opt/runner/provisioner/provisioner | 1 | 2 | 4 | UNUSED | 0
+kTCCServiceScreenCapture | com.apple.Terminal | 0 | 2 | 4 | UNUSED | 0

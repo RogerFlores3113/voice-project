@@ -1,0 +1,39 @@
+{"ts": 1798095649.371831, "type": "notice", "data": {"message": "Getting ready: checking Ollama, the model and the screen\u2026"}}
+{"ts": 1798095649.837574, "type": "notice", "data": {"message": "Loading the model into memory\u2026"}}
+{"ts": 1798095649.838946, "type": "notice", "data": {"message": "Loading the speech model\u2026"}}
+{"ts": 1798095653.680475, "type": "notice", "data": {"message": "Speech model loaded."}}
+{"ts": 1798095670.7856262, "type": "notice", "data": {"message": "Model loaded."}}
+{"ts": 1798095670.798551, "type": "notice", "data": {"message": "Ready."}}
+{"ts": 1798095678.108215, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798095680.776719, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798095687.203357, "type": "transcript", "data": {"text": "Type hello world in the editor.", "final": true}}
+{"ts": 1798095687.20636, "type": "turn_start", "data": {"user": "Type hello world in the editor."}}
+{"ts": 1798095687.209429, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798096138.5637782, "type": "step", "data": {"index": 0, "thought": "The user wants to type 'hello world' into the TextEdit editor. The text area is currently focused, so I need to type the text into it.", "action": {"kind": "type", "element": 32, "x": null, "y": null, "x2": null, "y2": null, "text": "<11 chars>", "keys": null, "amount": null, "reason": "", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "type text (11 characters): hello world in TextEdit"}, "reason": "", "summary": "Type 11 characters into text area (no label)", "target": "text area (no label)", "timing": {"observe_ms": 237, "model_ms": 451105}, "stats": {"model": "qwen3-vl:2b-instruct", "model_ms": 451102, "prompt_tokens": 2467, "output_tokens": 60, "done_reason": "stop", "total_ms": 451105}, "duration_ms": 451354, "preview": "hello world"}}
+{"ts": 1798096138.564932, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798096140.237963, "type": "step_result", "data": {"index": 0, "outcome": "ok: typed 11 characters", "timing": {"observe_ms": 237, "model_ms": 451105, "act_ms": 1672}, "duration_ms": 453028}}
+{"ts": 1798096140.839324, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798096468.372163, "type": "turn_end", "data": {"status": "cancelled", "reply": "", "duration_ms": 781154}}
+{"ts": 1798096468.372751, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798096473.746444, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798096476.0995252, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798096483.0607371, "type": "transcript", "data": {"text": "What does the document say?", "final": true}}
+{"ts": 1798096483.064607, "type": "turn_start", "data": {"user": "What does the document say?"}}
+{"ts": 1798096483.069215, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798096907.498903, "type": "turn_end", "data": {"status": "cancelled", "reply": "", "duration_ms": 424433}}
+{"ts": 1798096907.500541, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798096913.6779578, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798096917.581928, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798096925.778195, "type": "transcript", "data": {"text": "In the terminal, create an empty file named banana.", "final": true}}
+{"ts": 1798096925.788836, "type": "turn_start", "data": {"user": "In the terminal, create an empty file named banana."}}
+{"ts": 1798096925.790912, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798097426.6019251, "type": "step", "data": {"index": 0, "thought": "The user wants to create an empty file named 'banana' in the terminal. To do this, I need to use the command line to create the file. The terminal is already open and focused, so I can type the command directly.", "action": {"kind": "type", "element": 11, "x": null, "y": null, "x2": null, "y2": null, "text": "<32 chars>", "keys": null, "amount": null, "reason": "", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "type text (32 characters): touch banana && echo \"\" > banana in Terminal"}, "reason": "", "summary": "Type 32 characters into text \"runner \u2014 -bash \u2014 125\u00d740\"", "target": "text \"runner \u2014 -bash \u2014 125\u00d740\"", "timing": {"observe_ms": 158, "model_ms": 500644}, "stats": {"model": "qwen3-vl:2b-instruct", "model_ms": 500632, "prompt_tokens": 2357, "output_tokens": 82, "done_reason": "stop", "total_ms": 500643}, "duration_ms": 500811, "preview": "touch banana && echo \"\" > banana"}}
+{"ts": 1798097426.603196, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798097431.001917, "type": "step_result", "data": {"index": 0, "outcome": "ok: typed 32 characters", "timing": {"observe_ms": 158, "model_ms": 500644, "act_ms": 4397}, "duration_ms": 505211}}
+{"ts": 1798097431.603342, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798097825.834969, "type": "state", "data": {"state": "speaking"}}
+{"ts": 1798097825.8373911, "type": "say", "data": {"text": "Sorry, that took too long, so I stopped."}}
+{"ts": 1798097831.864317, "type": "turn_end", "data": {"status": "failed", "reply": "Sorry, that took too long, so I stopped.", "duration_ms": 906075}}
+{"ts": 1798097831.875778, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798097834.5773041, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798097835.626061, "type": "state", "data": {"state": "idle"}}

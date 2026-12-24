@@ -445,6 +445,7 @@ planner_num_predict = 1024        # output cap for planner calls (room for its r
 temperature = 0.1
 num_ctx = 8192
 num_predict = 512                 # output cap per call
+# num_gpu = 0                     # layers on the GPU; 0 = CPU only (faster on a virtual GPU); unset = Ollama decides
 think = false                     # skip hidden reasoning (much faster on qwen3 models)
 keep_alive = "30m"                # how long Ollama keeps the model loaded ("30m", or seconds; -1 = forever)
 warmup = true                     # load the model at startup so the first request isn't slow

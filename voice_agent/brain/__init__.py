@@ -167,6 +167,8 @@ class Brain:
         if model in self._thinks_anyway:
             num_predict = max(num_predict, THINKING_NUM_PREDICT)
         options = {"temperature": o.temperature, "num_ctx": o.num_ctx, "num_predict": num_predict}
+        if o.num_gpu is not None:
+            options["num_gpu"] = o.num_gpu
         if model in self._no_think:
             think = None
         try:
@@ -370,6 +372,8 @@ class Brain:
             return False
         # Same num_ctx as real requests: a different one would make Ollama reload the model.
         options = {"num_ctx": self.cfg.ollama.num_ctx}
+        if self.cfg.ollama.num_gpu is not None:
+            options["num_gpu"] = self.cfg.ollama.num_gpu
         for _, model in self._models():
             await load(model, keep_alive=self.cfg.ollama.keep_alive, options=options)
         return True

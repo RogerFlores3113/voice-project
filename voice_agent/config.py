@@ -86,6 +86,9 @@ class OllamaConfig(BaseModel):
     temperature: float = 0.1
     num_ctx: int = 8192
     num_predict: int = 512            # output cap per call (a runaway reply stops here)
+    #: Ollama's `num_gpu` (layers on the GPU). None = Ollama decides; 0 = run on the CPU, which is
+    #: faster on a virtual GPU such as a macOS virtual machine's.
+    num_gpu: int | None = None
     #: Ollama's `think`. False skips hidden reasoning (much faster); gpt-oss takes "low"/"medium"/"high".
     think: bool | Literal["low", "medium", "high"] = False
     #: How long Ollama keeps the model loaded: a duration ("30m") or seconds (-1 = forever, 0 = unload).

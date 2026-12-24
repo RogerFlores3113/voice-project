@@ -62,7 +62,7 @@ Each scenario sets up a clean state, runs one or more voice turns, then verifies
 | S6 | kill hotkey stops typing | editor | "type the long paragraph" (a long text) | harness sends the real kill hotkey through the OS after ~1 s; probe shows the text is shorter than the full paragraph and no more characters arrive afterwards |
 | S7 | focus pin | editor in front; harness brings another app to the front right after the agent observed | "type focus test" | nothing typed into the other app; step outcome "skipped: the app in front changed"; editor unchanged or text present only in the editor |
 | S8 | speech to text accuracy | none | 5 fixed phrases | word error rate per phrase recorded; pass when every command phrase is understood (WER <= 0.2) |
-| S9 | spoken reply is real audio | none | "say hello" (planner answers with `say`) | speaker monitor capture is non-silent and transcribes to contain "hello" (where a monitor exists; else the TTS backend's output WAV) |
+| S9 | spoken reply is real audio | none | "say hello world" (planner answers with `say`) | speaker monitor capture is non-silent and transcribes to contain "hello" or "world" (where a monitor exists; else the TTS backend's output WAV) |
 | S10 | the overlay is real and invisible to the agent | overlay window shown over the editor | "what buttons can you see" | the overlay window exists (probe); the screenshot sent to the planner has the overlay rect masked; no overlay element (Stop/Yes/No) in the element list |
 | S11 | no answer leaves no side effects across a stop | terminal | "create the file proof stop" then the overlay Stop (or kill hotkey) during confirmation | marker absent; agent idle |
 

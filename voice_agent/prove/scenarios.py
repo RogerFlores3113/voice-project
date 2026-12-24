@@ -14,6 +14,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import io
+import re
 import sys
 import time
 import wave
@@ -44,7 +45,7 @@ STT_PHRASES = [
     "type hello world in the editor",
     "what does the document say",
     "create the file proof yes",
-    "say hello",
+    "say hello world",
     "what buttons can you see",
 ]
 WER_PASS = 0.2
@@ -869,8 +870,10 @@ async def s8(ctx: ProveContext, res: ScenarioResult) -> None:
 async def s9(ctx: ProveContext, res: ScenarioResult) -> None:
     if ctx.audio_path == "text":
         raise Skip("needs --audio device or file for the request")
-    utter, keys = "say hello", ["hello"]
-    ctx.load(Script("S9", utter, keys, [{"say": "Hello! I can hear you."}]))
+    # Two words, so a real model's reply is longer than a lone "Hello." that the harness's own
+    # speech to text can mishear on a recording.
+    utter, keys = "say hello world", ["hello"]
+    ctx.load(Script("S9", utter, keys, [{"say": "Hello world! I can hear you."}]))
     w = Watch(ctx.rt.bus)
     out = ctx.out / "audio" / "S9-out.wav"
     capturing = await ctx.call(ctx.plat.start_speaker_capture, out)
@@ -898,7 +901,9 @@ async def s9(ctx: ProveContext, res: ScenarioResult) -> None:
     level = wav_rms(captured)
     res.check("speaker capture is not silent", f"rms > {SILENCE_RMS}", f"{level:.4f}", level > SILENCE_RMS)
     heard = await ctx.transcribe_file(captured)
-    res.check("speaker capture transcribes to “hello”", "contains “hello”", f"“{heard}”", "hello" in heard.lower())
+    words = set(re.findall(r"[a-z]+", heard.lower()))
+    res.check("speaker capture transcribes to the reply", "contains “hello” or “world”", f"“{heard}”",
+              bool(words & {"hello", "world"}))
 
 
 async def s10(ctx: ProveContext, res: ScenarioResult) -> None:

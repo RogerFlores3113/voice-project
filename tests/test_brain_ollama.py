@@ -227,6 +227,12 @@ async def test_decide_single_model():
     assert len(rec.images()) == 1
 
 
+async def test_num_gpu_is_sent_when_set():
+    brain, rec = make_test_brain([SAY], num_gpu=0)
+    await brain.decide(obs(), [], Turn(user="what's on my screen?"))
+    assert rec.last_chat["options"]["num_gpu"] == 0
+
+
 async def test_decide_retries_once_on_parse_error():
     brain, rec = make_test_brain(["I would click compose", SAY])
     d = await brain.decide(obs(), [], Turn(user="hi"))

@@ -512,7 +512,7 @@ def test_marker_command_is_relative_to_the_terminal_folder(tmp_path):
     plat.workdir = tmp_path / "20261224-034920-linux-scripted" / "tmp"
     assert plat.marker_command(plat.workdir / "va_yes.txt") == "touch va_yes.txt"
     assert secret_kind("touch va_yes.txt") is None
-    assert plat.marker_command(tmp_path / "x y.txt") == f"touch '{tmp_path}/x y.txt'"
+    assert plat.marker_command(tmp_path / "x y.txt") == f"touch '{tmp_path / 'x y.txt'}'"
 
 
 def test_timestamp_folder_is_not_a_card_but_grouped_cards_are():
@@ -538,3 +538,9 @@ def test_linux_a11y_refuses_to_start_without_a_session_bus(monkeypatch, tmp_path
         AL._check_can_start()
     (tmp_path / "bus").write_text("")
     AL._check_can_start()  # a bus socket is enough
+
+
+def test_num_gpu_option_reads_from_the_environment():
+    from voice_agent.config import Config
+    assert Config().with_env({"VA_OLLAMA__NUM_GPU": "0"}).ollama.num_gpu == 0
+    assert Config().with_env({}).ollama.num_gpu is None

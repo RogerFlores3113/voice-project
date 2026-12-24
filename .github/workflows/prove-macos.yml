@@ -65,6 +65,9 @@ env:
   OLLAMA_NUM_PARALLEL: "1"
   VA_OLLAMA__REQUEST_TIMEOUT_S: "900"
   VA_OLLAMA__KEEP_ALIVE: "2h"
+  # The runner's GPU is Apple's paravirtual Metal device (no simdgroup matrix multiply): a model
+  # step took 7 to 15 minutes on it. Keep every layer on the CPU instead.
+  VA_OLLAMA__NUM_GPU: "0"
   # Ollama's Qwen3-VL scales every image up to at least 1 MP (~1000 image tokens), so a smaller
   # screenshot costs the same and is only blurrier: send 1280 px.
   VA_SCREEN__MAX_IMAGE_SIDE: "1280"

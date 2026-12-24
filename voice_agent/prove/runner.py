@@ -156,7 +156,7 @@ def env_json(rt: Any, plat: Any, model: str, audio: str, speech: str, cfg: Any) 
         info["ollama_host"] = cfg.ollama.host
         o, a = cfg.ollama, cfg.agent
         info["model_settings"] = {"think": o.think, "num_predict": o.num_predict, "num_ctx": o.num_ctx,
-                                  "request_timeout_s": o.request_timeout_s, "coords": o.coord_mode(),
+                                  "num_gpu": o.num_gpu, "request_timeout_s": o.request_timeout_s, "coords": o.coord_mode(),
                                   "max_image_side": cfg.screen.max_image_side, "max_steps": a.max_steps,
                                   "turn_timeout_s": a.turn_timeout_s}
         with contextlib.suppress(Exception):

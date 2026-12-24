@@ -167,6 +167,28 @@ def test_ordinary_text_not_secret(gate, text):
     assert gate.check(Action(kind="type", text=text), obs_with(app="Notes")).decision == "allow"
 
 
+@pytest.mark.parametrize("text", [
+    # the Windows proof run's marker command (a long folder name inside a backslash path)
+    r"New-Item -ItemType File 'D:\a\voice-project\voice-project\evidence\20261224-022424-windows-scripted"
+    r"\tmp\va_yes.txt'",
+    "touch /home/runner/work/20261224-022424-linux-ollama-qwen3-vl-4b-instruct/tmp/va_yes.txt",
+    "cd 20261224-022424-windows-ollama-qwen3-vl-4b",
+    "git checkout feature-add-the-windows-terminal-fallback-2026",
+])
+def test_paths_and_names_are_not_tokens(text):
+    assert secret_kind(text) is None
+
+
+@pytest.mark.parametrize("text", [
+    "550e8400-e29b-41d4-a716-446655440000",
+    "eyJhbGciOiJIUzI1NiJ9-abc123def456ghi789jkl012mno345",
+    "key:Zx8_kL2-pQ9rT4vW7yB1nM3cF6hJ0aSd",
+    "export TOKEN=a8f9c0d1e2b3a4f5c6d7e8f9a0b1c2d3e4f5",
+])
+def test_token_shapes_still_detected(text):
+    assert secret_kind(text) == "an access token"
+
+
 def test_type_newline_in_comms_confirms(gate):
     assert gate.check(Action(kind="type", text="on my way\n"), obs_with(app="Messages")).decision == "confirm"
     assert gate.check(Action(kind="type", text="on my way"), obs_with(app="Messages")).decision == "allow"

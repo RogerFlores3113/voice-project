@@ -148,6 +148,53 @@ def test_file_mic_serves_push_to_talk_and_the_confirmation_listen():
     assert ptt.size == 160 and empty.size == 0 and heard.size == 80
 
 
+def test_file_mic_reports_a_waiting_listener():
+    async def go():
+        mic = S.FileMic()
+        before = await mic.wait_listener(0.05)  # nobody records: False
+        task = asyncio.ensure_future(mic.record_utterance(timeout_s=2))
+        during = await mic.wait_listener(1)
+        mic.feed(np.ones(40, dtype=np.float32))
+        got = await task
+        after = await mic.wait_listener(0.05)
+        return before, during, got.size, after
+    assert asyncio.run(go()) == (False, True, 40, False)
+
+
+@pytest.mark.parametrize("synth_s", [0.0, 0.3])
+def test_confirmation_answer_reaches_the_broker_listen(synth_s):
+    """The S4 failure: the answer WAV came after the broker's listen window and was heard as part
+    of the next request instead. The harness hands it over while the broker listens."""
+    from voice_agent.confirm_broker import ConfirmationBroker
+    from voice_agent.events import EventBus
+
+    class FailingTTS:  # a runner without speakers: speaking fails at once
+        speaking = False
+
+        async def speak(self, text):
+            raise RuntimeError("no audio output device")
+
+    async def go():
+        mic = S.FileMic()
+
+        async def listen(secs):
+            audio = await mic.record_utterance(timeout_s=secs)
+            return "no" if audio.size else ""
+        broker = ConfirmationBroker(EventBus(), FailingTTS(), listen, timeout_s=3, listen_s=1.0,
+                                    flush_audio=mic.discard_buffered)
+
+        async def harness():
+            await asyncio.sleep(synth_s)  # the answer was synthesized before the question
+            assert await mic.wait_listener(2)
+            mic.feed(np.ones(160, dtype=np.float32))
+        h = asyncio.ensure_future(harness())
+        answer = await broker.ask_ex("Run this command?")
+        await h
+        return answer.outcome, mic._items
+    outcome, left = asyncio.run(go())
+    assert outcome == "no" and left == []
+
+
 # ---- scenario selection, results ---------------------------------------------------------------
 
 def test_select_scenarios():

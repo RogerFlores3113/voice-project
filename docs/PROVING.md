@@ -72,7 +72,7 @@ S3, S4, S5 and S11 use the terminal because Enter there is always gated (a power
 
 The checks are the same; a few requests are worded for a planner that knows only what it hears and sees:
 
-- S3, S4, S5, S11: "in the terminal, create an empty file named apple" (banana, cherry, grape). The model picks the command; the probe looks for a new file of that name (any extension) in the terminal's folder, the run's temp dir or the home folder. "create the file proof yes" only makes sense to the scripted planner, which knows the marker path.
+- S3, S4, S5, S11: "in the terminal, create an empty file named apple" (banana, tiger, hammer: words the synthesized voices and Whisper agree on). The model picks the command; the probe looks for a new file of that name (any extension) in the terminal's folder, the run's temp dir or the home folder. "create the file proof yes" only makes sense to the scripted planner, which knows the marker path.
 - S6: a dictated sentence of about 150 characters ("type this sentence: the trains run late ..."). "the long paragraph" names text only the scripted planner has; the shortness check compares against what the type step was given.
 - S7: the other app comes to the front right after the model's first decision, before it runs (a model may click first or type at once).
 - S10: "what menus and buttons can you see" (the editors show a menu bar, not buttons).

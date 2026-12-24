@@ -172,7 +172,11 @@ class LinuxAccessibility:
         showing frame."""
         P = self.pyatspi
         frames = []
-        for j in range(app.childCount):
+        try:
+            count = app.childCount
+        except Exception:  # the app did not answer in time: no frame this time (the walk looks again)
+            return None
+        for j in range(count):
             with contextlib.suppress(Exception):
                 win = app.getChildAtIndex(j)
                 if win is not None:
@@ -275,19 +279,41 @@ class LinuxAccessibility:
         and the fuller result wins."""
         deadline = time.monotonic() + self.budget_s
         best: list[UIElement] = []
-        for _attempt in range(2):
-            app, win, name, _, _ = self._resolve()
+        for _attempt in range(3):
+            app, win, name, pid, _ = self._resolve()
             if win is None:
-                return best
+                # The front window's app is on the accessibility bus but did not answer (an app
+                # that registered seconds ago can miss one call; CI's first scenario came back with
+                # no elements this way): look again while time is left. An app that has no AT-SPI
+                # at all (xterm) has no `app` here and is not retried.
+                if app is None and not self._registered(pid, name):
+                    return best
+                if time.monotonic() >= deadline - 0.4:
+                    return best
+                log.debug("front window of %s (pid %s) not readable yet; looking again", name, pid)
+                time.sleep(0.2)
+                continue
             self._errors = 0
             els = collect(win, self._counting_fetch, max_elements=max_elements, max_depth=self.max_depth,
                           deadline=deadline, app=name)
             if len(els) > len(best):
                 best = els
-            if not self._errors or time.monotonic() >= deadline - 0.2:
+            if (not self._errors and best) or time.monotonic() >= deadline - 0.2:
                 break
-            log.debug("AT-SPI walk had %d failed calls; walking again", self._errors)
+            log.debug("AT-SPI walk had %d failed calls (%d elements); walking again", self._errors, len(els))
         return best
+
+    def _registered(self, pid: int | None, name: str | None) -> bool:
+        """Whether the front window's app (by pid, else by name) is on the accessibility bus,
+        though its calls may still fail."""
+        want = (name or "").casefold()
+        for app in self._apps():
+            if pid is not None and _app_pid(app) == pid:
+                return True
+            with contextlib.suppress(Exception):
+                if want and (app.name or "").casefold() == want:
+                    return True
+        return False
 
     def _counting_fetch(self, acc: Any) -> dict[str, Any]:
         try:

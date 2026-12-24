@@ -149,11 +149,28 @@ def test_editor_ax_route_opens_a_file_and_reads_it_back(monkeypatch, tmp_path):
     assert p._editor_ax is None
 
 
-def test_send_hotkey_needs_system_events(monkeypatch):
-    monkeypatch.setattr(M, "osascript", lambda *a, **k: "")
-    with pytest.raises(PlatformUnavailable):
-        _plat({"System Events": "Automation permission for System Events is missing"}, ax=True).send_hotkey("esc")
-    _plat({"System Events": None}, ax=True).send_hotkey("esc")
+def test_hotkey_events_like_a_keyboard():
+    ev = M.hotkey_events("<ctrl>+<alt>+<cmd>+k")
+    assert ev == [(59, True, 0x40000, True), (58, True, 0xC0000, True), (55, True, 0x1C0000, True),
+                  (40, True, 0x1C0000, False), (40, False, 0x1C0000, False),
+                  (55, False, 0xC0000, True), (58, False, 0x40000, True), (59, False, 0, True)]
+    assert M.hotkey_events("esc") == [(53, True, 0, False), (53, False, 0, False)]
+    with pytest.raises(ValueError):
+        M.hotkey_events("<ctrl>+%")
+
+
+def test_send_hotkey_and_ptt_post_tagged_events(monkeypatch):
+    posted = []
+    monkeypatch.setattr(M.MacPlatform, "_post_key", lambda self, *a: posted.append(a))
+    monkeypatch.setattr(M.time, "sleep", lambda s: None)
+    p = M.MacPlatform()
+    p.send_hotkey("<ctrl>+k")
+    assert posted == [(59, True, 0x40000, True), (40, True, 0x40000, False), (40, False, 0x40000, False),
+                      (59, False, 0, True)]
+    posted.clear()
+    p.key_down("alt_r")
+    p.key_up("alt_r")
+    assert posted == [(61, True, 0x80000, True), (61, False, 0, True)]
 
 
 def test_mic_input_device_names_the_loopback_input(monkeypatch):
@@ -209,3 +226,85 @@ def test_check_cli_exit_code(monkeypatch, capsys):
     monkeypatch.setattr(M, "check", lambda timeout=0: {"responsible_process": None, "accessibility_trusted": True,
                                                        "automation": {"TextEdit": "ok"}})
     assert M.main(["--check"]) == 0
+
+
+def test_hotkeys_darwin_tag_lets_harness_keys_through(monkeypatch):
+    """macOS: injected keys are ignored unless the event carries HARNESS_TAG (read by the intercept
+    pynput calls right after the callbacks for the same event)."""
+    import asyncio
+
+    from voice_agent.ui import hotkeys as H
+
+    fired = []
+
+    class Cfg:
+        push_to_talk, kill, triple_esc_stops = "alt_r", "", False
+
+    class KB:
+        Key = types.SimpleNamespace(alt_r="alt_r", esc="esc")
+
+        class HotKey:
+            def __init__(self, keys, cb):
+                pass
+
+        class Listener:
+            def __init__(self, on_press=None, on_release=None, darwin_intercept=None):
+                self.kw = darwin_intercept
+                self.daemon = False
+
+            def start(self):
+                pass
+
+    loop = asyncio.new_event_loop()
+    try:
+        monkeypatch.setattr(H, "_ax_trusted", lambda: True)
+        monkeypatch.setattr(H, "parse_key", lambda name, kb: name)
+        monkeypatch.setattr(H, "same_key", lambda a, b: a == b)
+        m = H.HotkeyManager(Cfg(), loop, on_ptt_press=lambda: fired.append("press"),
+                            on_ptt_release=lambda: fired.append("release"), keyboard=KB, platform="darwin")
+        m._post = lambda cb: cb() if cb else None
+        assert m.start() and m.darwin_tags and m._listener.kw == m._darwin_intercept
+        monkeypatch.setattr(H, "_darwin_user_data", lambda ev: ev)
+        m._on_press("alt_r", True)          # the agent's own posted key: no tag
+        m._darwin_intercept(None, 0)
+        assert fired == []
+        m._on_press("alt_r", True)          # the harness's key
+        m._darwin_intercept(None, H.HARNESS_TAG)
+        m._on_release("alt_r", True)
+        m._darwin_intercept(None, H.HARNESS_TAG)
+        assert fired == ["press", "release"]
+        m._on_press("alt_r", False)         # a real keyboard: unchanged
+        assert fired == ["press", "release", "press"]
+    finally:
+        loop.close()
+
+
+def test_resample_and_device_rate():
+    import numpy as np
+    a = np.sin(np.linspace(0, 20, 1600)).astype(np.float32)
+    up = M.resample(a, 16000, 48000)
+    assert len(up) == 4800 and abs(float(up[3]) - float(a[1])) < 1e-6
+    down = M.resample(up, 48000, 16000)
+    assert len(down) == 1600 and float(np.abs(down - a).max()) < 0.02
+    assert len(M.resample(a, 16000, 44100)) == 4410
+    assert M.resample(a, 16000, 16000) is not None
+    sd = types.SimpleNamespace(query_devices=lambda dev, kind=None: {"default_samplerate": 48000.0})
+    assert M.device_rate(sd, 3) == 48000
+    assert M.device_rate(types.SimpleNamespace(), 3) == 48000
+
+
+def test_play_to_mic_plays_at_the_device_rate(monkeypatch, tmp_path):
+    import numpy as np
+
+    from voice_agent.audio.capture import wav_bytes
+    wav = tmp_path / "x.wav"
+    wav.write_bytes(wav_bytes(np.zeros(1600, dtype=np.float32)))
+    played = {}
+    devices = [{"name": "BlackHole 2ch", "max_input_channels": 2, "max_output_channels": 2,
+                "default_samplerate": 48000.0}]
+    fake = types.SimpleNamespace(
+        query_devices=lambda i=None, kind=None: devices if i is None else devices[i],
+        play=lambda a, sr, device=None, blocking=False: played.update(n=len(a), sr=sr, device=device))
+    monkeypatch.setitem(sys.modules, "sounddevice", fake)
+    M.MacPlatform().play_to_mic(wav)
+    assert played == {"n": 4800, "sr": 48000, "device": 0}

@@ -357,8 +357,14 @@ SECRET_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("a private key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
     ("a password", PASSWORD_WORDS),
 )
-#: Long opaque tokens (mixed letters and digits, no spaces) look like keys/tokens.
-OPAQUE_TOKEN = re.compile(r"(?<![\w/.])[A-Za-z0-9_\-]{32,}(?![\w/.])")
+#: Long opaque tokens (mixed letters and digits, no spaces) look like keys/tokens. A run that is a
+#: path component (next to "/" or "\\", Unix or Windows) or a file name (next to ".") is not one.
+OPAQUE_TOKEN = re.compile(r"(?<![\w/\\.])[A-Za-z0-9_\-]{32,}(?![\w/\\.])")
+#: A run of hyphen/underscore-joined words ("20261224-022424-windows-scripted", "my-long-branch-name")
+#: is a name, not a token: at least this many chunks, and half of them plain words of 3+ letters
+#: or two of them lowercase words of 4+ letters.
+SLUG_MIN_CHUNKS = 3
+SLUG_WORD = re.compile(r"[A-Za-z]{3,}")
 CARD_CANDIDATE = re.compile(r"\b(?:\d[ \-.]?){12,18}\d\b")
 
 #: URL data-blob shapes (D1): a long base64-ish run, or an email address.

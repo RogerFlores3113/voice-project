@@ -87,7 +87,8 @@ TEXT_ROLES = {"text", "heading"}
 CONTENT_ROLES = {"cell", "row"}
 TEXT_ENTRY_ROLES = {"text field", "text area", "search field", "combo box"}
 CHECKABLE_ROLES = {"checkbox", "radio button", "switch", "toggle", "tab"}
-#: Subtrees never walked (the menu bar is opt-in; closed menus are not in the tree anyway).
+#: Subtrees never walked by the window walk (the app's menu bar titles are added separately by
+#: ``_menu_bar_items``; closed menus are not in the tree anyway).
 SKIP_SUBTREE_ROLES = {"AXMenuBar"}
 #: Containers that clip their children (scrolled-out content is not visible).
 CLIPPING_ROLES = {"AXScrollArea", "AXWindow", "AXSheet", "AXDrawer"}
@@ -422,12 +423,14 @@ class _Walk:
 
 class MacAccessibility:
     def __init__(self, messaging_timeout_s: float = 0.5, budget_s: float = 1.5, max_depth: int = 25,
-                 include_menu_bar: bool = False, enable_web_accessibility: bool = True,
+                 include_menu_bar: bool = True, enable_web_accessibility: bool = True,
                  tracker: macos.TargetTracker | None = None) -> None:
         self.AS = _import_ax()  # ImportError -> the factory falls back to NullAccessibility
         self.messaging_timeout_s = messaging_timeout_s
         self.budget_s = budget_s
         self.max_depth = max_depth
+        #: Add the frontmost app's menu bar titles (File, Edit...): on macOS they sit at the top of
+        #: the screen, outside the window, and they are what Linux and Windows editors show in-window.
         self.include_menu_bar = include_menu_bar
         self.enable_web_accessibility = enable_web_accessibility
         self.tracker = tracker or macos.TRACKER

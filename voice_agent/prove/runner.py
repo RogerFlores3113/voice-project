@@ -106,6 +106,11 @@ def prove_config(model: str, plat_name: str) -> Any:
         cfg.audio.tts_rate = 150
     elif plat_name == "windows":
         cfg.audio.tts = "sapi"
+    elif plat_name == "macos":
+        # a named voice that ships with macOS: the system default can be a Siri voice that a
+        # fresh machine has not downloaded (the harness's speech in uses Samantha too)
+        cfg.audio.tts = "say"
+        cfg.audio.tts_voice = "Samantha"
     cfg.ui.overlay = True
     cfg.ui.menubar = False
     if model.startswith("ollama:"):

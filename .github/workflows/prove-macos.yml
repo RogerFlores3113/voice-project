@@ -10,15 +10,19 @@ on:
       model:
         description: "Ollama vision model for the real-model run (small: the runner VM has no usable GPU for it)"
         type: string
-        default: "qwen3-vl:4b-instruct"
+        default: "qwen3-vl:2b-instruct"
       fallback_model:
         description: "Pulled, in order, when the first model cannot be (space separated)"
         type: string
-        default: "qwen3-vl:2b-instruct qwen2.5vl:3b"
+        default: "qwen2.5vl:3b"
       scenarios:
-        description: "all, or a list like S1,S3,S8"
+        description: "Scripted run: all, or a list like S1,S3,S8"
         type: string
         default: "all"
+      model_scenarios:
+        description: "Real-model run (CPU only here, about a minute per planning step): all, or a list"
+        type: string
+        default: "S1,S2,S4"
       audio:
         description: "auto = try BlackHole, use device if it shows up, else file"
         type: choice
@@ -48,9 +52,12 @@ concurrency:
 env:
   # Instruct builds: the plain qwen3-vl:2b tag is a thinking build that reasons even with
   # think=false (CI run 51471868821: 214-512 hidden tokens per step at ~15 tokens/s on CPU).
-  MODEL: ${{ inputs.model || 'qwen3-vl:4b-instruct' }}
-  FALLBACK_MODEL: ${{ inputs.fallback_model || 'qwen3-vl:2b-instruct qwen2.5vl:3b' }}
+  # The macOS VM runs the model on CPU only, so CI runs the 2B model on three scenarios; the full
+  # real-model proof on a Mac comes from scripts/prove_my_mac.sh on real hardware.
+  MODEL: ${{ inputs.model || 'qwen3-vl:2b-instruct' }}
+  FALLBACK_MODEL: ${{ inputs.fallback_model || 'qwen2.5vl:3b' }}
   SCENARIOS: ${{ inputs.scenarios || 'all' }}
+  MODEL_SCENARIOS: ${{ inputs.model_scenarios || 'S1,S2,S4' }}
   AUDIO_CHOICE: ${{ inputs.audio || 'auto' }}
   RUN_OLLAMA: ${{ github.event_name == 'push' || inputs.run_ollama }}
   OLLAMA_HOST: "127.0.0.1:11434"
@@ -126,9 +133,16 @@ jobs:
         run: |
           mkdir -p "$EVIDENCE/ci-logs"
           bash scripts/macos_ci_tcc.sh --dump | tee "$EVIDENCE/ci-logs/tcc-after-grant.txt"
-          # no Open panel when TextEdit / Script Editor launch (CI machine only)
+          # no Open panel when TextEdit / Script Editor launch, and no automatic capitalization,
+          # correction or substitution changing typed text (CI machine only; the adapter also
+          # passes these as launch arguments)
           defaults write com.apple.TextEdit NSShowAppCentricOpenPanelInsteadOfUntitledFile -bool false
           defaults write com.apple.ScriptEditor2 NSShowAppCentricOpenPanelInsteadOfUntitledFile -bool false
+          for k in NSAutomaticCapitalizationEnabled NSAutomaticSpellingCorrectionEnabled \
+                   NSAutomaticPeriodSubstitutionEnabled NSAutomaticQuoteSubstitutionEnabled \
+                   NSAutomaticDashSubstitutionEnabled NSAutomaticTextReplacementEnabled; do
+            defaults write -g "$k" -bool false
+          done
           # 10 s per app; exits 1 when any app does not answer (prove then fails those scenarios at once)
           python -m voice_agent.prove.platform_macos --check --timeout 10 | tee "$EVIDENCE/ci-logs/automation-check.json"
 
@@ -145,6 +159,9 @@ jobs:
           system_profiler SPAudioDataType | grep -i -A2 blackhole || echo "BlackHole not listed"
           SwitchAudioSource -t output -s "BlackHole 16ch" && SwitchAudioSource -t system -s "BlackHole 16ch"
           echo "output: $(SwitchAudioSource -t output -c); input: $(SwitchAudioSource -t input -c)"
+          # both loopbacks, without the agent: `say` heard on 16ch, speech played into 2ch heard back
+          mkdir -p "$EVIDENCE/ci-logs"
+          python -m voice_agent.prove.platform_macos --audio-selftest | tee "$EVIDENCE/ci-logs/audio-selftest.json"
 
       - uses: actions/cache/restore@v5
         id: models-cache
@@ -212,7 +229,7 @@ jobs:
         run: |
           set +e
           voice-agent prove --model "ollama:${{ steps.ollama.outputs.model }}" --audio "${{ steps.audio.outputs.path }}" \
-            --scenarios "$SCENARIOS" --out "$EVIDENCE" --record --keep-going
+            --scenarios "$MODEL_SCENARIOS" --out "$EVIDENCE" --record --keep-going
           code=$?
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "prove ollama exit code: $code"

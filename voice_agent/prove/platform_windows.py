@@ -809,11 +809,14 @@ class WindowsPlatform:
     def _start_soundcard_capture(self, path: Path) -> bool:
         """WASAPI loopback of the default speakers through the optional ``soundcard`` package
         (``pip install 'voice-agent[prove]'``). Every soundcard call runs on the recording thread,
-        which joins the COM multithreaded apartment first; False when nothing can be recorded."""
-        try:
-            import soundcard as sc  # noqa: PLC0415
-        except Exception as e:
-            self.speaker_capture_error = f"the soundcard package is not importable ({e})"
+        a fresh thread: soundcard initializes COM itself when it is first imported and treats
+        CoInitializeEx's S_FALSE ("this thread already has COM", true of the harness's worker
+        threads, which use UI Automation) as an error, "Error 0x100000001" in the first CI run.
+        False when nothing can be recorded, with the reason in ``speaker_capture_error``."""
+        import importlib.util  # noqa: PLC0415
+
+        if "soundcard" not in sys.modules and importlib.util.find_spec("soundcard") is None:
+            self.speaker_capture_error = "the soundcard package is not installed (pip install 'voice-agent[prove]')"
             return False
         path.parent.mkdir(parents=True, exist_ok=True)
         self._spk_frames = []
@@ -822,10 +825,12 @@ class WindowsPlatform:
         state: dict[str, Any] = {}
 
         def loop() -> None:
-            with contextlib.suppress(Exception):
-                import comtypes  # noqa: PLC0415
-
-                comtypes.CoInitializeEx(comtypes.COINIT_MULTITHREADED)
+            try:
+                import soundcard as sc  # noqa: PLC0415  (first import: on this COM-free thread)
+            except Exception as e:
+                state["error"] = f"the soundcard package is not importable ({e})"
+                ready.set()
+                return
             try:
                 speaker = sc.default_speaker()
                 mic = sc.get_microphone(id=str(speaker.name), include_loopback=True)

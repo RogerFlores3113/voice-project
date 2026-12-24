@@ -144,3 +144,21 @@ def test_save_observations_writes_each_screenshot_once(tmp_path):
     ctx.save_observations(res)
     ctx.save_observations(res)
     assert [e for e in res.evidence if e.startswith("steps/")] == ["steps/01-S1-1.png"]
+
+
+def test_speech_clip_crops_a_long_capture_to_the_voiced_part():
+    import numpy as np
+    sr = 16000
+    t = np.arange(int(0.5 * sr)) / sr
+    voice = (0.05 * np.sin(2 * np.pi * 220 * t)).astype(np.float32)
+    cap = np.concatenate([np.zeros(80 * sr, np.float32), voice, np.zeros(sr, np.float32)])
+    clip = S.speech_clip(cap)
+    assert 0.9 * sr < clip.size < 1.6 * sr  # 0.5 s voice + margins + 0.3 s pads, not 81.5 s
+    assert abs(float(np.abs(clip).max()) - 0.5) < 1e-3  # a quiet clip is raised to the peak
+    assert np.all(clip[: int(0.3 * sr)] == 0) and np.all(clip[-int(0.3 * sr):] == 0)
+
+
+def test_speech_clip_keeps_silence_silent():
+    import numpy as np
+    assert not S.speech_clip(np.zeros(16000, np.float32)).any()
+    assert S.speech_clip(np.zeros(0, np.float32)).size == 0

@@ -175,6 +175,17 @@ def secret_kind(text: str | None) -> str | None:
             return label
     for m in P.OPAQUE_TOKEN.finditer(flat):
         tok = m.group(0)
-        if re.search(r"\d", tok) and re.search(r"[A-Za-z]", tok):
+        if re.search(r"\d", tok) and re.search(r"[A-Za-z]", tok) and not _is_slug(tok):
             return "an access token"
     return None
+
+
+def _is_slug(tok: str) -> bool:
+    """Words joined by "-" or "_" (a folder, file or branch name), not random characters. A UUID's
+    hex groups and a base64 run's pieces are rarely plain words, so those still count as tokens."""
+    chunks = [c for c in re.split(r"[-_]+", tok) if c]
+    if len(chunks) < P.SLUG_MIN_CHUNKS:
+        return False
+    words = sum(1 for c in chunks if P.SLUG_WORD.fullmatch(c))
+    long_lower = sum(1 for c in chunks if len(c) >= 4 and c.isalpha() and c.islower())
+    return words * 2 >= len(chunks) or long_lower >= 2

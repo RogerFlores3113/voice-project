@@ -58,17 +58,30 @@ function Install-Scream {
         Get-ChildItem -Path $root -Recurse | ForEach-Object { Write-Host "  $($_.FullName)" }
         return
     }
-    $sys = Join-Path $inf.DirectoryName 'Scream.sys'
-    $cert = (Get-AuthenticodeSignature $sys).SignerCertificate
-    if ($cert) {
-        $store = [System.Security.Cryptography.X509Certificates.X509Store]::new('TrustedPublisher', 'LocalMachine')
-        $store.Open('ReadWrite')
-        $store.Add($cert)
-        $store.Close()
-        Write-Host "trusted the Scream driver publisher: $($cert.Subject)"
-    } else {
-        Write-Host 'Scream.sys carries no signature certificate'
+    # Trust the signer of the driver and of its catalog as a publisher, and its chain's root: a
+    # publisher whose chain does not end in a trusted root still gets the "Would you like to
+    # install this device software?" prompt, which nobody can answer here (run 51489779291 hung).
+    $signed = @(Get-ChildItem -Path $inf.DirectoryName -Include 'Scream.sys', '*.cat' -Recurse)
+    foreach ($f in $signed) {
+        $sig = Get-AuthenticodeSignature $f.FullName
+        Write-Host "signature of $($f.Name): $($sig.Status) $($sig.StatusMessage)"
+        $cert = $sig.SignerCertificate
+        if (-not $cert) { continue }
+        $chain = [System.Security.Cryptography.X509Certificates.X509Chain]::new()
+        $null = $chain.Build($cert)
+        $root = $chain.ChainElements[$chain.ChainElements.Count - 1].Certificate
+        foreach ($pair in @(@('TrustedPublisher', $cert), @('Root', $root))) {
+            $store = [System.Security.Cryptography.X509Certificates.X509Store]::new($pair[0], 'LocalMachine')
+            $store.Open('ReadWrite')
+            $store.Add($pair[1])
+            $store.Close()
+            Write-Host "trusted in $($pair[0]): $($pair[1].Subject)"
+        }
     }
+    try { Write-Host "Secure Boot: $(Confirm-SecureBootUEFI -ErrorAction Stop)" } catch { Write-Host "Secure Boot: unknown ($($_.Exception.Message))" }
+    # Stage the driver package first: pnputil never prompts, and says why a package is refused.
+    & pnputil.exe /add-driver $inf.FullName
+    Write-Host "pnputil /add-driver exit code: $LASTEXITCODE"
     Push-Location $inf.DirectoryName
     # devcon can block forever on a driver-install prompt nobody can answer: give it two minutes.
     $p = Start-Process -FilePath $devcon.FullName -ArgumentList @('install', $inf.Name, '*Scream') `

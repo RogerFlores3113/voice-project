@@ -98,7 +98,7 @@ class _SubprocessTTS(_BaseTTS):
             *cmd,
             stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.DEVNULL,
-            stderr=asyncio.subprocess.DEVNULL,
+            stderr=asyncio.subprocess.PIPE,
         )
         self._proc = proc
         try:
@@ -107,7 +107,13 @@ class _SubprocessTTS(_BaseTTS):
                     proc.stdin.write(text.encode("utf-8"))
                     await proc.stdin.drain()
                     proc.stdin.close()
+            err = await proc.stderr.read() if proc.stderr is not None else b""
             await proc.wait()
+            if (proc.returncode or 0) > 0:  # negative: killed by stop()
+                # a silent failure here looks like "the agent never spoke" (no voice installed,
+                # no audio device): say why
+                log.warning("%s exited with %s: %s", cmd[0], proc.returncode,
+                            err.decode("utf-8", "replace").strip()[:300] or "no message")
         except asyncio.CancelledError:
             await _kill(proc)
             raise

@@ -35,7 +35,8 @@ INSTALL_HINT = "pip install 'voice-agent[desktop]'"
 #: Windows: SendInput marks every synthetic key event as injected, and injected events are
 #: ignored (they are usually our own pyautogui presses, which carry dwExtraInfo 0). Key events
 #: carrying this dwExtraInfo tag come from the proof harness (``prove/platform_windows.py``)
-#: playing the part of the user's keyboard, and are handled like real key presses. (A program
+#: playing the part of the user's keyboard, and are handled like real key presses. macOS: the same
+#: value in kCGEventSourceUserData (``prove/platform_macos.py``, read by ``_darwin_intercept``). (A program
 #: that can inject input could type into any app anyway, so this opens nothing new.)
 HARNESS_TAG = 0x56414B31  # "VAK1"
 #: pynput's Windows hook only *queues* each event (the filter runs in the hook, the callbacks run
@@ -126,6 +127,25 @@ def _posted_by_agent(key: Any) -> bool:
         return False
 
 
+def _ax_trusted() -> bool:
+    try:
+        import ApplicationServices as AS  # noqa: PLC0415
+
+        return bool(AS.AXIsProcessTrusted())
+    except Exception:
+        return False
+
+
+def _darwin_user_data(event: Any) -> int | None:
+    """kCGEventSourceUserData of a Quartz event (the harness tag on macOS), or None."""
+    try:
+        import Quartz  # noqa: PLC0415
+
+        return int(Quartz.CGEventGetIntegerValueField(event, Quartz.kCGEventSourceUserData))
+    except Exception:
+        return None
+
+
 def _accepts(cls: Any, name: str) -> bool:
     """Does ``cls(...)`` take keyword ``name`` (directly or through ``**kwargs``)?"""
     import inspect  # noqa: PLC0415
@@ -187,6 +207,10 @@ class HotkeyManager:
         self._clock = clock
         self._tags: dict[tuple[int | None, bool], collections.deque[float]] = {}
         self._tag_lock = threading.Lock()
+        #: macOS: injected key callbacks of the event being handled, waiting for the intercept
+        #: (which runs right after them, on the same tap thread) to read the event's tag
+        self._darwin_pending: list[tuple[Any, bool]] = []
+        self.darwin_tags = False
 
     # -- setup ---------------------------------------------------------------
     def _setup_keys(self, kb: Any) -> None:
@@ -211,6 +235,11 @@ class HotkeyManager:
         kwargs: dict[str, Any] = {}
         if self.platform == "win32" and _accepts(kb.Listener, "win32_event_filter"):
             kwargs["win32_event_filter"] = self._win32_filter
+        elif self.platform == "darwin" and _accepts(kb.Listener, "darwin_intercept") and _ax_trusted():
+            # An intercept makes pynput's event tap an active one, which needs Accessibility (the
+            # agent needs it anyway); without it the listen-only tap is kept and tags are not read.
+            kwargs["darwin_intercept"] = self._darwin_intercept
+            self.darwin_tags = True
         try:
             self._listener = kb.Listener(on_press=self._on_press, on_release=self._on_release, **kwargs)
             self._listener.daemon = True
@@ -304,11 +333,30 @@ class HotkeyManager:
         """True when a kill switch (combo or triple-Esc) is armed on a running listener."""
         return self.started and (self._kill_hotkey is not None or bool(self.cfg.triple_esc_stops))
 
+    def _darwin_intercept(self, event_type: Any, event: Any) -> Any:
+        """pynput (macOS) calls this right after the callbacks for ``event``, on the tap thread.
+        Injected events carrying ``HARNESS_TAG`` in kCGEventSourceUserData come from the proof
+        harness playing the user's keyboard: handle the callbacks held back for them."""
+        pending, self._darwin_pending = self._darwin_pending, []
+        if pending and _darwin_user_data(event) == HARNESS_TAG:
+            for key, up in pending:
+                if up:
+                    self._release(key)
+                else:
+                    self._press(key)
+        return event
+
     def _on_press(self, key: Any, injected: bool = False) -> None:
+        if injected and self.darwin_tags:
+            self._darwin_pending.append((key, False))  # decided by _darwin_intercept
+            return
         if injected and not self._take_tag(key, False):  # posted by us (pyautogui), not the user
             return
         if not injected and _posted_by_agent(key):  # X11: XTEST events carry no injected flag
             return
+        self._press(key)
+
+    def _press(self, key: Any) -> None:
         try:
             if self._ptt_key is not None and same_key(key, self._ptt_key):
                 if not self._ptt_down:  # ignore OS key-repeat
@@ -323,8 +371,14 @@ class HotkeyManager:
             log.exception("hotkey press handler failed")
 
     def _on_release(self, key: Any, injected: bool = False) -> None:
+        if injected and self.darwin_tags:
+            self._darwin_pending.append((key, True))
+            return
         if injected and not self._take_tag(key, True):
             return
+        self._release(key)
+
+    def _release(self, key: Any) -> None:
         try:
             if self._ptt_key is not None and same_key(key, self._ptt_key) and self._ptt_down:
                 self._ptt_down = False

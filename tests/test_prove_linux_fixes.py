@@ -438,3 +438,31 @@ def test_doctor_desktop_check_guards_mouseinfo_on_linux(monkeypatch):
     monkeypatch.setitem(sys.modules, "pyautogui", types.ModuleType("pyautogui"))
     ok, _ = d._importable("pyautogui")
     assert ok and seen == ["linux"]
+
+
+def test_snapshot_looks_again_when_a_fresh_app_misses_a_call(monkeypatch):
+    from voice_agent.screen import a11y_linux as AL
+    monkeypatch.setattr(AL.time, "sleep", lambda s: None)
+    app = _mousepad(pid=10, active=True)
+
+    class Flaky(_Node):
+        fails = 1
+
+        @property
+        def childCount(self):
+            if Flaky.fails:
+                Flaky.fails -= 1
+                raise TimeoutError("no reply within 800 ms")  # CI's first S1 observation
+            return len(self.children)
+    flaky = Flaky("application", "mousepad", app.children, pid=10)
+    a = _a11y(_Node("desktop", "", [flaky]), (5, ("mousepad", 10), "Untitled 1 - Mousepad"))
+    els = a.snapshot()
+    assert Flaky.fails == 0 and any(e.role == "text area" for e in els)
+
+
+def test_snapshot_does_not_retry_an_app_without_accessibility(monkeypatch):
+    from voice_agent.screen import a11y_linux as AL
+    sleeps = []
+    monkeypatch.setattr(AL.time, "sleep", sleeps.append)
+    a = _a11y(_Node("desktop", "", [_mousepad(pid=10)]), (99, ("xterm", 20), "va$"))
+    assert a.snapshot() == [] and sleeps == []

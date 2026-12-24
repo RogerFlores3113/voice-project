@@ -49,6 +49,7 @@ STT_PHRASES = [
 ]
 WER_PASS = 0.2
 SILENCE_RMS = 0.003
+ANSWER_LISTEN_WAIT_S = 15.0  # file path: how long the harness waits for the broker to listen
 OVERLAY_STOP_RGB = (229, 38, 45)
 KILL_DELAY_S = 1.0
 
@@ -114,6 +115,19 @@ class FileMic:
     def __init__(self) -> None:
         self._items: list[np.ndarray] = []
         self._event: asyncio.Event | None = None
+        self._listener: asyncio.Event | None = None  # set while a record_utterance call waits
+
+    def _lev(self) -> asyncio.Event:
+        if self._listener is None:
+            self._listener = asyncio.Event()
+        return self._listener
+
+    async def wait_listener(self, timeout_s: float) -> bool:
+        """Wait until someone (the confirmation broker's listen) is recording. A real microphone
+        hears an answer only while that listen runs: the harness hands the answer over then."""
+        with contextlib.suppress(asyncio.TimeoutError, TimeoutError):
+            await asyncio.wait_for(self._lev().wait(), timeout_s)
+        return self._lev().is_set()
 
     def _ev(self) -> asyncio.Event:
         if self._event is None:
@@ -146,8 +160,12 @@ class FileMic:
     async def record_utterance(self, timeout_s: float = 10.0, *, pre_roll: bool = True) -> np.ndarray:
         ev = self._ev()
         if not self._items:
-            with contextlib.suppress(asyncio.TimeoutError, TimeoutError):
-                await asyncio.wait_for(ev.wait(), timeout_s)
+            self._lev().set()
+            try:
+                with contextlib.suppress(asyncio.TimeoutError, TimeoutError):
+                    await asyncio.wait_for(ev.wait(), timeout_s)
+            finally:
+                self._lev().clear()
         if not self._items:
             return np.zeros(0, dtype=np.float32)
         item = self._items.pop(0)
@@ -171,6 +189,35 @@ def wav_rms(path: Path | None) -> float:
     except (wave.Error, ValueError, OSError, EOFError):
         return 0.0
     return float(np.sqrt(np.mean(a.astype(np.float64) ** 2))) if a.size else 0.0
+
+
+def speech_clip(a: np.ndarray, sr: int = 16000, pad_s: float = 0.3, margin_s: float = 0.2,
+                peak: float = 0.5) -> np.ndarray:
+    """The voiced part of a speaker capture, ready for speech to text: a capture spans the whole
+    turn (80 s of silence around a half-second "Hello." with a real model on CPU), which recognizers
+    return as nothing. Crops to the frames above a level gate (plus a margin), raises a quiet clip
+    to ``peak`` and pads it with silence on both sides. The samples themselves are not altered
+    otherwise, so a silent capture stays silent."""
+    a = np.asarray(a, dtype=np.float32).ravel()
+    if a.size == 0:
+        return a
+    top = float(np.max(np.abs(a)))
+    if top < 1e-4:
+        return a
+    frame = max(1, sr // 50)  # 20 ms
+    n = a.size // frame
+    if n:
+        rms = np.sqrt(np.mean(a[: n * frame].reshape(n, frame).astype(np.float64) ** 2, axis=1))
+        voiced = np.nonzero(rms > max(0.002, 0.05 * float(rms.max())))[0]
+        if voiced.size:
+            start = max(0, voiced[0] * frame - int(margin_s * sr))
+            end = min(a.size, (voiced[-1] + 1) * frame + int(margin_s * sr))
+            a = a[start:end]
+    top = float(np.max(np.abs(a))) or 1.0
+    if top < peak:
+        a = a * (peak / top)
+    pad = np.zeros(int(pad_s * sr), dtype=np.float32)
+    return np.concatenate([pad, a.astype(np.float32), pad])
 
 
 # ---------------------------------------------------------------------------- event watch
@@ -236,6 +283,7 @@ class ProveContext:
         self.step_counter = 0
         self.notes: list[str] = []
         self._utterances: dict[str, int] = {}
+        self._answers: dict[tuple[str, str], Path] = {}
         self.ptt_mode = "hotkey"
         (out / "steps").mkdir(parents=True, exist_ok=True)
         (out / "audio").mkdir(parents=True, exist_ok=True)
@@ -327,12 +375,24 @@ class ProveContext:
         if self.speech == "human":
             self.prompt(f">>> [{res.id}] Answer the question by saying: \"{text}\"")
             return
-        wav = await self.synth(res.id, text, kind="answer")
+        wav = self._answers.pop((res.id, text), None) or await self.synth(res.id, text, kind="answer")
         res.evidence.append(str(wav.relative_to(self.out)))
         if self.audio_path == "file":
+            wait = getattr(self.rt.mic, "wait_listener", None)
+            if wait is not None and not await wait(ANSWER_LISTEN_WAIT_S):
+                res.notes.append(f"The broker was not listening {ANSWER_LISTEN_WAIT_S:.0f} s after the "
+                                 "prompt; the answer was handed over anyway.")
             self.rt.mic.feed(read_wav(wav))
             return
         await self.play(wav)
+
+    async def prepare_answer(self, res: ScenarioResult, text: str) -> None:
+        """Synthesize a confirmation answer before the question comes: synthesis can take seconds
+        (SAPI through PowerShell on a busy runner), and an answer that arrives after the broker's
+        listen window has closed is never heard."""
+        if self.audio_path == "text" or self.speech == "human":
+            return
+        self._answers[(res.id, text)] = await self.synth(res.id, text, kind="answer")
 
     async def play(self, wav: Path) -> None:
         """Synthesized speech into the virtual mic (synth) or out loud for a real mic (speakers)."""
@@ -408,14 +468,18 @@ class ProveContext:
         """Transcribe a captured WAV with an independent PocketSphinx instance (else the agent's STT)."""
         if path is None or not Path(path).exists():
             return ""
-        audio = read_wav(Path(path))
+        audio = speech_clip(read_wav(Path(path)))
+        heard = ""
         try:
             from voice_agent.audio.stt import PocketSphinxSTT
 
             stt: Any = PocketSphinxSTT()
-            return await stt.transcribe(audio)
+            heard = await stt.transcribe(audio)
         except Exception:  # noqa: BLE001
-            return await self.rt.stt.transcribe(audio) if self.rt.stt is not None else ""
+            heard = ""
+        if not heard.strip() and self.rt.stt is not None:  # unavailable, or heard nothing: the agent's STT
+            heard = await self.rt.stt.transcribe(audio)
+        return heard
 
 
 # ---------------------------------------------------------------------------- helpers
@@ -568,6 +632,8 @@ async def _confirm_scenario(ctx: ProveContext, res: ScenarioResult, word: str, a
         return bool(found)
 
     try:
+        if answer is not None:
+            await ctx.prepare_answer(res, answer)
         await ctx.speak_command(res, utter, w)
         # a real model types the command, then presses Enter (the gated step): up to 3 steps
         req = await w.next(lambda e: e.type == "confirm_request", ctx.wait_s(40, 3))
@@ -610,7 +676,10 @@ async def _confirm_scenario(ctx: ProveContext, res: ScenarioResult, word: str, a
 
 
 #: Real-model confirmation scenarios: the one-word file each one asks for (see _confirm_scenario).
-CONFIRM_FILES = {"yes": "apple", "no": "banana", "silent": "cherry", "stop": "grape"}
+#: Chosen for recognition: synthesized "cherry" came back from Whisper as "Jerry" and "grape" as
+#: "grave" (CI run 51481804272); "tiger" and "hammer" transcribe exactly with espeak mbrola us1/us2,
+#: pico2wave and PocketSphinx as well.
+CONFIRM_FILES = {"yes": "apple", "no": "banana", "silent": "tiger", "stop": "hammer"}
 
 
 def _terminal_dirs(ctx: ProveContext) -> list[Path]:
@@ -831,7 +900,9 @@ async def s10(ctx: ProveContext, res: ScenarioResult) -> None:
         x, y, w_, h = rect  # put the editor under the overlay
         await ctx.call(ctx.plat.move_editor, (max(0, x - 500), max(0, y - 10), 800, h + 160))
         await ctx.call(ctx.plat.activate, "editor")
-    ctx.load(Script("S10", utter, keys, [{"say": {"list_roles": ["button", "menu button", "checkbox", "tab", "link"],
+    # "menu bar item": macOS menus (File, Edit...) live in the menu bar at the top of the screen
+    roles = ["button", "menu button", "menu bar item", "checkbox", "tab", "link"]
+    ctx.load(Script("S10", utter, keys, [{"say": {"list_roles": roles,
                                                    "template": "I can see these buttons: {items}."}}]))
     w = Watch(ctx.rt.bus)
     try:

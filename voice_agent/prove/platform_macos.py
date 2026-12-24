@@ -49,7 +49,18 @@ _MODIFIERS = {"ctrl": "control down", "control": "control down", "alt": "option 
               "cmd": "command down", "command": "command down", "shift": "shift down"}
 #: Virtual key codes for keys sent as raw Quartz events (push-to-talk needs the right-hand ones).
 KEY_CODES = {"alt_r": 61, "alt": 58, "alt_l": 58, "ctrl_r": 62, "ctrl": 59, "ctrl_l": 59, "shift": 56,
-             "shift_r": 60, "cmd": 55, "cmd_r": 54, "esc": 53, "enter": 36, "f13": 105}
+             "shift_r": 60, "cmd": 55, "cmd_r": 54, "esc": 53, "enter": 36, "f13": 105,
+             "control": 59, "option": 58, "command": 55,
+             # ANSI letters and digits (kVK_ANSI_*)
+             "a": 0, "s": 1, "d": 2, "f": 3, "h": 4, "g": 5, "z": 6, "x": 7, "c": 8, "v": 9, "b": 11, "q": 12,
+             "w": 13, "e": 14, "r": 15, "y": 16, "t": 17, "1": 18, "2": 19, "3": 20, "4": 21, "6": 22, "5": 23,
+             "9": 25, "7": 26, "8": 28, "0": 29, "o": 31, "u": 32, "i": 34, "p": 35, "l": 37, "j": 38, "k": 40,
+             "n": 45, "m": 46, "space": 49, "tab": 48}
+#: Modifier key -> its CGEventFlags bit (kCGEventFlagMaskControl / Alternate / Command / Shift).
+MODIFIER_FLAGS = {"ctrl": 0x40000, "ctrl_l": 0x40000, "ctrl_r": 0x40000, "control": 0x40000,
+                  "alt": 0x80000, "alt_l": 0x80000, "alt_r": 0x80000, "option": 0x80000,
+                  "cmd": 0x100000, "cmd_r": 0x100000, "command": 0x100000,
+                  "shift": 0x20000, "shift_r": 0x20000}
 
 #: Apps the harness sends Apple Events to: name -> bundle id (the TCC indirect object).
 AUTOMATION_TARGETS = {"System Events": "com.apple.systemevents", "TextEdit": "com.apple.TextEdit",
@@ -62,7 +73,16 @@ _PROBE_COMMAND = {"System Events": "count processes", "TextEdit": "count documen
 PROBE_TIMEOUT_S = 12.0
 #: Per-launch defaults (argument domain, nothing written to the prefs): no window restoration, no
 #: Open panel at launch.
-_LAUNCH_ARGS = ("-ApplePersistenceIgnoreState", "YES", "-NSShowAppCentricOpenPanelInsteadOfUntitledFile", "NO")
+_LAUNCH_ARGS = ("-ApplePersistenceIgnoreState", "YES", "-NSShowAppCentricOpenPanelInsteadOfUntitledFile", "NO",
+                # The probes compare exact text: no automatic capitalization ("hello world" became
+                # "Hello world" in CI run 51479519804), spelling correction or smart substitutions.
+                "-NSAutomaticCapitalizationEnabled", "NO", "-NSAutomaticSpellingCorrectionEnabled", "NO",
+                "-NSAutomaticPeriodSubstitutionEnabled", "NO", "-NSAutomaticQuoteSubstitutionEnabled", "NO",
+                "-NSAutomaticDashSubstitutionEnabled", "NO", "-NSAutomaticTextReplacementEnabled", "NO",
+                "-CorrectSpellingAutomatically", "NO", "-SmartQuotes", "NO", "-SmartDashes", "NO",
+                "-TextReplacement", "NO", "-SmartSubstitutionsEnabledInRichTextOnly", "YES")
+#: Apps whose text the probes read, launched by the adapter with ``_LAUNCH_ARGS``.
+TEXT_APPS = ("TextEdit", "Script Editor")
 
 
 def applescript_string(text: str) -> str:
@@ -81,6 +101,32 @@ def keystroke_script(combo: str) -> str:
         return f'tell application "System Events" to keystroke {applescript_string(key)}{using}'
     code = KEY_CODES.get(key, 53)
     return f'tell application "System Events" to key code {code}{using}'
+
+
+def _key_name(part: str) -> str:
+    return part.strip().strip("<>").lower()
+
+
+def hotkey_events(combo: str) -> list[tuple[int, bool, int, bool]]:
+    """Quartz key events for a pynput combo like ``<ctrl>+<alt>+<cmd>+k``, the way a keyboard
+    sends them: (key code, down, flags after the event, is a modifier). Modifiers go down in order,
+    the key goes down and up with all their flags, the modifiers come up in reverse order."""
+    names = [_key_name(p) for p in combo.split("+") if p.strip()]
+    mods = [n for n in names if n in MODIFIER_FLAGS]
+    keys = [n for n in names if n not in MODIFIER_FLAGS]
+    out: list[tuple[int, bool, int, bool]] = []
+    flags = 0
+    for m in mods:
+        flags |= MODIFIER_FLAGS[m]
+        out.append((KEY_CODES[m], True, flags, True))
+    for k in keys:
+        if k not in KEY_CODES:
+            raise ValueError(f"no key code for {k!r}")
+        out += [(KEY_CODES[k], True, flags, False), (KEY_CODES[k], False, flags, False)]
+    for m in reversed(mods):
+        flags &= ~MODIFIER_FLAGS[m]
+        out.append((KEY_CODES[m], False, flags, True))
+    return out
 
 
 # ---------------------------------------------------------------------------- permissions
@@ -169,6 +215,27 @@ def probe_automation(app: str, timeout: float = PROBE_TIMEOUT_S) -> str | None:
         return str(e)
     except Exception as e:  # noqa: BLE001 - app missing, osascript missing
         return f"Apple Events to {app} failed: {e}"
+
+
+def app_running(app: str) -> bool:
+    try:
+        return subprocess.run(["pgrep", "-x", app], capture_output=True, timeout=10).returncode == 0
+    except Exception:
+        return False
+
+
+def launch_with_args(app: str, wait_s: float = 15.0) -> str | None:
+    """Start ``app`` in the background with ``_LAUNCH_ARGS`` (per-launch defaults: no automatic
+    capitalization, correction or substitution, no Open panel) unless it already runs. Returns a
+    note when it was already running (its own settings then apply), else None."""
+    if app_running(app):
+        return (f"{app} was already running, so its own text settings apply (automatic capitalization "
+                "or correction can change typed text); quit it before a run for exact text probes.")
+    subprocess.run(["open", "-g", "-a", app, "--args", *_LAUNCH_ARGS], check=False, timeout=30, capture_output=True)
+    deadline = time.monotonic() + wait_s
+    while time.monotonic() < deadline and not app_running(app):
+        time.sleep(0.25)
+    return None
 
 
 def accessibility_trusted() -> bool:
@@ -284,6 +351,34 @@ class AxDocs:
                 self._AS().AXUIElementPerformAction(btn, "AXPress")
 
 
+# ---------------------------------------------------------------------------- audio rates
+def resample(audio: Any, sr_from: int, sr_to: int) -> Any:
+    """Mono float32 resampling for the loopbacks (speech band only): averaging for an integer
+    down factor, linear interpolation otherwise."""
+    import numpy as np  # noqa: PLC0415
+
+    a = np.asarray(audio, dtype=np.float32).reshape(-1)
+    if sr_from == sr_to or not len(a):
+        return a
+    if sr_from > sr_to and sr_from % sr_to == 0:
+        k = sr_from // sr_to
+        n = len(a) // k
+        return a[: n * k].reshape(n, k).mean(axis=1).astype(np.float32)
+    n_out = int(round(len(a) * sr_to / sr_from))
+    x_new = np.arange(n_out, dtype=np.float64) * (sr_from / sr_to)
+    return np.interp(x_new, np.arange(len(a), dtype=np.float64), a).astype(np.float32)
+
+
+def device_rate(sd: Any, dev: int | None, kind: str = "output") -> int:
+    """The device's own sample rate. Streams opened at it make CoreAudio change nothing: a 16 kHz
+    output on the BlackHole device the agent was already recording failed with "AUHAL err -10863:
+    cannot do in current context" and played nothing (CI run 51479519804)."""
+    try:
+        return int(round(float(sd.query_devices(dev, kind)["default_samplerate"])))
+    except Exception:
+        return 48000
+
+
 # ---------------------------------------------------------------------------- ffmpeg
 def avfoundation_screen_index(listing: str) -> str | None:
     """Index of "Capture screen 0" in ``ffmpeg -f avfoundation -list_devices true -i ""`` output.
@@ -302,6 +397,7 @@ class MacPlatform:
         self._spk: Any = None
         self._spk_path: Path | None = None
         self._spk_frames: list[Any] = []
+        self._spk_rate = 16000
         self._opened_other = False
         #: app -> None (Apple Events work) or the reason they don't; empty until setup()
         self.automation: dict[str, str | None] = {}
@@ -326,6 +422,10 @@ class MacPlatform:
         self.ax_trusted = accessibility_trusted()
         print(f"prove (macOS): responsible process {self.responsible}; Accessibility "
               f"{'granted' if self.ax_trusted else 'NOT granted'}", file=sys.stderr, flush=True)
+        for app in TEXT_APPS:
+            note = launch_with_args(app)
+            if note:
+                self.setup_notes.append(note)
         # Probe every Apple Events target once, with a short timeout: a missing permission then
         # fails the scenarios that need it at once (with this reason), not after a 15 s hang each.
         for app in AUTOMATION_TARGETS:
@@ -486,18 +586,36 @@ class MacPlatform:
             osascript('tell application "Script Editor" to close front document saving no')
 
     # ------------------------------------------------------------------ keys, mouse, overlay
-    def send_hotkey(self, combo: str) -> None:
-        self._need("System Events")
-        osascript(keystroke_script(combo))
-
-    def _key_event(self, key: str, down: bool) -> None:
+    # Real key events, posted at the HID level like a keyboard's, carrying the harness tag in
+    # kCGEventSourceUserData. pynput flags every posted event as injected (it has a source pid),
+    # and the agent ignores injected keys (its own typing); the tag tells the agent's hotkey
+    # listener that these play the user's keyboard (ui/hotkeys.py, HARNESS_TAG), like the
+    # dwExtraInfo tag on Windows. Untagged, the kill combo and push-to-talk never fired (CI run
+    # 51479519804).
+    def _post_key(self, code: int, down: bool, flags: int, modifier: bool) -> None:
         import Quartz  # noqa: PLC0415
 
-        code = KEY_CODES.get(key.strip().strip("<>").lower())
+        from voice_agent.ui.hotkeys import HARNESS_TAG  # noqa: PLC0415
+
+        ev = Quartz.CGEventCreateKeyboardEvent(None, code, down)
+        if modifier:
+            Quartz.CGEventSetType(ev, Quartz.kCGEventFlagsChanged)
+        Quartz.CGEventSetFlags(ev, flags)
+        Quartz.CGEventSetIntegerValueField(ev, Quartz.kCGEventSourceUserData, HARNESS_TAG)
+        Quartz.CGEventPost(Quartz.kCGHIDEventTap, ev)
+
+    def send_hotkey(self, combo: str) -> None:
+        for code, down, flags, modifier in hotkey_events(combo):
+            self._post_key(code, down, flags, modifier)
+            time.sleep(0.04)
+
+    def _key_event(self, key: str, down: bool) -> None:
+        name = _key_name(key)
+        code = KEY_CODES.get(name)
         if code is None:
             raise ValueError(f"no key code for {key!r}")
-        ev = Quartz.CGEventCreateKeyboardEvent(None, code, down)
-        Quartz.CGEventPost(Quartz.kCGHIDEventTap, ev)
+        modifier = name in MODIFIER_FLAGS
+        self._post_key(code, down, MODIFIER_FLAGS.get(name, 0) if (modifier and down) else 0, modifier)
 
     def key_down(self, key: str) -> None:
         self._key_event(key, True)
@@ -543,8 +661,9 @@ class MacPlatform:
         log_path = path.with_name("ffmpeg.log")
         with open(log_path, "wb") as log:
             self._rec = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "avfoundation", "-framerate",
-                                          "10", "-capture_cursor", "1", "-i", f"{dev}:none", "-c:v", "libx264",
-                                          "-preset", "ultrafast", "-pix_fmt", "yuv420p", str(path)],
+                                          "10", "-capture_cursor", "1", "-pixel_format", "uyvy422",
+                                          "-i", f"{dev}:none", "-c:v", "libx264", "-preset", "ultrafast",
+                                          "-pix_fmt", "yuv420p", str(path)],
                                          stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=log)
         time.sleep(2.0)
         if self._rec.poll() is not None:
@@ -613,8 +732,11 @@ class MacPlatform:
         from voice_agent.audio.capture import read_wav  # noqa: PLC0415
 
         a, sr = read_wav(wav)
-        sd.play(a, sr, device=self._device(MIC_DEVICE, "output"))
-        sd.wait()
+        dev = self._device(MIC_DEVICE, "output")
+        if dev is None:
+            raise PlatformUnavailable(f"no {MIC_DEVICE} output to play into")
+        rate = device_rate(sd, dev, "output")
+        sd.play(resample(a, sr, rate), rate, device=dev, blocking=True)
 
     def play_to_speakers(self, wav: Path) -> None:
         subprocess.run(["afplay", str(wav)], check=False, timeout=60)
@@ -627,10 +749,18 @@ class MacPlatform:
 
         self._spk_frames = []
         self._spk_path = path
+        self._spk_rate = device_rate(sd, dev, "input")
+
+        try:
+            chans = max(1, min(2, int(sd.query_devices(dev)["max_input_channels"])))
+        except Exception:
+            chans = 1
 
         def cb(indata: Any, frames: int, t: Any, status: Any) -> None:
-            self._spk_frames.append(indata[:, 0].copy())
-        self._spk = sd.InputStream(samplerate=16000, channels=1, dtype="float32", device=dev, callback=cb)
+            # stereo output lands on the loopback's first two channels: mix them
+            self._spk_frames.append(indata.mean(axis=1).astype("float32"))
+        self._spk = sd.InputStream(samplerate=self._spk_rate, channels=chans, dtype="float32", device=dev,
+                                   callback=cb)
         self._spk.start()
         return True
 
@@ -645,6 +775,7 @@ class MacPlatform:
         from voice_agent.audio.capture import wav_bytes  # noqa: PLC0415
 
         audio = np.concatenate(self._spk_frames) if self._spk_frames else np.zeros(0, dtype=np.float32)
+        audio = resample(audio, self._spk_rate, 16000)
         assert self._spk_path is not None
         self._spk_path.parent.mkdir(parents=True, exist_ok=True)
         self._spk_path.write_bytes(wav_bytes(audio))
@@ -674,9 +805,59 @@ class MacPlatform:
 
 
 def check(timeout: float = PROBE_TIMEOUT_S) -> dict[str, Any]:
-    """What ``--check`` prints: the responsible process, Accessibility, each Automation target."""
+    """What ``--check`` prints: the responsible process, Accessibility, each Automation target.
+    TextEdit and Script Editor are started the way the harness starts them (``launch_with_args``)."""
+    for app in TEXT_APPS:
+        launch_with_args(app)
     return {"responsible_process": responsible_process(), "accessibility_trusted": accessibility_trusted(),
             "automation": {app: (probe_automation(app, timeout) or "ok") for app in AUTOMATION_TARGETS}}
+
+
+def audio_selftest(seconds: float = 4.0) -> dict[str, Any]:
+    """Diagnostics for the two loopbacks, independent of the agent: ``say`` to the default output
+    recorded on the speaker monitor (peak per channel), and speech played into the virtual mic
+    recorded on its input."""
+    import tempfile  # noqa: PLC0415
+
+    import numpy as np  # noqa: PLC0415
+    import sounddevice as sd  # noqa: PLC0415
+
+    plat = MacPlatform()
+    res: dict[str, Any] = {"default_devices": list(sd.default.device), "devices": [
+        f"{i}: {d['name']} in={d['max_input_channels']} out={d['max_output_channels']}"
+        for i, d in enumerate(sd.query_devices())]}
+
+    def record(name: str, play: Any) -> dict[str, Any]:
+        dev = plat._device(name, "input")
+        if dev is None:
+            return {"error": f"no input device {name}"}
+        ch = int(sd.query_devices(dev)["max_input_channels"])
+        rate = device_rate(sd, dev, "input")
+        rec = sd.rec(int(seconds * rate), samplerate=rate, channels=ch, dtype="float32", device=dev)
+        time.sleep(0.3)
+        try:
+            play()
+        except Exception as e:  # noqa: BLE001
+            return {"error": f"playback failed: {e}"}
+        sd.wait()
+        peaks = np.abs(rec).max(axis=0)
+        return {"device": dev, "peak_per_channel": [round(float(p), 4) for p in peaks]}
+
+    def say(*voice: str) -> Any:
+        def run() -> None:
+            out = subprocess.run(["say", *voice, "audio check"], capture_output=True, text=True, timeout=20)
+            if out.returncode:
+                raise RuntimeError(out.stderr.strip()[:200] or f"exit {out.returncode}")
+        return run
+
+    res[f"say_{SPEECH_VOICE}_on_{SPEAKER_DEVICE}"] = record(SPEAKER_DEVICE, say("-v", SPEECH_VOICE))
+    res[f"say_default_voice_on_{SPEAKER_DEVICE}"] = record(SPEAKER_DEVICE, say())
+    with tempfile.TemporaryDirectory() as d:
+        wav = plat.synthesize("audio check", Path(d) / "check.wav")
+        res["afplay_on_" + SPEAKER_DEVICE] = record(
+            SPEAKER_DEVICE, lambda: subprocess.run(["afplay", str(wav)], check=True, timeout=20))
+        res["play_to_mic_on_" + MIC_DEVICE] = record(MIC_DEVICE, lambda: plat.play_to_mic(wav))
+    return res
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -684,8 +865,12 @@ def main(argv: list[str] | None = None) -> int:
 
     ap = argparse.ArgumentParser(description="macOS privacy check for the prove harness")
     ap.add_argument("--check", action="store_true", help="probe Apple Events and Accessibility, print JSON")
+    ap.add_argument("--audio-selftest", action="store_true", help="check both BlackHole loopbacks, print JSON")
     ap.add_argument("--timeout", type=float, default=PROBE_TIMEOUT_S)
     a = ap.parse_args(argv)
+    if a.audio_selftest:
+        print(json.dumps(audio_selftest(), indent=2))
+        return 0
     if not a.check:
         ap.print_help()
         return 2

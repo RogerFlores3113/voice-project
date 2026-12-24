@@ -1,0 +1,177 @@
+{"ts": 1798094947.2559316, "type": "notice", "data": {"message": "Getting ready: checking Ollama, the model and the screen\u2026"}}
+{"ts": 1798094947.6283472, "type": "notice", "data": {"message": "Loading the speech model\u2026"}}
+{"ts": 1798094950.5936518, "type": "notice", "data": {"message": "Speech model loaded."}}
+{"ts": 1798094950.5940182, "type": "notice", "data": {"message": "Ready."}}
+{"ts": 1798094952.675808, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798094957.7842515, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798094959.235033, "type": "transcript", "data": {"text": "type hello world in editor", "final": true}}
+{"ts": 1798094959.2353942, "type": "turn_start", "data": {"user": "type hello world in editor"}}
+{"ts": 1798094959.2357464, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798094959.3290703, "type": "step", "data": {"index": 0, "thought": "scripted step 0", "action": {"kind": "click", "element": 7, "x": null, "y": null, "x2": null, "y2": null, "text": null, "keys": null, "amount": null, "reason": "scripted click text area ''", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "click element 7 text area '' at (521, 392) in mousepad"}, "reason": "scripted click text area ''", "summary": "Click text area (no label)", "target": "text area (no label)", "timing": {"observe_ms": 93, "model_ms": 0}, "stats": {}, "duration_ms": 93, "preview": ""}}
+{"ts": 1798094959.32916, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798094959.392234, "type": "step_result", "data": {"index": 0, "outcome": "ok: clicked at (521, 392)", "timing": {"observe_ms": 93, "model_ms": 0, "act_ms": 63}, "duration_ms": 156}}
+{"ts": 1798094959.9934783, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798094960.0790956, "type": "step", "data": {"index": 1, "thought": "scripted step 1", "action": {"kind": "type", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "<11 chars>", "keys": null, "amount": null, "reason": "scripted type", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "type text (11 characters): hello world in mousepad"}, "reason": "scripted type", "summary": "Type 11 characters into the focused field", "target": "the focused field", "timing": {"observe_ms": 85, "model_ms": 0}, "stats": {}, "duration_ms": 85, "preview": "hello world"}}
+{"ts": 1798094960.079184, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798094960.3109868, "type": "step_result", "data": {"index": 1, "outcome": "ok: typed 11 characters", "timing": {"observe_ms": 85, "model_ms": 0, "act_ms": 232}, "duration_ms": 317}}
+{"ts": 1798094960.911893, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798094961.8028646, "type": "step", "data": {"index": 2, "thought": "scripted step 2", "action": {"kind": "done", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "Done.", "keys": null, "amount": null, "reason": "scripted done", "risk": "none"}, "verdict": {"decision": "allow", "risk": "none", "reasons": [], "prompt": "", "detail": ""}, "reason": "scripted done", "summary": "done: Done.", "target": "", "timing": {"observe_ms": 891, "model_ms": 0}, "stats": {}, "duration_ms": 891, "preview": ""}}
+{"ts": 1798094961.8030326, "type": "step_result", "data": {"index": 2, "outcome": "ok", "timing": {"observe_ms": 891, "model_ms": 0}, "duration_ms": 891}}
+{"ts": 1798094961.8030586, "type": "state", "data": {"state": "speaking"}}
+{"ts": 1798094961.803071, "type": "say", "data": {"text": "Done."}}
+{"ts": 1798094962.618551, "type": "turn_end", "data": {"status": "done", "reply": "Done.", "duration_ms": 3383}}
+{"ts": 1798094962.6186273, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798094963.357311, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798094964.2768655, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798094967.7768106, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798094969.020892, "type": "transcript", "data": {"text": "What does the document say?", "final": true}}
+{"ts": 1798094969.021315, "type": "turn_start", "data": {"user": "What does the document say?"}}
+{"ts": 1798094969.0215366, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798094969.1145828, "type": "step", "data": {"index": 0, "thought": "scripted step 0", "action": {"kind": "say", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "The document says: the quick brown fox.", "keys": null, "amount": null, "reason": "scripted say", "risk": "none"}, "verdict": {"decision": "allow", "risk": "none", "reasons": [], "prompt": "", "detail": ""}, "reason": "scripted say", "summary": "say: The document says: the quick brown fox.", "target": "", "timing": {"observe_ms": 93, "model_ms": 0}, "stats": {}, "duration_ms": 93, "preview": ""}}
+{"ts": 1798094969.1146936, "type": "step_result", "data": {"index": 0, "outcome": "ok", "timing": {"observe_ms": 93, "model_ms": 0}, "duration_ms": 93}}
+{"ts": 1798094969.1147206, "type": "state", "data": {"state": "speaking"}}
+{"ts": 1798094969.1147325, "type": "say", "data": {"text": "The document says: the quick brown fox."}}
+{"ts": 1798094972.2417803, "type": "turn_end", "data": {"status": "done", "reply": "The document says: the quick brown fox.", "duration_ms": 3220}}
+{"ts": 1798094972.2418427, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798094974.354447, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798094975.4676175, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798094978.9309864, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798094980.213644, "type": "transcript", "data": {"text": "Create the file proof, yes.", "final": true}}
+{"ts": 1798094980.2139893, "type": "turn_start", "data": {"user": "Create the file proof, yes."}}
+{"ts": 1798094980.2142017, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798094980.271824, "type": "step", "data": {"index": 0, "thought": "scripted step 0", "action": {"kind": "type", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "<16 chars>", "keys": null, "amount": null, "reason": "scripted type", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "type text (16 characters): touch va_yes.txt in xterm"}, "reason": "scripted type", "summary": "Type 16 characters into the focused field", "target": "the focused field", "timing": {"observe_ms": 57, "model_ms": 0}, "stats": {}, "duration_ms": 58, "preview": "touch va_yes.txt"}}
+{"ts": 1798094980.2719045, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798094980.5594497, "type": "step_result", "data": {"index": 0, "outcome": "ok: typed 16 characters", "timing": {"observe_ms": 57, "model_ms": 0, "act_ms": 287}, "duration_ms": 345}}
+{"ts": 1798094981.160601, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798094981.2477994, "type": "step", "data": {"index": 1, "thought": "scripted step 1", "action": {"kind": "key", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": null, "keys": ["enter"], "amount": null, "reason": "scripted key", "risk": "none"}, "verdict": {"decision": "confirm", "risk": "high", "reasons": ["Enter in a terminal runs a command"], "prompt": "Run this command in xterm?", "detail": "keys enter (presses enter) in xterm"}, "reason": "scripted key", "summary": "press enter", "target": "", "timing": {"observe_ms": 87, "model_ms": 0}, "stats": {}, "duration_ms": 87, "preview": ""}}
+{"ts": 1798094981.247893, "type": "state", "data": {"state": "confirming"}}
+{"ts": 1798094981.2479386, "type": "confirm_request", "data": {"id": "b1d409879cba", "prompt": "Run this command in xterm?", "detail": "keys enter (presses enter) in xterm"}}
+{"ts": 1798094986.922375, "type": "transcript", "data": {"text": "Yes.", "final": true}}
+{"ts": 1798094986.9227686, "type": "confirm_result", "data": {"id": "b1d409879cba", "approved": true, "via": "voice", "outcome": "yes", "text": "Yes.", "source": "voice_handsfree"}}
+{"ts": 1798094986.9228191, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798094986.982699, "type": "step_result", "data": {"index": 1, "outcome": "ok: pressed enter", "timing": {"observe_ms": 87, "model_ms": 0, "act_ms": 60}, "duration_ms": 5822}}
+{"ts": 1798094987.5829933, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798094987.6354036, "type": "step", "data": {"index": 2, "thought": "scripted step 2", "action": {"kind": "done", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "Created the file.", "keys": null, "amount": null, "reason": "scripted done", "risk": "none"}, "verdict": {"decision": "allow", "risk": "none", "reasons": [], "prompt": "", "detail": ""}, "reason": "scripted done", "summary": "done: Created the file.", "target": "", "timing": {"observe_ms": 52, "model_ms": 0}, "stats": {}, "duration_ms": 52, "preview": ""}}
+{"ts": 1798094987.6355429, "type": "step_result", "data": {"index": 2, "outcome": "ok", "timing": {"observe_ms": 52, "model_ms": 0}, "duration_ms": 52}}
+{"ts": 1798094987.6355655, "type": "state", "data": {"state": "speaking"}}
+{"ts": 1798094987.6355765, "type": "say", "data": {"text": "Created the file."}}
+{"ts": 1798094989.0568013, "type": "turn_end", "data": {"status": "done", "reply": "Created the file.", "duration_ms": 8843}}
+{"ts": 1798094989.0568972, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798094990.5793302, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798094991.6040885, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798094995.0429087, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798094996.285503, "type": "transcript", "data": {"text": "Create the file proof now.", "final": true}}
+{"ts": 1798094996.2858448, "type": "turn_start", "data": {"user": "Create the file proof now."}}
+{"ts": 1798094996.2860444, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798094996.345147, "type": "step", "data": {"index": 0, "thought": "scripted step 0", "action": {"kind": "type", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "<15 chars>", "keys": null, "amount": null, "reason": "scripted type", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "type text (15 characters): touch va_no.txt in xterm"}, "reason": "scripted type", "summary": "Type 15 characters into the focused field", "target": "the focused field", "timing": {"observe_ms": 59, "model_ms": 0}, "stats": {}, "duration_ms": 59, "preview": "touch va_no.txt"}}
+{"ts": 1798094996.345238, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798094996.6200063, "type": "step_result", "data": {"index": 0, "outcome": "ok: typed 15 characters", "timing": {"observe_ms": 59, "model_ms": 0, "act_ms": 275}, "duration_ms": 334}}
+{"ts": 1798094997.2209713, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798094997.279927, "type": "step", "data": {"index": 1, "thought": "scripted step 1", "action": {"kind": "key", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": null, "keys": ["enter"], "amount": null, "reason": "scripted key", "risk": "none"}, "verdict": {"decision": "confirm", "risk": "high", "reasons": ["Enter in a terminal runs a command"], "prompt": "Run this command in xterm?", "detail": "keys enter (presses enter) in xterm"}, "reason": "scripted key", "summary": "press enter", "target": "", "timing": {"observe_ms": 59, "model_ms": 0}, "stats": {}, "duration_ms": 59, "preview": ""}}
+{"ts": 1798094997.2800362, "type": "state", "data": {"state": "confirming"}}
+{"ts": 1798094997.2800877, "type": "confirm_request", "data": {"id": "5e34cf805978", "prompt": "Run this command in xterm?", "detail": "keys enter (presses enter) in xterm"}}
+{"ts": 1798095003.0487587, "type": "transcript", "data": {"text": "No.", "final": true}}
+{"ts": 1798095003.0492065, "type": "confirm_result", "data": {"id": "5e34cf805978", "approved": false, "via": "voice", "outcome": "no", "text": "No.", "source": "voice_handsfree"}}
+{"ts": 1798095003.0492938, "type": "step_result", "data": {"index": 1, "outcome": "declined: the user said no (via voice)", "timing": {"observe_ms": 59, "model_ms": 0}, "duration_ms": 5828}}
+{"ts": 1798095003.049355, "type": "state", "data": {"state": "speaking"}}
+{"ts": 1798095003.04937, "type": "say", "data": {"text": "Okay, I won't do that."}}
+{"ts": 1798095004.8504484, "type": "turn_end", "data": {"status": "done", "reply": "Okay, I won't do that.", "duration_ms": 8565}}
+{"ts": 1798095004.8505425, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798095006.374398, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798095007.3496594, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798095011.0011601, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798095012.2510393, "type": "transcript", "data": {"text": "Create the file-proof silent.", "final": true}}
+{"ts": 1798095012.2513483, "type": "turn_start", "data": {"user": "Create the file-proof silent."}}
+{"ts": 1798095012.2515855, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798095012.3097565, "type": "step", "data": {"index": 0, "thought": "scripted step 0", "action": {"kind": "type", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "<19 chars>", "keys": null, "amount": null, "reason": "scripted type", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "type text (19 characters): touch va_silent.txt in xterm"}, "reason": "scripted type", "summary": "Type 19 characters into the focused field", "target": "the focused field", "timing": {"observe_ms": 58, "model_ms": 0}, "stats": {}, "duration_ms": 58, "preview": "touch va_silent.txt"}}
+{"ts": 1798095012.3098333, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798095012.6778893, "type": "step_result", "data": {"index": 0, "outcome": "ok: typed 19 characters", "timing": {"observe_ms": 58, "model_ms": 0, "act_ms": 368}, "duration_ms": 426}}
+{"ts": 1798095013.278818, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798095013.3300352, "type": "step", "data": {"index": 1, "thought": "scripted step 1", "action": {"kind": "key", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": null, "keys": ["enter"], "amount": null, "reason": "scripted key", "risk": "none"}, "verdict": {"decision": "confirm", "risk": "high", "reasons": ["Enter in a terminal runs a command"], "prompt": "Run this command in xterm?", "detail": "keys enter (presses enter) in xterm"}, "reason": "scripted key", "summary": "press enter", "target": "", "timing": {"observe_ms": 51, "model_ms": 0}, "stats": {}, "duration_ms": 51, "preview": ""}}
+{"ts": 1798095013.3301172, "type": "state", "data": {"state": "confirming"}}
+{"ts": 1798095013.330157, "type": "confirm_request", "data": {"id": "7e1c6588ba33", "prompt": "Run this command in xterm?", "detail": "keys enter (presses enter) in xterm"}}
+{"ts": 1798095033.3313472, "type": "confirm_result", "data": {"id": "7e1c6588ba33", "approved": false, "via": "timeout", "outcome": "timeout", "text": "", "source": "timeout"}}
+{"ts": 1798095033.3315134, "type": "step_result", "data": {"index": 1, "outcome": "declined: no answer (via timeout)", "timing": {"observe_ms": 51, "model_ms": 0}, "duration_ms": 20053}}
+{"ts": 1798095033.3315687, "type": "state", "data": {"state": "speaking"}}
+{"ts": 1798095033.3315814, "type": "say", "data": {"text": "Okay, I won't do that."}}
+{"ts": 1798095035.1362417, "type": "turn_end", "data": {"status": "done", "reply": "Okay, I won't do that.", "duration_ms": 22885}}
+{"ts": 1798095035.1363215, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798095036.659382, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798095037.43747, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798095040.7233899, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798095041.9000351, "type": "transcript", "data": {"text": "Type the long paragraph.", "final": true}}
+{"ts": 1798095041.9003396, "type": "turn_start", "data": {"user": "Type the long paragraph."}}
+{"ts": 1798095041.9005544, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798095043.591456, "type": "step", "data": {"index": 0, "thought": "scripted step 0", "action": {"kind": "click", "element": 7, "x": null, "y": null, "x2": null, "y2": null, "text": null, "keys": null, "amount": null, "reason": "scripted click text area ''", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "click element 7 text area '' at (521, 392) in mousepad"}, "reason": "scripted click text area ''", "summary": "Click text area (no label)", "target": "text area (no label)", "timing": {"observe_ms": 1691, "model_ms": 0}, "stats": {}, "duration_ms": 1691, "preview": ""}}
+{"ts": 1798095043.5915787, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798095043.6525984, "type": "step_result", "data": {"index": 0, "outcome": "ok: clicked at (521, 392)", "timing": {"observe_ms": 1691, "model_ms": 0, "act_ms": 61}, "duration_ms": 1752}}
+{"ts": 1798095044.2537894, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798095045.1342337, "type": "step", "data": {"index": 1, "thought": "scripted step 1", "action": {"kind": "type", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "<377 chars>", "keys": null, "amount": null, "reason": "scripted type", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "type text (377 characters): This is a long paragraph that the agent types one key at a time so that the kill hotkey can stop it in the middle. It k\u2026 in mousepad"}, "reason": "scripted type", "summary": "Type 377 characters into the focused field", "target": "the focused field", "timing": {"observe_ms": 880, "model_ms": 0}, "stats": {}, "duration_ms": 880, "preview": "This is a long paragraph that the agent types one key at a time so that the kill hotkey can stop it in the middle. It keeps going with more ordinary words about the weather, the river, the trains tha\u2026"}}
+{"ts": 1798095045.1343255, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798095046.1513145, "type": "notice", "data": {"message": "Stopped by the kill switch (hotkey)."}}
+{"ts": 1798095046.239205, "type": "step_result", "data": {"index": 1, "outcome": "interrupted: stopped by the user after typing 64 of 377 characters", "timing": {"observe_ms": 880, "model_ms": 0}, "duration_ms": 1985}}
+{"ts": 1798095046.2396243, "type": "turn_end", "data": {"status": "cancelled", "reply": "", "duration_ms": 4339}}
+{"ts": 1798095046.2396476, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798095048.597522, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798095049.389588, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798095052.52247, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798095053.6902423, "type": "transcript", "data": {"text": "Type focus test", "final": true}}
+{"ts": 1798095053.690558, "type": "turn_start", "data": {"user": "Type focus test"}}
+{"ts": 1798095053.690759, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798095053.795176, "type": "step", "data": {"index": 0, "thought": "scripted step 0", "action": {"kind": "click", "element": 7, "x": null, "y": null, "x2": null, "y2": null, "text": null, "keys": null, "amount": null, "reason": "scripted click text area ''", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "click element 7 text area '' at (521, 392) in mousepad"}, "reason": "scripted click text area ''", "summary": "Click text area (no label)", "target": "text area (no label)", "timing": {"observe_ms": 104, "model_ms": 0}, "stats": {}, "duration_ms": 104, "preview": ""}}
+{"ts": 1798095053.7952833, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798095053.8584757, "type": "step_result", "data": {"index": 0, "outcome": "ok: clicked at (521, 392)", "timing": {"observe_ms": 104, "model_ms": 0, "act_ms": 63}, "duration_ms": 168}}
+{"ts": 1798095054.459317, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798095054.6795764, "type": "step", "data": {"index": 1, "thought": "scripted step 1", "action": {"kind": "type", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "<10 chars>", "keys": null, "amount": null, "reason": "scripted type", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "type text (10 characters): focus test in mousepad"}, "reason": "scripted type", "summary": "Type 10 characters into the focused field", "target": "the focused field", "timing": {"observe_ms": 98, "model_ms": 122}, "stats": {}, "duration_ms": 220, "preview": "focus test"}}
+{"ts": 1798095054.679679, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798095054.9220657, "type": "step_result", "data": {"index": 1, "outcome": "ok: typed 10 characters", "timing": {"observe_ms": 98, "model_ms": 122, "act_ms": 242}, "duration_ms": 463}}
+{"ts": 1798095055.5233274, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798095055.6064773, "type": "step", "data": {"index": 2, "thought": "scripted step 2", "action": {"kind": "done", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "Done.", "keys": null, "amount": null, "reason": "scripted done", "risk": "none"}, "verdict": {"decision": "allow", "risk": "none", "reasons": [], "prompt": "", "detail": ""}, "reason": "scripted done", "summary": "done: Done.", "target": "", "timing": {"observe_ms": 83, "model_ms": 0}, "stats": {}, "duration_ms": 83, "preview": ""}}
+{"ts": 1798095055.6066098, "type": "step_result", "data": {"index": 2, "outcome": "ok", "timing": {"observe_ms": 83, "model_ms": 0}, "duration_ms": 83}}
+{"ts": 1798095055.60663, "type": "state", "data": {"state": "speaking"}}
+{"ts": 1798095055.6066408, "type": "say", "data": {"text": "Done."}}
+{"ts": 1798095056.4215465, "type": "turn_end", "data": {"status": "done", "reply": "Done.", "duration_ms": 2731}}
+{"ts": 1798095056.4216473, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798095057.5015724, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798095078.4947014, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798095078.6994462, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798095081.387853, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798095082.6154733, "type": "transcript", "data": {"text": "Say hello world", "final": true}}
+{"ts": 1798095082.6157937, "type": "turn_start", "data": {"user": "Say hello world"}}
+{"ts": 1798095082.6159854, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798095083.499913, "type": "step", "data": {"index": 0, "thought": "scripted step 0", "action": {"kind": "say", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "Hello world! I can hear you.", "keys": null, "amount": null, "reason": "scripted say", "risk": "none"}, "verdict": {"decision": "allow", "risk": "none", "reasons": [], "prompt": "", "detail": ""}, "reason": "scripted say", "summary": "say: Hello world! I can hear you.", "target": "", "timing": {"observe_ms": 884, "model_ms": 0}, "stats": {}, "duration_ms": 884, "preview": ""}}
+{"ts": 1798095083.5000427, "type": "step_result", "data": {"index": 0, "outcome": "ok", "timing": {"observe_ms": 884, "model_ms": 0}, "duration_ms": 884}}
+{"ts": 1798095083.5000687, "type": "state", "data": {"state": "speaking"}}
+{"ts": 1798095083.5000796, "type": "say", "data": {"text": "Hello world! I can hear you."}}
+{"ts": 1798095085.6676912, "type": "turn_end", "data": {"status": "done", "reply": "Hello world! I can hear you.", "duration_ms": 3052}}
+{"ts": 1798095085.6677854, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798095087.5865164, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798095088.7634256, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798095091.8998094, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798095093.152514, "type": "transcript", "data": {"text": "What buttons can you see?", "final": true}}
+{"ts": 1798095093.1528177, "type": "turn_start", "data": {"user": "What buttons can you see?"}}
+{"ts": 1798095093.153018, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798095094.836379, "type": "step", "data": {"index": 0, "thought": "scripted step 0", "action": {"kind": "say", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "I can see these buttons: File, Edit, Search, View, Document, Help.", "keys": null, "amount": null, "reason": "scripted say", "risk": "none"}, "verdict": {"decision": "allow", "risk": "none", "reasons": [], "prompt": "", "detail": ""}, "reason": "scripted say", "summary": "say: I can see these buttons: File, Edit, Search, View, Document, Help.", "target": "", "timing": {"observe_ms": 1683, "model_ms": 0}, "stats": {}, "duration_ms": 1683, "preview": ""}}
+{"ts": 1798095094.8365378, "type": "step_result", "data": {"index": 0, "outcome": "ok", "timing": {"observe_ms": 1683, "model_ms": 0}, "duration_ms": 1683}}
+{"ts": 1798095094.836562, "type": "state", "data": {"state": "speaking"}}
+{"ts": 1798095094.8365726, "type": "say", "data": {"text": "I can see these buttons: File, Edit, Search, View, Document, Help."}}
+{"ts": 1798095100.1173038, "type": "turn_end", "data": {"status": "done", "reply": "I can see these buttons: File, Edit, Search, View, Document, Help.", "duration_ms": 6964}}
+{"ts": 1798095100.117381, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798095100.2680194, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798095101.2397337, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798095104.7985826, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798095106.3236976, "type": "transcript", "data": {"text": "Create the final proof stop.", "final": true}}
+{"ts": 1798095106.3240256, "type": "turn_start", "data": {"user": "Create the final proof stop."}}
+{"ts": 1798095106.324229, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798095106.381308, "type": "step", "data": {"index": 0, "thought": "scripted step 0", "action": {"kind": "type", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "<17 chars>", "keys": null, "amount": null, "reason": "scripted type", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "type text (17 characters): touch va_stop.txt in xterm"}, "reason": "scripted type", "summary": "Type 17 characters into the focused field", "target": "the focused field", "timing": {"observe_ms": 57, "model_ms": 0}, "stats": {}, "duration_ms": 57, "preview": "touch va_stop.txt"}}
+{"ts": 1798095106.381394, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798095106.7327127, "type": "step_result", "data": {"index": 0, "outcome": "ok: typed 17 characters", "timing": {"observe_ms": 57, "model_ms": 0, "act_ms": 351}, "duration_ms": 408}}
+{"ts": 1798095107.3335855, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798095107.389033, "type": "step", "data": {"index": 1, "thought": "scripted step 1", "action": {"kind": "key", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": null, "keys": ["enter"], "amount": null, "reason": "scripted key", "risk": "none"}, "verdict": {"decision": "confirm", "risk": "high", "reasons": ["Enter in a terminal runs a command"], "prompt": "Run this command in xterm?", "detail": "keys enter (presses enter) in xterm"}, "reason": "scripted key", "summary": "press enter", "target": "", "timing": {"observe_ms": 55, "model_ms": 0}, "stats": {}, "duration_ms": 55, "preview": ""}}
+{"ts": 1798095107.3891206, "type": "state", "data": {"state": "confirming"}}
+{"ts": 1798095107.3891618, "type": "confirm_request", "data": {"id": "c1b0963ccadd", "prompt": "Run this command in xterm?", "detail": "keys enter (presses enter) in xterm"}}
+{"ts": 1798095110.3161745, "type": "confirm_result", "data": {"id": "c1b0963ccadd", "approved": false, "via": "cancelled", "outcome": "cancelled", "text": "", "source": "cancelled"}}
+{"ts": 1798095110.3165205, "type": "turn_end", "data": {"status": "cancelled", "reply": "", "duration_ms": 3992}}
+{"ts": 1798095110.3165498, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798095111.919531, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798095111.9842372, "type": "state", "data": {"state": "idle"}}

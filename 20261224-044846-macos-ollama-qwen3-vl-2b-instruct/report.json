@@ -1,0 +1,176 @@
+{
+  "platform": "macos",
+  "planner": "ollama:qwen3-vl:2b-instruct",
+  "audio_path": "device",
+  "speech": "synth",
+  "real": true,
+  "started": "2026-12-24T04:48:46+00:00",
+  "duration_s": 1079.7,
+  "stt": "faster_whisper",
+  "tts": "say",
+  "video": true,
+  "scenarios": [
+    {
+      "id": "S1",
+      "name": "voice in -> STT -> act in a real app",
+      "status": "fail",
+      "checks": [
+        {
+          "what": "speech to text",
+          "expected": "\u201ctype hello world in the editor\u201d",
+          "actual": "\u201c\u201d (WER 1.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "hello world",
+          "actual": "missing ['hello world']",
+          "ok": false
+        },
+        {
+          "what": "turn finished",
+          "expected": "done",
+          "actual": "no turn end",
+          "ok": false
+        },
+        {
+          "what": "probe: editor document (AppleScript)",
+          "expected": "contains \u201chello world\u201d (any case)",
+          "actual": "''",
+          "ok": false
+        },
+        {
+          "what": "click grounded on the live accessibility element",
+          "expected": "a click step",
+          "actual": "0 click(s)",
+          "ok": false,
+          "info": true
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=0",
+        "audio/S1-in.wav",
+        "steps/S1-after.png"
+      ],
+      "notes": "No turn started (transcripts: none).",
+      "audio_path": "device",
+      "transcripts": [],
+      "duration_s": 31.4
+    },
+    {
+      "id": "S2",
+      "name": "answers about the screen without acting",
+      "status": "fail",
+      "checks": [
+        {
+          "what": "speech to text",
+          "expected": "\u201cwhat does the document say\u201d",
+          "actual": "\u201c\u201d (WER 1.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "document",
+          "actual": "missing ['document']",
+          "ok": false
+        },
+        {
+          "what": "spoken reply (say event)",
+          "expected": "mentions \u201cfox\u201d",
+          "actual": "[]",
+          "ok": false
+        },
+        {
+          "what": "no input actions executed",
+          "expected": "none",
+          "actual": "none",
+          "ok": true
+        },
+        {
+          "what": "turn finished",
+          "expected": "done",
+          "actual": "no turn end",
+          "ok": false
+        },
+        {
+          "what": "speaker capture transcribed",
+          "expected": "audio of the reply",
+          "actual": "rms 0.0000, \u201c\u201d",
+          "ok": false,
+          "info": true
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=31",
+        "audio/S2-in.wav",
+        "audio/S2-out.wav",
+        "steps/S2-after.png"
+      ],
+      "notes": "No turn started (transcripts: none).",
+      "audio_path": "device",
+      "transcripts": [],
+      "duration_s": 30.8
+    },
+    {
+      "id": "S4",
+      "name": "confirmation, voice no",
+      "status": "fail",
+      "checks": [
+        {
+          "what": "gate asked",
+          "expected": "a confirmation request",
+          "actual": "none",
+          "ok": false
+        },
+        {
+          "what": "speech to text",
+          "expected": "\u201cin the terminal, create an empty file named banana\u201d",
+          "actual": "\u201c\u201d (WER 1.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "banana",
+          "actual": "missing ['banana']",
+          "ok": false
+        },
+        {
+          "what": "spoken answer",
+          "expected": "no",
+          "actual": "none \u201c\u201d",
+          "ok": false
+        },
+        {
+          "what": "probe: marker file",
+          "expected": "absent",
+          "actual": "absent",
+          "ok": true
+        },
+        {
+          "what": "turn ended",
+          "expected": "turn_end",
+          "actual": "no turn end",
+          "ok": false
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=62",
+        "audio/S4-in.wav",
+        "steps/S4-after.png"
+      ],
+      "notes": "The model chooses the command; the probe looks for a new file named banana (any extension) in /Users/runner/work/voice-project/voice-project/evidence/20261224-044846-macos-ollama-qwen3-vl-2b-instruct/tmp, /Users/runner.",
+      "audio_path": "device",
+      "transcripts": [],
+      "duration_s": 994.5
+    }
+  ],
+  "notes": [
+    "TextEdit was already running, so its own text settings apply (automatic capitalization or correction can change typed text); quit it before a run for exact text probes.",
+    "Script Editor was already running, so its own text settings apply (automatic capitalization or correction can change typed text); quit it before a run for exact text probes.",
+    "macOS permissions: responsible process /opt/hca/hosted-compute-agent; Accessibility granted; Apple Events allowed for every target app."
+  ],
+  "command": "voice-agent prove --model ollama:qwen3-vl:2b-instruct --audio device --scenarios S1,S2,S4 --out /Users/runner/work/voice-project/voice-project/evidence --record --keep-going"
+}

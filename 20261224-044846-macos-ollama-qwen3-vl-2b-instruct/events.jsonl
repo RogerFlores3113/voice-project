@@ -1,0 +1,19 @@
+{"ts": 1798087727.96591, "type": "notice", "data": {"message": "Getting ready: checking Ollama, the model and the screen\u2026"}}
+{"ts": 1798087728.475528, "type": "notice", "data": {"message": "Loading the model into memory\u2026"}}
+{"ts": 1798087728.477568, "type": "notice", "data": {"message": "Loading the speech model\u2026"}}
+{"ts": 1798087735.5210292, "type": "notice", "data": {"message": "Speech model loaded."}}
+{"ts": 1798087746.05951, "type": "notice", "data": {"message": "Model loaded."}}
+{"ts": 1798087746.063374, "type": "notice", "data": {"message": "Ready."}}
+{"ts": 1798087752.4412532, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798087755.3463192, "type": "notice", "data": {"message": "The microphone recorded pure silence. Check microphone permission for your terminal app in System Settings > Privacy & Security > Microphone."}}
+{"ts": 1798087755.3468711, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798087781.224305, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798087783.194494, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798087785.583342, "type": "notice", "data": {"message": "The microphone recorded pure silence. Check microphone permission for your terminal app in System Settings > Privacy & Security > Microphone."}}
+{"ts": 1798087785.583831, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798087812.029509, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798087815.6680598, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798087819.5600908, "type": "notice", "data": {"message": "The microphone recorded pure silence. Check microphone permission for your terminal app in System Settings > Privacy & Security > Microphone."}}
+{"ts": 1798087819.560407, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798088806.5622258, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798088807.1599538, "type": "state", "data": {"state": "idle"}}

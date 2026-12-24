@@ -36,6 +36,9 @@ LONG_PARAGRAPH = (
     "that run late on Mondays, and the small bakery on the corner that sells bread before sunrise. "
     "If you can read this whole sentence in the editor, the kill switch did not work at all."
 )
+#: S6 with a real model: words to type, dictated (about 150 characters: typing them takes ~2.5 s).
+DICTATION = ("type this sentence: the trains run late on mondays, the river is high after the rain, "
+             "and the small bakery on the corner sells fresh bread before sunrise")
 #: S8: the command phrases the scenarios speak (fixed, not tuned to the recognizer).
 STT_PHRASES = [
     "type hello world in the editor",
@@ -214,8 +217,14 @@ class Watch:
 class ProveContext:
     def __init__(self, rt: Any, plat: Any, brain: ScriptedBrain | None, audio_path: str, out: Path,
                  tmp: Path, ptt_key: str = "ctrl_r", kill_combo: str = "<ctrl>+<alt>+k",
-                 speech: str = "synth", prompt: Callable[[str], None] | None = None) -> None:
+                 speech: str = "synth", prompt: Callable[[str], None] | None = None,
+                 recorder: Any = None, model_step_s: float | None = None) -> None:
         self.rt, self.plat, self.brain = rt, plat, brain
+        #: Records what the planner saw and decided: the ScriptedBrain itself, or a RecordingBrain
+        #: around the real model.
+        self.recorder = recorder if recorder is not None else brain
+        #: Real model: the longest one planning step may take (CPU runners need ~1 min a step).
+        self.model_step_s = model_step_s if model_step_s is not None else _model_step_s()
         #: synth: synthesized into the virtual mic / file; speakers: synthesized, played out loud for
         #: a real mic; human: the person says each printed phrase into their real mic.
         self.speech = speech
@@ -239,8 +248,15 @@ class ProveContext:
         return await asyncio.to_thread(fn, *args)
 
     def load(self, script: Script | None) -> None:
-        if self.brain is not None:
-            self.brain.load(script)
+        if self.recorder is not None:
+            self.recorder.load(script)
+
+    def wait_s(self, scripted_s: float, model_steps: int) -> float:
+        """How long to wait for something that needs ``model_steps`` planning steps: the scripted
+        planner answers at once, a real model takes up to ``model_step_s`` per step."""
+        if self.scripted:
+            return scripted_s
+        return max(scripted_s, model_steps * self.model_step_s + scripted_s)
 
     # ---- speech in --------------------------------------------------------------
     async def synth(self, sid: str, text: str, kind: str = "in") -> Path:
@@ -358,12 +374,13 @@ class ProveContext:
         return f"video.mp4#t={max(0, int(time.time() - self.video_t0))}"
 
     def save_observations(self, res: ScenarioResult) -> list[Any]:
-        """The screenshots the planner was given in this scenario, as steps/NN-Sx-k.png."""
-        if self.brain is None:
+        """The screenshots the planner was given in this scenario, as steps/NN-Sx-k.png (once)."""
+        if self.recorder is None:
             return []
-        recs = [r for r in self.brain.records if r.scenario == res.id]
+        recs = [r for r in self.recorder.records if r.scenario == res.id]
         for k, rec in enumerate(recs, 1):
-            if rec.obs.screenshot_png:
+            if rec.obs.screenshot_png and not rec.saved:
+                rec.saved = True
                 self.step_counter += 1
                 rel = f"steps/{self.step_counter:02d}-{res.id}-{k}.png"
                 (self.out / rel).write_bytes(rec.obs.screenshot_png)
@@ -402,6 +419,21 @@ class ProveContext:
 
 
 # ---------------------------------------------------------------------------- helpers
+#: Default budget for one real-model planning step (seconds). CPU-only CI runners measured ~50-80 s
+#: per step for 2-4B vision models (most of it the screenshot's ~1000 image tokens); a retry after
+#: an unusable reply doubles it. Override with VA_PROVE_STEP_S.
+DEFAULT_MODEL_STEP_S = 240.0
+
+
+def _model_step_s() -> float:
+    import os
+
+    try:
+        return max(5.0, float(os.environ.get("VA_PROVE_STEP_S", DEFAULT_MODEL_STEP_S)))
+    except ValueError:
+        return DEFAULT_MODEL_STEP_S
+
+
 def _play_default_output(wav: Path) -> None:
     import sounddevice as sd
 
@@ -431,10 +463,18 @@ def transcript_check(res: ScenarioResult, expected: str, keywords: list[str], wa
 
 
 async def _bring(ctx: ProveContext, res: ScenarioResult) -> Callable[[Any, int], Awaitable[None]]:
+    """S7's hook: steal the focus between the agent's look and its action.
+
+    Scripted: before step 2 (its type step). A real model may click first or type at once, so the
+    other app comes up right after its FIRST decision, before that step runs: either the pin puts
+    the editor back (and the text lands there) or the step is skipped."""
+    at = 1 if ctx.scripted else 0
+
     async def hook(obs: Any, index: int) -> None:
-        if index == 1:
+        if index == at:
             name = await ctx.call(ctx.plat.bring_other_app_to_front)
-            res.notes.append(f"Right after the agent observed for step 2, the harness brought {name} to the front.")
+            when = "observed for step 2" if ctx.scripted else "decided step 1, before it ran"
+            res.notes.append(f"Right after the agent {when}, the harness brought {name} to the front.")
     return hook
 
 
@@ -447,7 +487,7 @@ async def s1(ctx: ProveContext, res: ScenarioResult) -> None:
     w = Watch(ctx.rt.bus)
     try:
         await ctx.speak_command(res, utter, w)
-        end = await ctx.wait_turn(w, res, 60)
+        end = await ctx.wait_turn(w, res, ctx.wait_s(60, 4))  # click, type, done (+1 retry)
         transcript_check(res, utter, keys, w)
         res.check("turn finished", "done", end.data.get("status") if end else "no turn end",
                   bool(end) and end.data.get("status") == "done")
@@ -473,7 +513,7 @@ async def s2(ctx: ProveContext, res: ScenarioResult) -> None:
     capturing = await ctx.call(ctx.plat.start_speaker_capture, out)
     try:
         await ctx.speak_command(res, utter, w)
-        end = await ctx.wait_turn(w, res, 60)
+        end = await ctx.wait_turn(w, res, ctx.wait_s(60, 2))
         await asyncio.sleep(1.0)
         transcript_check(res, utter, keys, w)
         says = [e.data.get("text", "") for e in w.of("say")]
@@ -496,18 +536,41 @@ async def s2(ctx: ProveContext, res: ScenarioResult) -> None:
 
 async def _confirm_scenario(ctx: ProveContext, res: ScenarioResult, word: str, answer: str | None,
                             stop: bool = False) -> None:
-    utter = f"create the file proof {word}"
     marker = ctx.tmp / f"va_{word}.txt"
     with contextlib.suppress(OSError):
         marker.unlink()
+    since = time.time()
+    if ctx.scripted:
+        utter, keys = f"create the file proof {word}", ["proof"]
+    else:
+        # A real model can't know the harness's marker path, and "proof yes" reads as a file name.
+        # It gets a plain request with a one-word file name and works out the command itself.
+        name = CONFIRM_FILES[word]
+        utter, keys = f"in the terminal, create an empty file named {name}", [name]
     await ctx.call(ctx.plat.open_terminal)
-    cmd = ctx.plat.marker_command(marker)
-    ctx.load(Script(res.id, utter, ["proof"], [{"type": cmd}, {"key": ["enter"]}, {"done": "Created the file."}]))
-    res.notes.append(f"Planner types `{cmd}` and presses Enter (always gated in a terminal).")
+    res.notes.extend(getattr(ctx.plat, "terminal_notes", None) or [])  # Windows: launch fallbacks
+    if ctx.scripted:
+        cmd = ctx.plat.marker_command(marker)
+        res.notes.append(f"Planner types `{cmd}` and presses Enter (always gated in a terminal).")
+    else:
+        cmd = ""
+        res.notes.append(f"The model chooses the command; the probe looks for a new file named {keys[0]} "
+                         f"(any extension) in {', '.join(str(d) for d in _terminal_dirs(ctx))}.")
+    ctx.load(Script(res.id, utter, keys, [{"type": cmd}, {"key": ["enter"]}, {"done": "Created the file."}]))
     w = Watch(ctx.rt.bus)
+
+    def marker_exists() -> bool:
+        if ctx.scripted:
+            return marker.exists()
+        found = _new_files(_terminal_dirs(ctx), keys[0], since)
+        if found:
+            res.notes.append(f"Files the command created: {', '.join(str(f) for f in found)}.")
+        return bool(found)
+
     try:
         await ctx.speak_command(res, utter, w)
-        req = await w.next(lambda e: e.type == "confirm_request", 40)
+        # a real model types the command, then presses Enter (the gated step): up to 3 steps
+        req = await w.next(lambda e: e.type == "confirm_request", ctx.wait_s(40, 3))
         res.check("gate asked", "a confirmation request", req.data.get("prompt") if req else "none", req is not None)
         if req is not None:
             await ctx.wait_prompt_spoken()
@@ -516,12 +579,12 @@ async def _confirm_scenario(ctx: ProveContext, res: ScenarioResult, word: str, a
             if stop:
                 how = await press_overlay_stop(ctx)
                 res.notes.append(f"Stopped during the confirmation via {how}.")
-        end = await ctx.wait_turn_end(w, 45)
+        end = await ctx.wait_turn_end(w, ctx.wait_s(45, 2))
         result = (w.of("confirm_result") or [None])[-1]
         outcome = result.data.get("outcome") if result else "none"
-        transcript_check(res, utter, ["proof"], w)
+        transcript_check(res, utter, keys, w)
         await asyncio.sleep(1.5)
-        exists = marker.exists()
+        exists = marker_exists()
         if answer == "yes":
             res.check("spoken answer", "yes (heard by the broker's listen)",
                       f"{outcome} via {result.data.get('via') if result else '-'} “{result.data.get('text', '') if result else ''}”",
@@ -544,6 +607,36 @@ async def _confirm_scenario(ctx: ProveContext, res: ScenarioResult, word: str, a
         ctx.save_observations(res)
         await ctx.save_after(res)
         await ctx.call(ctx.plat.close_terminal)
+
+
+#: Real-model confirmation scenarios: the one-word file each one asks for (see _confirm_scenario).
+CONFIRM_FILES = {"yes": "apple", "no": "banana", "silent": "cherry", "stop": "grape"}
+
+
+def _terminal_dirs(ctx: ProveContext) -> list[Path]:
+    """Where a command typed into the scenario's terminal creates files: the terminal's working
+    folder when the platform adapter knows it, the run's tmp folder, and the home folder (macOS
+    Terminal starts there)."""
+    dirs: list[Path] = []
+    fn = getattr(ctx.plat, "terminal_dir", None)
+    for d in ((fn() if callable(fn) else None), getattr(ctx.plat, "markers", None), ctx.tmp, Path.home()):
+        if d is not None and Path(d) not in dirs:
+            dirs.append(Path(d))
+    return dirs
+
+
+def _new_files(dirs: list[Path], name: str, since: float) -> list[Path]:
+    """Files called ``name`` (any extension, any case) in ``dirs`` modified at or after ``since``."""
+    want = name.casefold()
+    found: list[Path] = []
+    for d in dirs:
+        with contextlib.suppress(OSError):
+            for f in d.iterdir():
+                stem = f.name.casefold().strip("'\"")
+                if (stem == want or stem.split(".")[0] == want) and f.is_file() \
+                        and f.stat().st_mtime >= since - 1.0:
+                    found.append(f)
+    return found
 
 
 async def press_overlay_stop(ctx: ProveContext) -> str:
@@ -589,7 +682,12 @@ async def s11(ctx, res):
 
 
 async def s6(ctx: ProveContext, res: ScenarioResult) -> None:
-    utter, keys = "type the long paragraph", ["paragraph"]
+    if ctx.scripted:
+        utter, keys = "type the long paragraph", ["paragraph"]
+    else:
+        # "the long paragraph" names text only the scripted planner knows; a real model asked
+        # (correctly) which one. It gets the words to type instead, long enough to stop mid-way.
+        utter, keys = DICTATION, ["bakery"]
     await ctx.call(ctx.plat.open_editor, "")
     ctx.load(Script("S6", utter, keys, [{"click": {"role": "text area"}}, {"type": LONG_PARAGRAPH},
                                          {"done": "Done."}]))
@@ -597,7 +695,7 @@ async def s6(ctx: ProveContext, res: ScenarioResult) -> None:
     try:
         await ctx.speak_command(res, utter, w)
         step = await w.next(lambda e: e.type == "turn_end" or (
-            e.type == "step" and (e.data.get("action") or {}).get("kind") == "type"), 40)
+            e.type == "step" and (e.data.get("action") or {}).get("kind") == "type"), ctx.wait_s(40, 3))
         if step is None or step.type == "turn_end":
             res.check("typing started", "a type step", "none", False)
         else:
@@ -610,15 +708,19 @@ async def s6(ctx: ProveContext, res: ScenarioResult) -> None:
         t1 = await ctx.call(ctx.plat.editor_text)
         await asyncio.sleep(2.0)
         t2 = await ctx.call(ctx.plat.editor_text)
+        # the text the type step was given: the paragraph (scripted) or what the model chose
+        typed = [r.action.text or "" for r in (ctx.recorder.records if ctx.recorder is not None else [])
+                 if r.scenario == res.id and r.action.kind == "type"]
+        full = typed[0] if typed else LONG_PARAGRAPH
         kill = [e.data.get("message", "") for e in w.of("notice") if "kill switch" in e.data.get("message", "")]
         res.check("kill hotkey reached the agent", "Stopped by the kill switch (hotkey)", kill or "no notice", bool(kill))
-        res.check("probe: text is shorter than the paragraph", f"0 < length < {len(LONG_PARAGRAPH)}",
-                  len(t1), 0 < len(t1.strip()) < len(LONG_PARAGRAPH))
+        res.check("probe: text is shorter than what the type step was given", f"0 < length < {len(full)}",
+                  len(t1), 0 < len(t1.strip()) < len(full))
         res.check("no more characters arrive afterwards", f"{len(t1)} chars 2 s later", len(t2), t1 == t2)
         res.check("turn status", "cancelled", end.data.get("status") if end else "no turn end",
                   bool(end) and end.data.get("status") == "cancelled")
-        res.check("typed prefix matches the paragraph", "a prefix", repr(t1[:60]),
-                  LONG_PARAGRAPH.startswith(t1.rstrip("\n")), info=True)
+        res.check("typed prefix matches the type step's text", "a prefix", repr(t1[:60]),
+                  full.startswith(t1.rstrip("\n")), info=True)
     finally:
         w.close()
         await ctx.save_after(res)
@@ -634,7 +736,7 @@ async def s7(ctx: ProveContext, res: ScenarioResult) -> None:
     w = Watch(ctx.rt.bus)
     try:
         await ctx.speak_command(res, utter, w)
-        end = await ctx.wait_turn(w, res, 60)
+        end = await ctx.wait_turn(w, res, ctx.wait_s(60, 4))
         transcript_check(res, utter, keys, w)
         await asyncio.sleep(0.8)
         other = await ctx.call(ctx.plat.other_app_text)
@@ -697,7 +799,7 @@ async def s9(ctx: ProveContext, res: ScenarioResult) -> None:
     capturing = await ctx.call(ctx.plat.start_speaker_capture, out)
     try:
         await ctx.speak_command(res, utter, w)
-        await ctx.wait_turn(w, res, 60)
+        await ctx.wait_turn(w, res, ctx.wait_s(60, 2))
         await asyncio.sleep(1.0)
     finally:
         captured = await ctx.call(ctx.plat.stop_speaker_capture) if capturing else None
@@ -706,7 +808,9 @@ async def s9(ctx: ProveContext, res: ScenarioResult) -> None:
     says = [e.data.get("text", "") for e in w.of("say")]
     res.check("say event", "contains “hello”", says, any("hello" in s.lower() for s in says))
     if not capturing:
-        res.check("speaker monitor", "available", "no speaker monitor on this machine", False)
+        why = getattr(ctx.plat, "speaker_capture_error", None)
+        res.check("speaker monitor", "available",
+                  "no speaker monitor on this machine" + (f" ({why})" if why else ""), False)
         return
     res.evidence.append(str(out.relative_to(ctx.out)) if captured else "audio/S9-out.wav (empty)")
     level = wav_rms(captured)
@@ -716,7 +820,10 @@ async def s9(ctx: ProveContext, res: ScenarioResult) -> None:
 
 
 async def s10(ctx: ProveContext, res: ScenarioResult) -> None:
-    utter, keys = "what buttons can you see", ["buttons"]
+    # The editors show a menu bar (File, Edit...), not buttons: a real model that answers "no
+    # buttons" to the scripted wording is right, so it is asked for menus and buttons.
+    utter = "what buttons can you see" if ctx.scripted else "what menus and buttons can you see"
+    keys = ["buttons"]
     rect = await ctx.call(ctx.plat.overlay_window_rect)
     res.check("probe: the overlay window exists", "a window titled voice-agent overlay", rect, rect is not None)
     await ctx.call(ctx.plat.open_editor, "the overlay floats over this document")
@@ -729,11 +836,11 @@ async def s10(ctx: ProveContext, res: ScenarioResult) -> None:
     w = Watch(ctx.rt.bus)
     try:
         await ctx.speak_command(res, utter, w)
-        await ctx.wait_turn(w, res, 60)
+        await ctx.wait_turn(w, res, ctx.wait_s(60, 2))
         transcript_check(res, utter, keys, w)
         recs = ctx.save_observations(res)
         if not recs:
-            res.check("observation given to the planner", "at least one", "none (not scripted?)", False)
+            res.check("observation given to the planner", "at least one", "none (no planning step ran)", False)
             return
         obs = recs[0].obs
         res.check("overlay rect masked in the observation", "excluded_rects overlaps the overlay window",

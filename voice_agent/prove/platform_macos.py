@@ -1,25 +1,37 @@
-"""macOS adapter for the real-run harness: TextEdit, Terminal, Script Editor, AppleScript probes,
-``say`` for speech in, Quartz events for real keys, ffmpeg avfoundation for video.
+"""macOS adapter for the real-run harness: TextEdit, Terminal, Script Editor, AppleScript and
+Accessibility probes, ``say`` for speech in, Quartz events for real keys, ffmpeg avfoundation for
+video.
 
-Not runnable in the Linux container this was written in: every call is a documented AppleScript,
-Quartz or command-line tool call, and the pure helpers (quoting, key scripts) are unit tested.
 The terminal the harness itself runs in is never closed: the adapter only closes the Terminal
 window it opened (by window id).
 
-Permissions (System Settings > Privacy & Security, for the app that launches the harness):
-Accessibility, Screen Recording, Input Monitoring, Microphone, and Automation for TextEdit,
-Terminal, Script Editor and System Events.
+Permissions (System Settings > Privacy & Security). macOS checks them against the *responsible
+process*: the app that launched the harness (Terminal, iTerm, VS Code; on a GitHub-hosted runner
+the runner agent ``/opt/hca/hosted-compute-agent``), not python itself. Needed: Accessibility,
+Screen Recording, Input Monitoring, Microphone, and Automation (Apple Events) for TextEdit,
+Terminal, Script Editor and System Events. ``python -m voice_agent.prove.platform_macos --check``
+prints the responsible process and probes each Automation target with a short timeout.
 
-Audio: ``device`` needs a loopback input such as BlackHole (the harness plays speech into the
-"BlackHole" output and the agent's microphone must be set to the BlackHole input, audio.input_device);
-without it ``file`` is used. The speaker monitor needs a second loopback ("BlackHole 16ch") set
+Apple Events are used where they are the only route (Terminal window ids, System Events
+keystrokes). The editor and the second app also have a route without them: the document is opened
+with ``open -a`` (LaunchServices) and read back through the Accessibility API, used when Automation
+for that app is missing but Accessibility is granted. Both probes are independent of the agent.
+A missing permission fails the scenarios that need it at once with a message that names it,
+instead of hanging on a consent dialog nobody can click.
+
+Audio: ``device`` needs a loopback input such as BlackHole: the harness plays speech into the
+"BlackHole 2ch" output and the agent records the "BlackHole 2ch" input (``mic_input_device``).
+Without it ``file`` is used. The speaker monitor needs a second loopback ("BlackHole 16ch") set
 as the system output; without it S9 has no capture.
 """
 from __future__ import annotations
 
 import contextlib
+import ctypes
+import json
 import os
 import platform as pyplatform
+import re
 import shlex
 import shutil
 import subprocess
@@ -38,6 +50,19 @@ _MODIFIERS = {"ctrl": "control down", "control": "control down", "alt": "option 
 #: Virtual key codes for keys sent as raw Quartz events (push-to-talk needs the right-hand ones).
 KEY_CODES = {"alt_r": 61, "alt": 58, "alt_l": 58, "ctrl_r": 62, "ctrl": 59, "ctrl_l": 59, "shift": 56,
              "shift_r": 60, "cmd": 55, "cmd_r": 54, "esc": 53, "enter": 36, "f13": 105}
+
+#: Apps the harness sends Apple Events to: name -> bundle id (the TCC indirect object).
+AUTOMATION_TARGETS = {"System Events": "com.apple.systemevents", "TextEdit": "com.apple.TextEdit",
+                      "Terminal": "com.apple.Terminal", "Script Editor": "com.apple.ScriptEditor2"}
+#: A harmless command per app that the app itself must answer (so it needs Automation consent).
+_PROBE_COMMAND = {"System Events": "count processes", "TextEdit": "count documents",
+                  "Terminal": "count windows", "Script Editor": "count documents"}
+#: Seconds to wait for an Apple Event before calling it unanswered. A cold launch of TextEdit on a
+#: fresh VM takes a few seconds; a pending consent dialog never answers.
+PROBE_TIMEOUT_S = 12.0
+#: Per-launch defaults (argument domain, nothing written to the prefs): no window restoration, no
+#: Open panel at launch.
+_LAUNCH_ARGS = ("-ApplePersistenceIgnoreState", "YES", "-NSShowAppCentricOpenPanelInsteadOfUntitledFile", "NO")
 
 
 def applescript_string(text: str) -> str:
@@ -58,11 +83,213 @@ def keystroke_script(combo: str) -> str:
     return f'tell application "System Events" to key code {code}{using}'
 
 
+# ---------------------------------------------------------------------------- permissions
+class AutomationError(RuntimeError):
+    """An Apple Event was refused (``denied``) or never answered (``no_answer``)."""
+
+    def __init__(self, app: str | None, kind: str, detail: str) -> None:
+        self.app, self.kind, self.detail = app, kind, detail
+        super().__init__(detail)
+
+
+def script_target(script: str) -> str | None:
+    """The app a script talks to (``tell application "X"``), or None."""
+    m = re.search(r'tell application "((?:[^"\\]|\\.)*)"', script)
+    return m.group(1) if m else None
+
+
+def classify_osascript_error(stderr: str) -> str:
+    """``denied`` (-1743: Automation not allowed), ``no_answer`` (-1712: Apple Event timed out)
+    or ``other``."""
+    if "-1743" in stderr or "Not authorized to send Apple events" in stderr:
+        return "denied"
+    if "-1712" in stderr or "AppleEvent timed out" in stderr:
+        return "no_answer"
+    return "other"
+
+
+def responsible_process(pid: int | None = None) -> tuple[int, str] | None:
+    """(pid, executable) of the process macOS charges privacy permissions to for ``pid`` (this
+    process by default): ``responsibility_get_pid_responsible_for_pid`` from libSystem, the same
+    lookup tccd does. None off macOS or when the call is missing."""
+    if sys.platform != "darwin":
+        return None
+    try:
+        lib = ctypes.CDLL("/usr/lib/libSystem.B.dylib")
+        fn = lib.responsibility_get_pid_responsible_for_pid
+        fn.restype, fn.argtypes = ctypes.c_int, [ctypes.c_int]
+        rpid = int(fn(os.getpid() if pid is None else pid))
+        if rpid <= 0:
+            return None
+        buf = ctypes.create_string_buffer(4096)
+        n = lib.proc_pidpath(rpid, buf, ctypes.c_uint32(4096))
+        return rpid, (buf.value[:n].decode("utf-8", "replace") if n > 0 else "?")
+    except Exception:
+        return None
+
+
+def automation_help(app: str | None, kind: str, responsible: tuple[int, str] | None = None) -> str:
+    """One message that says what is missing and where to grant it."""
+    name = app or "the app"
+    bundle = AUTOMATION_TARGETS.get(app or "", "the app")
+    who = responsible[1] if responsible else "the app that launched voice-agent"
+    what = {"denied": "was refused",
+            "no_answer": "got no answer in time (a consent dialog nobody can click is probably waiting)"
+            }.get(kind, "failed")
+    return (f"Automation permission for {name} is missing: an Apple Event to {name} {what}. "
+            f"macOS charges it to {who}, which needs Automation (kTCCServiceAppleEvents) for {bundle}. "
+            "On your Mac: System Settings > Privacy & Security > Automation. On a hosted CI runner: "
+            "scripts/macos_ci_tcc.sh.")
+
+
 def osascript(script: str, timeout: float = 15.0) -> str:
-    out = subprocess.run(["osascript", "-e", script], capture_output=True, text=True, timeout=timeout, check=False)
+    try:
+        out = subprocess.run(["osascript", "-e", script], capture_output=True, text=True, timeout=timeout,
+                             check=False)
+    except subprocess.TimeoutExpired as e:
+        app = script_target(script)
+        raise AutomationError(app, "no_answer", automation_help(app, "no_answer", responsible_process())) from e
     if out.returncode != 0:
-        raise RuntimeError(f"osascript failed: {out.stderr.strip()[:300]}")
+        err = out.stderr.strip()[:300]
+        kind = classify_osascript_error(err)
+        if kind != "other":
+            app = script_target(script)
+            raise AutomationError(app, kind, automation_help(app, kind, responsible_process()) + f" ({err})")
+        raise RuntimeError(f"osascript failed: {err}")
     return out.stdout.strip()
+
+
+def probe_automation(app: str, timeout: float = PROBE_TIMEOUT_S) -> str | None:
+    """None when ``app`` answers an Apple Event, else why not (a full sentence)."""
+    try:
+        osascript(f"tell application {applescript_string(app)} to {_PROBE_COMMAND.get(app, 'count windows')}",
+                  timeout=timeout)
+        return None
+    except AutomationError as e:
+        return str(e)
+    except Exception as e:  # noqa: BLE001 - app missing, osascript missing
+        return f"Apple Events to {app} failed: {e}"
+
+
+def accessibility_trusted() -> bool:
+    try:
+        import ApplicationServices as AS  # noqa: PLC0415
+
+        return bool(AS.AXIsProcessTrusted())
+    except Exception:
+        return False
+
+
+# ---------------------------------------------------------------------------- AX probe
+def find_text_area(root: Any, children: Any, role: Any, max_nodes: int = 400) -> Any:
+    """First node whose role is AXTextArea, breadth first. ``children(node)`` and ``role(node)``
+    read the tree (pure: unit tested with dicts)."""
+    queue, seen = [root], 0
+    while queue and seen < max_nodes:
+        node = queue.pop(0)
+        seen += 1
+        if role(node) == "AXTextArea":
+            return node
+        queue.extend(children(node) or [])
+    return None
+
+
+class AxDocs:
+    """Open a document with LaunchServices and read it through the Accessibility API, for apps
+    the harness may not send Apple Events to. Independent of the agent (its own AX calls)."""
+
+    def __init__(self, app: str, bundle_id: str) -> None:
+        self.app, self.bundle_id = app, bundle_id
+        self.title: str | None = None
+
+    @staticmethod
+    def _AS() -> Any:
+        import ApplicationServices as AS  # noqa: PLC0415
+
+        return AS
+
+    def _get(self, el: Any, attr: str) -> Any:
+        try:
+            err, val = self._AS().AXUIElementCopyAttributeValue(el, attr, None)
+        except Exception:
+            return None
+        return val if err == 0 else None
+
+    def pid(self) -> int | None:
+        try:
+            from AppKit import NSRunningApplication  # noqa: PLC0415
+
+            apps = NSRunningApplication.runningApplicationsWithBundleIdentifier_(self.bundle_id)
+            return int(apps[0].processIdentifier()) if apps and len(apps) else None
+        except Exception:
+            return None
+
+    def windows(self) -> list[Any]:
+        pid = self.pid()
+        if pid is None:
+            return []
+        app_el = self._AS().AXUIElementCreateApplication(pid)
+        return list(self._get(app_el, "AXWindows") or [])
+
+    def window(self) -> Any:
+        """Our document's window (matched by title), else None."""
+        if not self.title:
+            return None
+        for w in self.windows():
+            if str(self._get(w, "AXTitle") or "").startswith(self.title):
+                return w
+        return None
+
+    def open(self, path: Path) -> None:
+        self.title = path.stem
+        subprocess.run(["open", "-a", self.app, str(path), "--args", *_LAUNCH_ARGS],
+                       check=True, timeout=30, capture_output=True)
+        deadline = time.monotonic() + 15
+        while time.monotonic() < deadline:
+            if self.window() is not None:
+                return
+            time.sleep(0.25)
+        raise PlatformUnavailable(f"{self.app} did not show {path.name} (Accessibility: "
+                                  f"{'granted' if accessibility_trusted() else 'missing'})")
+
+    def text(self) -> str:
+        w = self.window()
+        if w is None:
+            raise RuntimeError(f"no {self.app} window titled {self.title!r}")
+        area = find_text_area(w, lambda n: list(self._get(n, "AXChildren") or []),
+                              lambda n: str(self._get(n, "AXRole") or ""))
+        if area is None:
+            raise RuntimeError(f"no text area in the {self.app} window")
+        return str(self._get(area, "AXValue") or "")
+
+    def set_frame(self, geometry: tuple[int, int, int, int]) -> None:
+        AS = self._AS()
+        w = self.window()
+        if w is None:
+            return
+        x, y, wd, ht = geometry
+        with contextlib.suppress(Exception):
+            AS.AXUIElementSetAttributeValue(w, "AXPosition", AS.AXValueCreate(AS.kAXValueCGPointType, (x, y)))
+            AS.AXUIElementSetAttributeValue(w, "AXSize", AS.AXValueCreate(AS.kAXValueCGSizeType, (wd, ht)))
+
+    def close(self) -> None:
+        """Press our window's close button (a document opened from a file autosaves: no sheet)."""
+        w = self.window()
+        self.title = None
+        if w is None:
+            return
+        btn = self._get(w, "AXCloseButton")
+        if btn is not None:
+            with contextlib.suppress(Exception):
+                self._AS().AXUIElementPerformAction(btn, "AXPress")
+
+
+# ---------------------------------------------------------------------------- ffmpeg
+def avfoundation_screen_index(listing: str) -> str | None:
+    """Index of "Capture screen 0" in ``ffmpeg -f avfoundation -list_devices true -i ""`` output.
+    It is not always 1: a VM without a camera lists the screen as [0]."""
+    m = re.search(r"\[(\d+)\]\s+Capture screen 0\b", listing)
+    return m.group(1) if m else None
 
 
 class MacPlatform:
@@ -76,6 +303,15 @@ class MacPlatform:
         self._spk_path: Path | None = None
         self._spk_frames: list[Any] = []
         self._opened_other = False
+        #: app -> None (Apple Events work) or the reason they don't; empty until setup()
+        self.automation: dict[str, str | None] = {}
+        self.responsible: tuple[int, str] | None = None
+        self.ax_trusted = False
+        self._editor_ax: AxDocs | None = None
+        self._other_ax: AxDocs | None = None
+        self._doc_n = 0
+        #: what the permission probes found, for the report's run notes
+        self.setup_notes: list[str] = []
 
     # ------------------------------------------------------------------ lifecycle
     def setup(self, workdir: Path) -> None:
@@ -86,10 +322,47 @@ class MacPlatform:
                 raise PlatformUnavailable(f"{tool} is missing")
         self.workdir = Path(workdir)
         self.workdir.mkdir(parents=True, exist_ok=True)
-        try:
-            osascript('tell application "System Events" to get name of first process whose frontmost is true')
-        except Exception as e:
-            raise PlatformUnavailable(f"AppleScript / Automation is not allowed for this terminal ({e})") from e
+        self.responsible = responsible_process()
+        self.ax_trusted = accessibility_trusted()
+        print(f"prove (macOS): responsible process {self.responsible}; Accessibility "
+              f"{'granted' if self.ax_trusted else 'NOT granted'}", file=sys.stderr, flush=True)
+        # Probe every Apple Events target once, with a short timeout: a missing permission then
+        # fails the scenarios that need it at once (with this reason), not after a 15 s hang each.
+        for app in AUTOMATION_TARGETS:
+            self.automation[app] = probe_automation(app)
+            print(f"prove (macOS): Apple Events to {app}: {self.automation[app] or 'ok'}", file=sys.stderr, flush=True)
+        who = self.responsible[1] if self.responsible else "unknown"
+        missing = [app for app, why in self.automation.items() if why]
+        self.setup_notes.append(
+            f"macOS permissions: responsible process {who}; Accessibility "
+            f"{'granted' if self.ax_trusted else 'not granted'}; Apple Events "
+            + (f"missing for {', '.join(missing)}" if missing else "allowed for every target app") + ".")
+        for app in ("TextEdit", "Script Editor"):
+            if app in missing and self.ax_trusted:
+                self.setup_notes.append(f"{app} was opened with `open -a` and read through the Accessibility API "
+                                        "(no Apple Events to it).")
+
+    def _need(self, app: str) -> None:
+        """Fail at once, with the reason, when Apple Events to ``app`` are known not to work."""
+        why = self.automation.get(app)
+        if why:
+            raise PlatformUnavailable(why)
+
+    def _route(self, app: str) -> str:
+        """"applescript" when Apple Events to ``app`` work, else "ax" when Accessibility is granted."""
+        if not self.automation.get(app):
+            return "applescript"
+        if self.ax_trusted:
+            return "ax"
+        raise PlatformUnavailable(f"{self.automation[app]} Accessibility is not granted either, so there is no "
+                                  "other way to open and read the document.")
+
+    def _new_doc(self, prefix: str, suffix: str, text: str) -> Path:
+        assert self.workdir is not None
+        self._doc_n += 1
+        p = self.workdir / f"{prefix}-{os.getpid()}-{self._doc_n}{suffix}"
+        p.write_text(text, encoding="utf-8")
+        return p
 
     def teardown(self) -> None:
         self.stop_recording()
@@ -103,8 +376,14 @@ class MacPlatform:
 
     # ------------------------------------------------------------------ editor (TextEdit)
     def open_editor(self, text: str = "") -> None:
-        osascript('tell application "TextEdit"\nactivate\nclose every document saving no\n'
-                  f'make new document with properties {{text:{applescript_string(text)}}}\nend tell')
+        if self._route("TextEdit") == "ax":
+            with contextlib.suppress(Exception):
+                self.close_editor()
+            self._editor_ax = AxDocs("TextEdit", AUTOMATION_TARGETS["TextEdit"])
+            self._editor_ax.open(self._new_doc("editor", ".txt", text))
+        else:
+            osascript('tell application "TextEdit"\nactivate\nclose every document saving no\n'
+                      f'make new document with properties {{text:{applescript_string(text)}}}\nend tell')
         deadline = time.monotonic() + 10
         while time.monotonic() < deadline:
             with contextlib.suppress(Exception):
@@ -117,28 +396,49 @@ class MacPlatform:
         time.sleep(0.5)
 
     def _front(self) -> str:
-        return osascript('tell application "System Events" to get name of first process whose frontmost is true')
+        if not self.automation.get("System Events"):
+            with contextlib.suppress(Exception):
+                return osascript('tell application "System Events" to get name of first process '
+                                 'whose frontmost is true', timeout=PROBE_TIMEOUT_S)
+        from AppKit import NSWorkspace  # noqa: PLC0415
+
+        ra = NSWorkspace.sharedWorkspace().frontmostApplication()
+        return str(ra.localizedName()) if ra is not None else ""
 
     def editor_text(self) -> str:
+        if self._editor_ax is not None:
+            return self._editor_ax.text()
         return osascript('tell application "TextEdit" to get text of front document')
 
     def editor_app_name(self) -> str:
         return "TextEdit"
 
     def close_editor(self) -> None:
-        osascript('tell application "TextEdit" to close every document saving no')
+        if self._editor_ax is not None:
+            ax, self._editor_ax = self._editor_ax, None
+            ax.close()
+            return
+        if not self.automation.get("TextEdit"):
+            osascript('tell application "TextEdit" to close every document saving no')
 
     def move_editor(self, geometry: tuple[int, int, int, int]) -> None:
+        if self._editor_ax is not None:
+            self._editor_ax.set_frame(geometry)
+            return
         x, y, w, h = geometry
         with contextlib.suppress(Exception):
             osascript(f'tell application "TextEdit" to set bounds of front window to {{{x}, {y}, {x + w}, {y + h}}}')
 
     def activate(self, key: str) -> None:
         app = {"editor": "TextEdit", "terminal": "Terminal", "other": "Script Editor"}.get(key, key)
+        if self.automation.get(app):
+            subprocess.run(["open", "-a", app], check=False, timeout=15, capture_output=True)  # LaunchServices
+            return
         osascript(f'tell application {applescript_string(app)} to activate')
 
     # ------------------------------------------------------------------ terminal
     def open_terminal(self) -> None:
+        self._need("Terminal")  # window ids and `do script` exist only through Apple Events
         wid = osascript('tell application "Terminal"\nactivate\nset t to do script ""\n'
                         'delay 0.5\nreturn id of front window\nend tell')
         self._terminal_window = wid
@@ -157,7 +457,11 @@ class MacPlatform:
 
     # ------------------------------------------------------------------ other app (S7)
     def bring_other_app_to_front(self) -> str:
-        osascript('tell application "Script Editor"\nactivate\nmake new document\nend tell')
+        if self._route("Script Editor") == "ax":
+            self._other_ax = AxDocs("Script Editor", AUTOMATION_TARGETS["Script Editor"])
+            self._other_ax.open(self._new_doc("other", ".applescript", ""))
+        else:
+            osascript('tell application "Script Editor"\nactivate\nmake new document\nend tell')
         self._opened_other = True
         time.sleep(0.5)
         return "Script Editor"
@@ -166,6 +470,8 @@ class MacPlatform:
         if not self._opened_other:
             return None
         try:
+            if self._other_ax is not None:
+                return self._other_ax.text()
             return osascript('tell application "Script Editor" to get text of front document')
         except Exception:
             return None
@@ -173,10 +479,15 @@ class MacPlatform:
     def close_other_app(self) -> None:
         if self._opened_other:
             self._opened_other = False
+            if self._other_ax is not None:
+                ax, self._other_ax = self._other_ax, None
+                ax.close()
+                return
             osascript('tell application "Script Editor" to close front document saving no')
 
     # ------------------------------------------------------------------ keys, mouse, overlay
     def send_hotkey(self, combo: str) -> None:
+        self._need("System Events")
         osascript(keystroke_script(combo))
 
     def _key_event(self, key: str, down: bool) -> None:
@@ -216,14 +527,31 @@ class MacPlatform:
         return None
 
     # ------------------------------------------------------------------ recording
+    def _screen_device(self) -> str:
+        try:
+            out = subprocess.run(["ffmpeg", "-hide_banner", "-f", "avfoundation", "-list_devices", "true", "-i", ""],
+                                 capture_output=True, text=True, timeout=20, check=False)
+            idx = avfoundation_screen_index(out.stderr + out.stdout)
+        except Exception:
+            idx = None
+        return idx if idx is not None else "Capture screen 0"
+
     def start_recording(self, path: Path) -> None:
         if shutil.which("ffmpeg") is None:
             raise PlatformUnavailable("ffmpeg is not installed (brew install ffmpeg)")
-        self._rec = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "avfoundation", "-framerate", "10",
-                                      "-capture_cursor", "1", "-i", "1:none", "-c:v", "libx264", "-preset",
-                                      "ultrafast", "-pix_fmt", "yuv420p", str(path)],
-                                     stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        time.sleep(1.0)
+        dev = self._screen_device()
+        log_path = path.with_name("ffmpeg.log")
+        with open(log_path, "wb") as log:
+            self._rec = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "avfoundation", "-framerate",
+                                          "10", "-capture_cursor", "1", "-i", f"{dev}:none", "-c:v", "libx264",
+                                          "-preset", "ultrafast", "-pix_fmt", "yuv420p", str(path)],
+                                         stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=log)
+        time.sleep(2.0)
+        if self._rec.poll() is not None:
+            code, self._rec = self._rec.returncode, None
+            tail = log_path.read_text(errors="replace").strip()[-400:]
+            raise RuntimeError(f"ffmpeg (avfoundation screen {dev!r}) exited with {code}: {tail or 'no output'} "
+                               "(Screen Recording permission for the responsible process?)")
 
     def stop_recording(self) -> None:
         rec, self._rec = self._rec, None
@@ -261,7 +589,23 @@ class MacPlatform:
         return None
 
     def audio_paths(self) -> list[str]:
-        return ["device", "file"] if self._device(MIC_DEVICE, "output") is not None else ["file"]
+        ok = self._device(MIC_DEVICE, "output") is not None and self._device(MIC_DEVICE, "input") is not None
+        return ["device", "file"] if ok else ["file"]
+
+    def mic_input_device(self) -> str | None:
+        """The input the agent must record on the "device" path (``audio.input_device``): the
+        recording side of the loopback the harness plays into, by its full name. Without it the
+        agent records the default input (on a hosted runner "Apple Virtual Sound Device": pure
+        digital silence)."""
+        idx = self._device(MIC_DEVICE, "input")
+        if idx is None:
+            return None
+        try:
+            import sounddevice as sd  # noqa: PLC0415
+
+            return str(sd.query_devices(idx)["name"])
+        except Exception:
+            return None
 
     def play_to_mic(self, wav: Path) -> None:
         import sounddevice as sd  # noqa: PLC0415
@@ -312,7 +656,43 @@ class MacPlatform:
                 return subprocess.run(cmd, capture_output=True, text=True, timeout=10).stdout.strip()
             except Exception:
                 return ""
+        routes = {}
+        for app in ("TextEdit", "Script Editor"):
+            try:
+                routes[app] = self._route(app)
+            except PlatformUnavailable:
+                routes[app] = "unavailable"
         return {"os": f"macOS {pyplatform.mac_ver()[0]}", "machine": pyplatform.machine(),
                 "editor": "TextEdit", "terminal": "Terminal", "speech_in": f"say -v {SPEECH_VOICE}",
-                "audio_devices": {"mic_loopback": MIC_DEVICE, "speaker_loopback": SPEAKER_DEVICE},
+                "audio_devices": {"mic_loopback": MIC_DEVICE, "speaker_loopback": SPEAKER_DEVICE,
+                                  "agent_input": self.mic_input_device()},
+                "responsible_process": list(self.responsible) if self.responsible else None,
+                "accessibility_trusted": self.ax_trusted,
+                "automation": {app: (why or "ok") for app, why in self.automation.items()},
+                "probe_routes": routes,
                 "sw_vers": run(["sw_vers", "-productVersion"])}
+
+
+def check(timeout: float = PROBE_TIMEOUT_S) -> dict[str, Any]:
+    """What ``--check`` prints: the responsible process, Accessibility, each Automation target."""
+    return {"responsible_process": responsible_process(), "accessibility_trusted": accessibility_trusted(),
+            "automation": {app: (probe_automation(app, timeout) or "ok") for app in AUTOMATION_TARGETS}}
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse  # noqa: PLC0415
+
+    ap = argparse.ArgumentParser(description="macOS privacy check for the prove harness")
+    ap.add_argument("--check", action="store_true", help="probe Apple Events and Accessibility, print JSON")
+    ap.add_argument("--timeout", type=float, default=PROBE_TIMEOUT_S)
+    a = ap.parse_args(argv)
+    if not a.check:
+        ap.print_help()
+        return 2
+    res = check(a.timeout)
+    print(json.dumps(res, indent=2))
+    return 0 if all(v == "ok" for v in res["automation"].values()) and res["accessibility_trusted"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

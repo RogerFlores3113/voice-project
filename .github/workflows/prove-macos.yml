@@ -10,11 +10,11 @@ on:
       model:
         description: "Ollama vision model for the real-model run (small: the runner VM has no usable GPU for it)"
         type: string
-        default: "qwen3-vl:2b"
+        default: "qwen3-vl:4b-instruct"
       fallback_model:
-        description: "Pulled when the first model cannot be"
+        description: "Pulled, in order, when the first model cannot be (space separated)"
         type: string
-        default: "qwen2.5vl:3b"
+        default: "qwen3-vl:2b-instruct qwen2.5vl:3b"
       scenarios:
         description: "all, or a list like S1,S3,S8"
         type: string
@@ -46,8 +46,10 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  MODEL: ${{ inputs.model || 'qwen3-vl:2b' }}
-  FALLBACK_MODEL: ${{ inputs.fallback_model || 'qwen2.5vl:3b' }}
+  # Instruct builds: the plain qwen3-vl:2b tag is a thinking build that reasons even with
+  # think=false (CI run 51471868821: 214-512 hidden tokens per step at ~15 tokens/s on CPU).
+  MODEL: ${{ inputs.model || 'qwen3-vl:4b-instruct' }}
+  FALLBACK_MODEL: ${{ inputs.fallback_model || 'qwen3-vl:2b-instruct qwen2.5vl:3b' }}
   SCENARIOS: ${{ inputs.scenarios || 'all' }}
   AUDIO_CHOICE: ${{ inputs.audio || 'auto' }}
   RUN_OLLAMA: ${{ github.event_name == 'push' || inputs.run_ollama }}
@@ -56,8 +58,14 @@ env:
   OLLAMA_NUM_PARALLEL: "1"
   VA_OLLAMA__REQUEST_TIMEOUT_S: "900"
   VA_OLLAMA__KEEP_ALIVE: "2h"
-  VA_SCREEN__MAX_IMAGE_SIDE: "768"
+  # Ollama's Qwen3-VL scales every image up to at least 1 MP (~1000 image tokens), so a smaller
+  # screenshot costs the same and is only blurrier: send 1280 px.
+  VA_SCREEN__MAX_IMAGE_SIDE: "1280"
   VA_AGENT__MAX_STEPS: "10"
+  VA_AGENT__TURN_TIMEOUT_S: "900"
+  # The harness waits up to this long per model planning step (measured: ~50 s a step for 2B on
+  # these runners, more for 4B; this leaves room for one retry).
+  VA_PROVE_STEP_S: "180"
   VA_DEBUG__LOG_LEVEL: "DEBUG"
   # mlx-whisper needs Metal, which hosted macOS VMs may not expose; faster-whisper runs on CPU.
   VA_AUDIO__STT: "faster_whisper"
@@ -104,20 +112,39 @@ jobs:
           command -v ffmpeg >/dev/null || brew install ffmpeg
           ffmpeg -hide_banner -version | head -n1
 
-      - name: Privacy grants for the runner (best effort)
+      # TCC charges permissions to the responsible process (the runner agent), which the image
+      # allows Apple Events only to Finder, System Events and Safari: TextEdit and Terminal would
+      # raise a consent dialog nobody can click. The script grants them (see its header).
+      - name: Privacy grants for the runner
         continue-on-error: true
         run: |
           bash scripts/macos_ci_tcc.sh "$(python -c 'import sys; print(sys.executable)')" \
             "$(python -c 'import sys,os; print(os.path.realpath(sys.executable))')" "$(command -v ffmpeg)"
 
+      - name: Verify privacy grants (TCC rows, then a real Apple Event to each app)
+        continue-on-error: true
+        run: |
+          mkdir -p "$EVIDENCE/ci-logs"
+          bash scripts/macos_ci_tcc.sh --dump | tee "$EVIDENCE/ci-logs/tcc-after-grant.txt"
+          # no Open panel when TextEdit / Script Editor launch (CI machine only)
+          defaults write com.apple.TextEdit NSShowAppCentricOpenPanelInsteadOfUntitledFile -bool false
+          defaults write com.apple.ScriptEditor2 NSShowAppCentricOpenPanelInsteadOfUntitledFile -bool false
+          # 10 s per app; exits 1 when any app does not answer (prove then fails those scenarios at once)
+          python -m voice_agent.prove.platform_macos --check --timeout 10 | tee "$EVIDENCE/ci-logs/automation-check.json"
+
+      # BlackHole 2ch: the virtual microphone (the harness plays into it, the agent records it).
+      # BlackHole 16ch as the system output: the speaker monitor S9 records what `say` plays.
       - name: BlackHole loopback audio (best effort)
         if: env.AUDIO_CHOICE != 'file'
         continue-on-error: true
         run: |
-          brew install --cask blackhole-2ch
+          brew install --cask blackhole-2ch blackhole-16ch
+          brew install switchaudio-osx
           sudo killall coreaudiod || true
           sleep 5
           system_profiler SPAudioDataType | grep -i -A2 blackhole || echo "BlackHole not listed"
+          SwitchAudioSource -t output -s "BlackHole 16ch" && SwitchAudioSource -t system -s "BlackHole 16ch"
+          echo "output: $(SwitchAudioSource -t output -c); input: $(SwitchAudioSource -t input -c)"
 
       - uses: actions/cache/restore@v5
         id: models-cache
@@ -135,7 +162,7 @@ jobs:
           nohup ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
           python scripts/ollama_models.py wait --timeout 120
           ollama --version
-          chosen=$(python scripts/ollama_models.py ensure "$MODEL" --fallback "$FALLBACK_MODEL" | tail -n1)
+          chosen=$(python scripts/ollama_models.py ensure "$MODEL" --fallback $FALLBACK_MODEL | tail -n1)
           echo "model=$chosen" >> "$GITHUB_OUTPUT"
           python scripts/ollama_models.py list
 
@@ -203,10 +230,8 @@ jobs:
           mkdir -p "$EVIDENCE/ci-logs"
           cp "$RUNNER_TEMP/ollama.log" "$EVIDENCE/ci-logs/" 2>/dev/null || true
           system_profiler SPAudioDataType > "$EVIDENCE/ci-logs/audio-devices.txt" 2>&1 || true
-          # What TCC actually holds for our clients (best effort; the system db needs sudo).
-          sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" \
-            "select service, client, auth_value from access where client like '%python%' or client like '%ffmpeg%' or client like '%provisioner%' or client like '%bash%';" \
-            2>&1 | tee "$EVIDENCE/ci-logs/tcc-system.txt" >/dev/null || true
+          # What TCC holds at the end (system and user db, Apple Events targets included).
+          bash scripts/macos_ci_tcc.sh --dump > "$EVIDENCE/ci-logs/tcc-final.txt" 2>&1 || true
 
       - name: Job summary
         if: always()

@@ -23,6 +23,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 from typing import Any
@@ -37,6 +38,23 @@ SPEECH_WPM = 140
 MIC_SINK = "va_micfeed"
 SPEAKER_MONITOR = "va_speaker.monitor"
 REQUIRED_TOOLS = ("xdotool", "wmctrl", "mousepad", "xterm", "espeak-ng", "ffmpeg", "paplay", "parec", "pactl")
+
+
+def _argv0(proc: subprocess.Popen) -> str:
+    args = proc.args if isinstance(proc.args, list) else [str(proc.args)]
+    return " ".join(str(a) for a in args[:3])
+
+
+def _stderr_tail(proc: subprocess.Popen, limit: int = 600) -> str:
+    """The last ``limit`` characters of a spawned helper's stderr log, one line."""
+    path = getattr(proc, "va_stderr_path", None)
+    if path is None:
+        return ""
+    try:
+        text = Path(path).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+    return " | ".join(line.strip() for line in text.strip().splitlines())[-limit:]
 
 
 def _run(cmd: list[str], timeout: float = 10.0, **kw: Any) -> subprocess.CompletedProcess:
@@ -98,8 +116,13 @@ class LinuxPlatform:
 
     def _spawn(self, key: str, cmd: list[str], cwd: Path | None = None) -> subprocess.Popen:
         self._kill(key)
-        proc = subprocess.Popen(cmd, env=self._env, cwd=cwd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                                start_new_session=True)
+        # stderr goes to a log next to the evidence so a helper app that dies on start says why
+        log_dir = self.workdir if self.workdir is not None else Path(tempfile.gettempdir())
+        err_path = log_dir / f"{key}.stderr.log"
+        with open(err_path, "wb") as err:
+            proc = subprocess.Popen(cmd, env=self._env, cwd=cwd, stdout=subprocess.DEVNULL, stderr=err,
+                                    start_new_session=True)
+        proc.va_stderr_path = err_path  # type: ignore[attr-defined]
         self._procs[key] = proc
         return proc
 
@@ -121,9 +144,16 @@ class LinuxPlatform:
 
     # ------------------------------------------------------------------ windows
     def _window_of(self, pid: int, timeout: float = 10.0) -> str:
-        """wmctrl window id of the first mapped window of ``pid`` (waits for it)."""
+        """wmctrl window id of the first mapped window of ``pid`` (waits for it).
+
+        Fails at once, with the end of the process's stderr, when the process has exited.
+        """
+        proc = next((p for p in self._procs.values() if p.pid == pid), None)
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
+            if proc is not None and proc.poll() is not None:
+                raise PlatformUnavailable(f"pid {pid} ({_argv0(proc)}) exited with code {proc.returncode} before "
+                                          f"showing a window: {_stderr_tail(proc) or 'no stderr'}")
             out = _run(["wmctrl", "-lp"]).stdout
             for line in out.splitlines():
                 parts = line.split(None, 4)
@@ -225,6 +255,10 @@ class LinuxPlatform:
 
     def marker_command(self, marker: Path) -> str:
         return f"touch {shlex.quote(str(marker))}"
+
+    def terminal_dir(self) -> Path | None:
+        """The terminal's working folder (a command's relative paths land here)."""
+        return self.workdir
 
     def close_terminal(self) -> None:
         self._kill("terminal")

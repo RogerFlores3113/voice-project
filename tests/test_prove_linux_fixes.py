@@ -406,3 +406,33 @@ def test_walk_retries_once_after_a_call_failed():
     a._fetch = flaky
     els = a.snapshot()
     assert any(e.role == "text area" for e in els) and any(e.label == "File" for e in els)
+
+
+# ---- CI: a helper app that dies on start reports why; doctor survives mouseinfo -------------
+
+def test_window_of_fails_fast_with_the_helper_stderr(tmp_path, monkeypatch):
+    from voice_agent.prove import platform_linux as PL
+    from voice_agent.prove.platform import PlatformUnavailable
+
+    plat = PL.LinuxPlatform.__new__(PL.LinuxPlatform)
+    plat._procs, plat._env, plat.workdir = {}, dict(), tmp_path
+    script = "import sys; sys.stderr.write(\"ValueError: Namespace Gtk not available\\n\"); sys.exit(1)"
+    proc = plat._spawn("other", [sys.executable, "-c", script])
+    proc.wait(10)
+    monkeypatch.setattr(PL, "_run", lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, "", ""))
+    with pytest.raises(PlatformUnavailable, match="exited with code 1 before showing a window: "
+                                                  "ValueError: Namespace Gtk not available"):
+        plat._window_of(proc.pid, timeout=5)
+    assert (tmp_path / "other.stderr.log").exists()
+
+
+def test_doctor_desktop_check_guards_mouseinfo_on_linux(monkeypatch):
+    from voice_agent import doctor
+    from voice_agent.config import Config
+
+    seen = []
+    monkeypatch.setattr(pgload, "guard_mouseinfo", lambda platform=sys.platform, tk_available=None: seen.append(platform))
+    d = doctor.Doctor(Config(), platform="linux")
+    monkeypatch.setitem(sys.modules, "pyautogui", types.ModuleType("pyautogui"))
+    ok, _ = d._importable("pyautogui")
+    assert ok and seen == ["linux"]

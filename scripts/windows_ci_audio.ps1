@@ -1,12 +1,17 @@
 # Best-effort virtual audio for the prove harness on a GitHub-hosted Windows runner.
 #
-# Windows Server runner images have no sound card and the Windows Audio service is usually off.
-# This turns the audio services on and tries to install VB-Audio Virtual Cable (Chocolatey
-# package "vb-cable", which trusts the driver publisher first so no dialog is shown). If a
-# "CABLE Output" recording device then shows up, the harness can use --audio device; otherwise
-# the workflow falls back to --audio file. Nothing here is fatal.
-# Only for throwaway CI machines: on your own PC install VB-Cable yourself if you want it.
+# Windows Server runner images have no sound card, so there is no audio endpoint at all: SAPI
+# cannot speak (SPERR_NOT_FOUND) and nothing can be recorded. This script:
+#   1. turns the Windows Audio services on;
+#   2. installs the Scream virtual sound card (github.com/duncanthrax/scream, a signed driver: its
+#      certificate is added to TrustedPublisher first so no dialog is shown, then devcon creates
+#      the root device). Scream is a playback device: SAPI speaks into it and the harness records
+#      it back through WASAPI loopback (the `soundcard` package) to prove the reply is real audio;
+#   3. tries VB-Audio Virtual Cable through Chocolatey. If a "CABLE Output" recording device shows
+#      up, the harness can use --audio device; otherwise the workflow uses --audio file.
+# Nothing here is fatal. Only for throwaway CI machines: on your own PC install a driver yourself.
 $ErrorActionPreference = 'Continue'
+$ProgressPreference = 'SilentlyContinue'
 
 if ($env:CI -ne 'true' -and $env:PROVE_ALLOW_DRIVER_INSTALL -ne '1') {
     Write-Host 'refusing: this installs an audio driver and is meant for CI runners only'
@@ -22,6 +27,55 @@ foreach ($svc in 'AudioEndpointBuilder', 'Audiosrv') {
         Write-Host "could not start ${svc}: $($_.Exception.Message)"
     }
 }
+
+function Show-AudioEndpoints([string]$when) {
+    Write-Host "audio endpoints ($when):"
+    $eps = Get-PnpDevice -Class AudioEndpoint -ErrorAction SilentlyContinue
+    if ($eps) { $eps | ForEach-Object { Write-Host "  $($_.FriendlyName) [$($_.Status)]" } }
+    else { Write-Host '  none' }
+}
+
+function Install-Scream {
+    $version = '4.0'
+    $tmp = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { $env:TEMP }
+    $root = Join-Path $tmp 'scream'
+    $zip = Join-Path $tmp "Scream$version.zip"
+    try {
+        Invoke-WebRequest -Uri "https://github.com/duncanthrax/scream/releases/download/$version/Scream$version.zip" -OutFile $zip
+        Expand-Archive -Path $zip -DestinationPath $root -Force
+    } catch {
+        Write-Host "Scream download failed: $($_.Exception.Message)"
+        return
+    }
+    $infs = @(Get-ChildItem -Path $root -Recurse -Filter 'Scream.inf')
+    $inf = $infs | Where-Object { $_.FullName -match '\\x64\\' } | Select-Object -First 1
+    if (-not $inf) { $inf = $infs | Select-Object -First 1 }
+    $devcons = @(Get-ChildItem -Path $root -Recurse -Filter 'devcon*.exe')
+    $devcon = $devcons | Where-Object { $_.Name -match 'x64' } | Select-Object -First 1
+    if (-not $devcon) { $devcon = $devcons | Select-Object -First 1 }
+    if (-not $inf -or -not $devcon) {
+        Write-Host "Scream archive layout not recognized (inf: $inf, devcon: $devcon)"
+        Get-ChildItem -Path $root -Recurse | ForEach-Object { Write-Host "  $($_.FullName)" }
+        return
+    }
+    $sys = Join-Path $inf.DirectoryName 'Scream.sys'
+    $cert = (Get-AuthenticodeSignature $sys).SignerCertificate
+    if ($cert) {
+        $store = [System.Security.Cryptography.X509Certificates.X509Store]::new('TrustedPublisher', 'LocalMachine')
+        $store.Open('ReadWrite')
+        $store.Add($cert)
+        $store.Close()
+        Write-Host "trusted the Scream driver publisher: $($cert.Subject)"
+    } else {
+        Write-Host 'Scream.sys carries no signature certificate'
+    }
+    Push-Location $inf.DirectoryName
+    & $devcon.FullName install $inf.Name '*Scream'
+    Write-Host "devcon install Scream exit code: $LASTEXITCODE"
+    Pop-Location
+}
+
+Install-Scream
 
 if (Get-Command choco -ErrorAction SilentlyContinue) {
     choco install vb-cable -y --no-progress --limit-output
@@ -39,4 +93,5 @@ if ($devices) {
 } else {
     Write-Host 'no sound devices reported'
 }
+Show-AudioEndpoints 'after install'
 exit 0

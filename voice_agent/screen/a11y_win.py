@@ -123,6 +123,9 @@ UIA_ROLES: dict[str, tuple[str | None, str | None]] = {
     "DataGrid": ("AXTable", None),
     "Table": ("AXTable", None),
 }
+#: A MenuItem right inside a MenuBar (File, Edit, ...) opens a menu: a "menu button", the role the
+#: Linux backend gives the same entries (AT-SPI "menu"), not a "menu item" of an open menu.
+MENU_BAR_ITEM_ROLE = "AXMenuButton"
 #: Control types whose current value is read (never for password fields).
 VALUE_TYPES = {"Edit", "ComboBox", "Document"}
 #: Subtrees that are never useful to the model (scroll bar arrows, thumbs, tooltips).
@@ -373,6 +376,8 @@ class _Walk:
         self.deadline = deadline
         self.empty_web_area = False
         self.nodes = 0
+        #: Children of a MenuBar (File, Edit, ...), by id; the objects are kept so ids stay unique.
+        self.menu_bar_items: dict[int, Any] = {}
 
 
 class WindowsAccessibility:
@@ -480,9 +485,14 @@ class WindowsAccessibility:
             props = client.props(cached)
             kids = client.children(cached)
             raw_type = props.get(P_CONTROL_TYPE)
-            if short_type(raw_type if isinstance(raw_type, (int, str)) else None) in LIST_TYPES:
+            ctype = short_type(raw_type if isinstance(raw_type, (int, str)) else None)
+            if ctype in LIST_TYPES:
                 kids = [k for k in kids if not self._offscreen(k)][:MAX_CHILDREN_PER_NODE]
             attrs = props_to_ax(props, kids)
+            if ctype == "MenuBar":
+                walk.menu_bar_items.update((id(k), k) for k in kids)
+            elif ctype == "MenuItem" and id(node) in walk.menu_bar_items and attrs.get("AXRole"):
+                attrs["AXRole"] = MENU_BAR_ITEM_ROLE
             if attrs.get("AXRole") == "AXWebArea" and not kids:
                 walk.empty_web_area = True
             return attrs

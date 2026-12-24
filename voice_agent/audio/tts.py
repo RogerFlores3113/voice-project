@@ -518,6 +518,20 @@ def _com_init() -> None:
         pass
 
 
+SPERR_NOT_FOUND = -2147200966  # 0x8004503A: here, no audio output device to speak to
+
+
+def _explain_sapi_error(e: BaseException) -> BaseException:
+    """SAPI's COM errors are bare HRESULTs; name the one every machine without speakers gets."""
+    code = getattr(e, "hresult", None)
+    if code is None and e.args and isinstance(e.args[0], int):
+        code = e.args[0]
+    if code is not None and (int(code) & 0xFFFFFFFF) == (SPERR_NOT_FOUND & 0xFFFFFFFF):
+        return RuntimeError("SAPI could not open an audio output device (no speakers or no audio "
+                            f"endpoint on this machine; SPERR_NOT_FOUND): {e}")
+    return e
+
+
 class SapiTTS(_BaseTTS):
     """Windows SAPI 5 (``SAPI.SpVoice`` through comtypes): no extra download, every installed voice.
 
@@ -587,7 +601,7 @@ class SapiTTS(_BaseTTS):
                             break
                 done(None)
             except BaseException as e:  # noqa: BLE001
-                done(e)
+                done(_explain_sapi_error(e))
 
     # -- _BaseTTS
     async def _speak(self, text: str) -> None:

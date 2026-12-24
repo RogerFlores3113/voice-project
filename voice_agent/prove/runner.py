@@ -92,9 +92,14 @@ def prove_config(model: str, plat_name: str) -> Any:
     """Defaults plus what a harness run needs. Only documented config keys are touched."""
     from voice_agent.config import Config
 
-    cfg = Config()
+    # VA_SECTION__FIELD overrides apply (the CI workflows set the model's timeouts, image size and
+    # step limits this way); the harness's own settings below win over them.
+    cfg = Config().with_env()
     cfg.audio.mode = "push_to_talk"
-    cfg.audio.stt = "auto"  # whisper when its model loads, else PocketSphinx (said in a notice)
+    # whisper when its model loads, else PocketSphinx (said in a notice). An explicit
+    # VA_AUDIO__STT wins: macOS CI asks for faster_whisper, since mlx-whisper needs Metal, which
+    # hosted macOS VMs may not have.
+    cfg.audio.stt = os.environ.get("VA_AUDIO__STT", "").strip() or "auto"
     if plat_name == "linux":
         cfg.audio.tts = "espeak"
         cfg.audio.tts_voice = "mb-us2"  # mbrola: clearer speech, and the S9 transcript is readable
@@ -144,13 +149,24 @@ def env_json(rt: Any, plat: Any, model: str, audio: str, speech: str, cfg: Any) 
         info["audio_devices"] = devs
     if model.startswith("ollama:"):
         info["ollama_host"] = cfg.ollama.host
+        o, a = cfg.ollama, cfg.agent
+        info["model_settings"] = {"think": o.think, "num_predict": o.num_predict, "num_ctx": o.num_ctx,
+                                  "request_timeout_s": o.request_timeout_s, "coords": o.coord_mode(),
+                                  "max_image_side": cfg.screen.max_image_side, "max_steps": a.max_steps,
+                                  "turn_timeout_s": a.turn_timeout_s}
         with contextlib.suppress(Exception):
             import httpx
 
             name = model.split(":", 1)[1]
             r = httpx.post(f"{cfg.ollama.host}/api/show", json={"model": name}, timeout=5, trust_env=False)
             body = r.json()
-            info["model_digests"] = {name: body.get("digest") or (body.get("details") or {}).get("digest")}
+            digest = body.get("digest") or (body.get("details") or {}).get("digest")
+            if not digest:  # /api/show has no digest; /api/tags lists it per model
+                tags = httpx.get(f"{cfg.ollama.host}/api/tags", timeout=5, trust_env=False).json()
+                digest = next((m.get("digest") for m in tags.get("models", [])
+                               if name in (m.get("name"), m.get("model"))), None)
+            info["model_digests"] = {name: digest}
+            info["model_capabilities"] = body.get("capabilities")
             v = httpx.get(f"{cfg.ollama.host}/api/version", timeout=5, trust_env=False).json()
             info["ollama_version"] = v.get("version")
     info["os_detail"] = pyplatform.platform()
@@ -297,13 +313,20 @@ def run(args: argparse.Namespace) -> int:
         plat.teardown()
         return EXIT_SETUP
 
-    run_notes: list[str] = []
+    run_notes: list[str] = list(getattr(plat, "setup_notes", None) or [])  # macOS: permission probes
     if brain is not None:
         run_notes.append("Planner: scripted (no vision model can run in this environment). Perception, grounding, "
                          "gating, confirmation, speech and execution are the real agent's.")
+    recorder = None
+    if brain is None and rt.agent is not None and getattr(rt.agent, "brain", None) is not None:
+        # Real model: record what it was shown and decided (evidence, S10) and run scenario hooks (S7).
+        from voice_agent.prove.scripted import RecordingBrain
+
+        recorder = RecordingBrain(rt.agent.brain)
+        rt.agent.brain = recorder
     outcome: dict[str, Any] = {"results": [], "error": None}
     ctx = ProveContext(rt, plat, brain, audio, out, tmp, ptt_key=cfg.hotkeys.push_to_talk,
-                       kill_combo=cfg.hotkeys.kill, speech=speech)
+                       kill_combo=cfg.hotkeys.kill, speech=speech, recorder=recorder)
 
     from voice_agent.ui.overlay import overlay_available
 

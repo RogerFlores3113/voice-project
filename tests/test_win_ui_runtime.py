@@ -108,10 +108,16 @@ def manager(platform="win32"):
     return mgr, events, Listener.last
 
 
+def hook(lis, key, tag, up=False):
+    """What pynput's Windows hook does first for every event: run the filter (vkCode, dwExtraInfo)."""
+    lis.kw["win32_event_filter"](0x101 if up else 0x100,
+                                 SimpleNamespace(dwExtraInfo=tag, vkCode=getattr(key, "vk", None)))
+
+
 def press_kill(lis, mgr, char, tag=None):
     for k in (Key.ctrl_l, Key.alt_l, KeyCode(char=char, vk=0x4B)):
         if tag is not None:
-            lis.kw["win32_event_filter"](0x100, SimpleNamespace(dwExtraInfo=tag))
+            hook(lis, k, tag)
         lis.on_press(k, tag is not None)
 
 
@@ -149,10 +155,52 @@ def test_injected_events_ignored_unless_tagged():
     mgr2, events2, lis2 = manager()
     press_kill(lis2, mgr2, "k", tag=hk.HARNESS_TAG)  # the proof harness's keyboard
     assert events2 == ["kill"]
-    lis2.kw["win32_event_filter"](0x100, SimpleNamespace(dwExtraInfo=hk.HARNESS_TAG))
+    hook(lis2, Key.ctrl_r, hk.HARNESS_TAG)
     lis2.on_press(Key.ctrl_r, True)
+    hook(lis2, Key.ctrl_r, hk.HARNESS_TAG, up=True)
     lis2.on_release(Key.ctrl_r, True)
     assert events2 == ["kill", "ptt", "ptt_up"]
+
+
+def test_tag_follows_its_own_event_while_the_agent_types():
+    """pynput runs the filter in the hook and the callbacks later, from a queue: the agent's own
+    (untagged) typing is hooked in between the harness's keys. Each tag must stay with its event."""
+    mgr, events, lis = manager()
+    combo = [Key.ctrl_l, Key.alt_l, KeyCode(char=None, vk=0x4B)]
+    typed = [KeyCode(char=c, vk=ord(c.upper())) for c in "abc"]
+    queue = []
+    for harness, agent in zip(combo, typed):  # hook order: harness key, agent key, ...
+        hook(lis, harness, hk.HARNESS_TAG)
+        queue.append(harness)
+        hook(lis, agent, 0)
+        queue.append(agent)
+    for k in queue:  # the message loop then runs the callbacks in the same order
+        lis.on_press(k, True)
+    assert events == ["kill"]
+
+
+def test_agent_keys_are_not_taken_for_the_harness():
+    mgr, events, lis = manager()
+    hook(lis, Key.ctrl_l, hk.HARNESS_TAG)  # a tagged ctrl is pending...
+    for k in (Key.alt_l, KeyCode(char=None, vk=0x4B)):  # ...but alt+k come from the agent
+        hook(lis, k, 0)
+    for k in (Key.ctrl_l, Key.alt_l, KeyCode(char=None, vk=0x4B)):
+        lis.on_press(k, True)
+    assert events == []
+
+
+def test_stale_tags_expire():
+    clock = [0.0]
+    cfg = HotkeyConfig(push_to_talk="ctrl_r", kill="<ctrl>+<alt>+k", triple_esc_stops=True)
+    events = []
+    mgr = hk.HotkeyManager(cfg, Loop(), on_ptt_press=lambda: events.append("ptt"), keyboard=KB,
+                           platform="win32", clock=lambda: clock[0])
+    assert mgr.start()
+    lis = Listener.last
+    hook(lis, Key.ctrl_r, hk.HARNESS_TAG)  # its callback never ran (pynput could not map it)
+    clock[0] += hk.TAG_TTL_S + 1
+    lis.on_press(Key.ctrl_r, True)  # a later, untagged injected ctrl_r: the agent's own
+    assert events == []
 
 
 def test_filter_never_suppresses():

@@ -52,7 +52,9 @@ all = [
     "voice-agent[audio,piper]; sys_platform != 'darwin'",
     "voice-agent[windows]; sys_platform == 'win32'",
 ]
-prove = ["pocketsphinx>=5.0"]  # offline speech to text fallback used by the proof harness
+# offline speech to text fallback used by the proof harness; on Windows, soundcard records the
+# speakers back (WASAPI loopback) to prove a spoken reply is real audio
+prove = ["pocketsphinx>=5.0", "soundcard>=0.4.3; sys_platform == 'win32'"]
 dev = ["pytest>=8", "pytest-asyncio>=0.23", "pytest-timeout>=2.2", "websockets>=12"]
 
 [project.scripts]

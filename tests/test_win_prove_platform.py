@@ -272,6 +272,84 @@ def test_terminal_and_marker(plat):
     assert any(r[:3] == ["taskkill", "/F", "/T"] for r in plat.world.runs)
 
 
+def _with_conhost(plat):
+    plat.exists = lambda path: True
+    return plat
+
+
+def test_terminal_is_a_classic_console_without_inherited_std_handles(plat):
+    _with_conhost(plat).open_terminal()
+    proc = plat._procs["terminal"]
+    assert PureWindowsPath(proc.cmd[0]).name.lower() == "conhost.exe"
+    assert PureWindowsPath(proc.cmd[1]).name.lower() == "powershell.exe"
+    assert not {"stdin", "stdout", "stderr"} & set(proc.kw)  # see _spawn_console
+    assert plat.terminal_launch == "conhost" and plat.terminal_notes == []
+    plat.close_terminal()
+    assert ["taskkill", "/F", "/T", "/PID", str(proc.pid)] in plat.world.runs
+
+
+def test_terminal_falls_back_when_conhost_exits_at_once(plat):
+    _with_conhost(plat)
+    real = plat.world.popen
+
+    def popen(cmd, **kw):
+        if PureWindowsPath(cmd[0]).name.lower() == "conhost.exe":
+            p = Proc(cmd, **kw)
+            p.alive = False  # gone before any window showed up
+            plat.world.procs.append(p)
+            return p
+        return real(cmd, **kw)
+    plat._popen_fn = popen
+    plat.open_terminal()
+    proc = plat._procs["terminal"]
+    assert PureWindowsPath(proc.cmd[0]).name.lower() == "powershell.exe"
+    assert proc.kw["creationflags"] == PW.CREATE_NEW_CONSOLE
+    assert plat.terminal_launch == "new console"
+    assert any("conhost: the process exited with code 0" in n for n in plat.terminal_notes)
+
+
+def test_terminal_that_never_shows_reports_every_attempt(plat):
+    _with_conhost(plat)
+
+    def popen(cmd, **kw):
+        p = Proc(cmd, **kw)
+        plat.world.procs.append(p)
+        return p  # runs, but never opens a window
+    plat._popen_fn = popen
+    with pytest.raises(PlatformUnavailable) as e:
+        plat.open_terminal()
+    msg = str(e.value)
+    assert "conhost: no window titled 'va-terminal'" in msg and "new console: no window" in msg
+    assert sum(1 for r in plat.world.runs if r[:3] == ["taskkill", "/F", "/T"]) >= 2  # both killed
+
+
+def test_terminal_in_windows_terminal_is_closed_by_window_not_by_killing_it(plat):
+    world = plat.world
+    wt_pid = 7777
+    world.api.procs[wt_pid] = (1, "WindowsTerminal.exe")
+
+    def popen(cmd, **kw):  # the default terminal hosts the new console
+        p = Proc(cmd, **kw)
+        world.procs.append(p)
+        world.api.add(FakeWindow(world.hwnd(), wt_pid, PW.TERMINAL_TITLE, "CASCADIA_HOSTING_WINDOW_CLASS"),
+                      front=True)
+        return p
+    plat._popen_fn = popen
+    plat.open_terminal()
+    hwnd = plat._hwnds["terminal"]
+    plat.close_terminal()
+    assert ["taskkill", "/F", "/T", "/PID", str(wt_pid)] not in world.runs
+    assert ("post_close", hwnd) in world.api.calls
+
+
+def test_a_stale_terminal_window_is_not_taken_for_the_new_one(plat):
+    world = plat.world
+    world.api.procs[5555] = (1, "conhost.exe")
+    world.api.add(FakeWindow(world.hwnd(), 5555, PW.TERMINAL_TITLE, "ConsoleWindowClass"))
+    plat.open_terminal()
+    assert world.api.window_pid(plat._hwnds["terminal"]) == plat._procs["terminal"].pid
+
+
 def test_other_app_and_its_text(plat, monkeypatch):
     monkeypatch.setattr(plat, "_tk_available", lambda: True)
     name = plat.bring_other_app_to_front()
@@ -364,6 +442,47 @@ def test_speaker_capture_unavailable(tmp_path, monkeypatch):
     p = PW.WindowsPlatform(sd=SD([DEVICES_CABLE[0]]), api=FakeWin32(), platform="win32")
     assert p.start_speaker_capture(tmp_path / "o.wav") is False
     assert p.stop_speaker_capture() is None
+
+
+def _fake_soundcard(fail=None):
+    class Rec:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def record(self, numframes):
+            import time as _t
+            _t.sleep(0.01)
+            return np.full((numframes, 1), 0.1, dtype=np.float32)
+
+    def get_microphone(id, include_loopback=False):
+        if fail:
+            raise RuntimeError(fail)
+        assert include_loopback and id == "Speakers (Scream (WDM))"
+        return SimpleNamespace(recorder=lambda samplerate, channels: Rec())
+    mod = types.ModuleType("soundcard")
+    mod.default_speaker = lambda: SimpleNamespace(name="Speakers (Scream (WDM))")
+    mod.get_microphone = get_microphone
+    return mod
+
+
+def test_speaker_capture_through_wasapi_loopback(tmp_path, monkeypatch):
+    monkeypatch.setitem(sys.modules, "soundcard", _fake_soundcard())
+    p = PW.WindowsPlatform(sd=SD([]), api=FakeWin32(), platform="win32")
+    assert p.start_speaker_capture(tmp_path / "o.wav") is True
+    import time as _t
+    _t.sleep(0.1)
+    out = p.stop_speaker_capture()
+    assert out is not None and out.stat().st_size > 44
+
+
+def test_speaker_capture_reports_why_it_failed(tmp_path, monkeypatch):
+    monkeypatch.setitem(sys.modules, "soundcard", _fake_soundcard(fail="no default speaker"))
+    p = PW.WindowsPlatform(sd=SD([]), api=FakeWin32(), platform="win32")
+    assert p.start_speaker_capture(tmp_path / "o.wav") is False
+    assert "no default speaker" in p.speaker_capture_error
 
 
 def test_synthesize_pads_the_sapi_wav(plat, tmp_path, monkeypatch):

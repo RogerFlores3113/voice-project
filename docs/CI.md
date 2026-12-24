@@ -92,24 +92,35 @@ Settings passed to the agent through environment variables (CPU inference is slo
 
 Uncertain until the first run, and how each is handled:
 
-- **macOS privacy (TCC).** Hosted macOS runners ship with SIP disabled and the image already grants
-  Accessibility, Screen Recording and Microphone to the runner's provisioner process
-  (`configure-tccdb-macos.sh` in actions/runner-images); processes the job starts usually inherit
-  those. `scripts/macos_ci_tcc.sh` also inserts grants for the job's Python, ffmpeg, bash and zsh
-  (Accessibility, Screen Recording, Microphone, Input Monitoring, Automation for TextEdit,
-  Terminal and System Events) into both TCC databases and pre-approves Screen Recording for
-  macOS 15+. Apple documents none of this; the database schema changes between releases and
-  Apple has moved the user database out of reach in a macOS 27 beta. If a grant does not take,
-  doctor's rows in `doctor.json` show it, and `ci-logs/tcc-system.txt` shows what the system
-  database holds. A permission prompt that nobody can click would stall a scenario until its
-  timeout.
+- **macOS privacy (TCC).** Hosted macOS runners ship with SIP disabled. macOS charges every
+  privacy permission to the *responsible process*, and on a hosted runner that is the runner agent
+  (`/opt/hca/hosted-compute-agent`) for every process the job starts, whatever binary asks. The
+  image (`configure-tccdb-macos.sh` in actions/runner-images) grants that agent Accessibility,
+  Screen Recording and Microphone, but Apple Events only to Finder, System Events and Safari. The
+  first macOS run (51471868825) showed the result: every Apple Event to TextEdit and Terminal hung
+  for 15 s on a consent dialog nobody can click, while System Events answered, so every scenario
+  errored. `scripts/macos_ci_tcc.sh` now finds the responsible process of the job's shell (and its
+  ancestors, plus the known runner agents and the job's Python, ffmpeg and shells) and grants them
+  Accessibility, Screen Recording, Microphone, PostEvent, Input Monitoring and Apple Events to
+  TextEdit, Terminal, Script Editor, System Events and Finder, each Apple Events row carrying the
+  target's code identity, in both TCC databases. The next step prints the rows
+  (`ci-logs/tcc-after-grant.txt`) and sends a real Apple Event to each app with a 10 s timeout
+  (`python -m voice_agent.prove.platform_macos --check`, `ci-logs/automation-check.json`). The
+  harness probes the same apps at start: a missing permission fails the scenarios that need it
+  at once with a message naming the app and the responsible process. TextEdit and Script Editor
+  also have a route without Apple Events (`open -a` plus the Accessibility API), used when only
+  Accessibility is granted. Apple documents none of this; the schema changes between releases
+  and macOS 27 moves the user database (the script handles that path).
 - **macOS Metal.** GitHub says its M1 runners have no GPU acceleration. Ollama then runs on the
   CPU (slow) or may fail to load the model; `ci-logs/ollama.log` says which. `macos-14` was retired
   in November 2026, so the default is `macos-15`; `macos-26` (= `macos-latest`) also works as an input.
-- **BlackHole on macOS.** `brew install --cask blackhole-2ch` installs a CoreAudio driver with sudo
+- **BlackHole on macOS.** `brew install --cask blackhole-2ch blackhole-16ch` installs CoreAudio drivers with sudo
   (passwordless on hosted runners) and the job restarts `coreaudiod`. Whether the device then
   appears in a hosted VM, and whether the job may record from it, is not documented anywhere;
-  `ci-logs/audio-devices.txt` shows what macOS saw. Without it the run uses `file`.
+  `ci-logs/audio-devices.txt` shows what macOS saw. Without it the run uses `file`. The agent records
+  the BlackHole 2ch input (the harness sets `audio.input_device`; the first run recorded the
+  default input, which is digital silence on the VM), and BlackHole 16ch is made the system output
+  (`SwitchAudioSource`) so the S9 speaker monitor hears `say`.
 - **Virtual audio on Windows.** `scripts/windows_ci_audio.ps1` starts the audio services and installs
   VB-Audio Virtual Cable through Chocolatey (which trusts the driver publisher so no dialog
   appears). Kernel audio drivers on Windows Server VMs are known to be hit and miss;

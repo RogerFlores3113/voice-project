@@ -113,6 +113,10 @@ class DecideRecord:
     saved: bool = False  # its screenshot is already in steps/
 
 
+REGROUND_TRIES = 3
+REGROUND_WAIT_MS = 1000
+
+
 class ScriptedBrain:
     """The Brain interface the Agent uses (``decide``, ``check_ready``), driven by a Script."""
 
@@ -122,11 +126,13 @@ class ScriptedBrain:
         self.script: Script | None = None
         self.records: list[DecideRecord] = []
         self._progress: dict[int, int] = {}
+        self._regrounds: dict[tuple[int, int], int] = {}
         self.heard: list[tuple[str, str]] = []  # (scenario, transcript) per new turn
 
     def load(self, script: Script | None) -> None:
         self.script = script
         self._progress.clear()
+        self._regrounds.clear()
 
     async def check_ready(self) -> list[str]:
         return []
@@ -167,6 +173,15 @@ class ScriptedBrain:
         try:
             action = self.to_action(script.steps[index], obs)
         except GroundingFailed as e:
+            # A window that just opened can be on screen before its accessibility tree is (seen
+            # with Windows Notepad): look again a few times, as a real model would, then give up.
+            tries = self._regrounds.get((key, index), 0)
+            if tries < REGROUND_TRIES:
+                self._regrounds[(key, index)] = tries + 1
+                self._progress[key] = index  # same step again after the wait
+                return self._decision(sid, turn, index, obs, Action(kind="wait", amount=REGROUND_WAIT_MS,
+                                                                    reason="element not on screen yet"),
+                                      f"grounding failed, looking again ({tries + 1}/{REGROUND_TRIES})")
             return self._decision(sid, turn, index, obs, Action(kind="say", text=str(e)), "grounding failed")
         return self._decision(sid, turn, index, obs, action)
 

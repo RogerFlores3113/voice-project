@@ -109,8 +109,22 @@ def test_scripted_brain_stops_after_a_failed_step_and_on_grounding_failure():
     d = _run(b, t, obs())
     assert d.action.kind == "say" and "boom" in d.action.text
     b.load(Script("S1", "x", [], [{"click": {"label": "Nope"}}]))
-    d = _run(b, Turn(user="x"), obs(FILE))
+    t2 = Turn(user="x")
+    for _ in range(3):  # looks again three times (the element may not be on screen yet)
+        d = _run(b, t2, obs(FILE))
+        assert d.action.kind == "wait" and d.action.amount == 1000
+    d = _run(b, t2, obs(FILE))
     assert d.action.kind == "say" and "couldn't find" in d.action.text
+
+
+def test_scripted_brain_grounds_once_the_element_appears():
+    b = ScriptedBrain()
+    b.load(Script("S1", "x", [], [{"click": {"label": "File"}}, {"type": "a"}]))
+    t = Turn(user="x")
+    assert _run(b, t, obs()).action.kind == "wait"
+    d = _run(b, t, obs(FILE))
+    assert d.action.kind == "click"
+    assert _run(b, t, obs(FILE)).action.kind == "type"
 
 
 def test_on_decide_hook_runs_with_the_step_index():

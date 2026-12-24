@@ -1,0 +1,2 @@
+/home/runner/work/voice-project/voice-project/voice_agent/prove/other_app.py:27: DeprecationWarning: Gtk.Window.set_wmclass is deprecated
+  win.set_wmclass("va-other", "Va-other")

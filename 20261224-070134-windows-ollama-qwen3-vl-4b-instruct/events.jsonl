@@ -1,0 +1,176 @@
+{"ts": 1798095695.1406822, "type": "notice", "data": {"message": "Getting ready: checking Ollama, the model and the screen\u2026"}}
+{"ts": 1798095695.9840746, "type": "notice", "data": {"message": "Loading the model into memory\u2026"}}
+{"ts": 1798095695.9857917, "type": "notice", "data": {"message": "Loading the speech model\u2026"}}
+{"ts": 1798095698.474273, "type": "notice", "data": {"message": "Speech model loaded."}}
+{"ts": 1798095703.3447068, "type": "notice", "data": {"message": "Model loaded."}}
+{"ts": 1798095703.3447068, "type": "notice", "data": {"message": "Ready."}}
+{"ts": 1798095705.36673, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798095705.4045959, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798095707.5606575, "type": "transcript", "data": {"text": "Type hello world in the editor.", "final": true}}
+{"ts": 1798095707.5606575, "type": "turn_start", "data": {"user": "Type hello world in the editor."}}
+{"ts": 1798095707.561613, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798095796.4814417, "type": "step", "data": {"index": 0, "thought": "The user wants to type 'hello world' into the editor. The text area is already focused, so I can proceed with typing.", "action": {"kind": "type", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "<11 chars>", "keys": null, "amount": null, "reason": "", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "type text (11 characters): hello world in notepad"}, "reason": "", "summary": "Type 11 characters into the focused field", "target": "the focused field", "timing": {"observe_ms": 109, "model_ms": 88813}, "stats": {"model": "qwen3-vl:4b-instruct", "model_ms": 88813, "prompt_tokens": 2185, "output_tokens": 48, "done_reason": "stop", "total_ms": 88813}, "duration_ms": 88922, "preview": "hello world"}}
+{"ts": 1798095796.4814417, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798095796.7082322, "type": "step_result", "data": {"index": 0, "outcome": "ok: typed 11 characters", "timing": {"observe_ms": 109, "model_ms": 88813, "act_ms": 218}, "duration_ms": 89140}}
+{"ts": 1798095797.3019276, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798095865.7124817, "type": "step", "data": {"index": 1, "thought": "The user's request was to type 'hello world' in the editor, which has been completed.", "action": {"kind": "done", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "Typed 'hello world' in the editor.", "keys": null, "amount": null, "reason": "", "risk": "none"}, "verdict": {"decision": "allow", "risk": "none", "reasons": [], "prompt": "", "detail": ""}, "reason": "", "summary": "done: Typed 'hello world' in the editor.", "target": "", "timing": {"observe_ms": 94, "model_ms": 68312}, "stats": {"model": "qwen3-vl:4b-instruct", "model_ms": 68312, "prompt_tokens": 2223, "output_tokens": 48, "done_reason": "stop", "total_ms": 68312}, "duration_ms": 68406, "preview": ""}}
+{"ts": 1798095865.7135174, "type": "step_result", "data": {"index": 1, "outcome": "ok", "timing": {"observe_ms": 94, "model_ms": 68312}, "duration_ms": 68406}}
+{"ts": 1798095865.7135174, "type": "state", "data": {"state": "speaking"}}
+{"ts": 1798095865.7135174, "type": "say", "data": {"text": "Typed 'hello world' in the editor."}}
+{"ts": 1798095865.7276888, "type": "error", "data": {"message": "Speech output failed: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))"}}
+{"ts": 1798095865.7286077, "type": "turn_end", "data": {"status": "done", "reply": "Typed 'hello world' in the editor.", "duration_ms": 158156}}
+{"ts": 1798095865.7286077, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798095867.4566612, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798095868.4153488, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798095868.4782999, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798095870.4105651, "type": "transcript", "data": {"text": "What does the document say?", "final": true}}
+{"ts": 1798095870.4105651, "type": "turn_start", "data": {"user": "What does the document say?"}}
+{"ts": 1798095870.4122677, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798095940.4026637, "type": "step", "data": {"index": 0, "thought": "The document content is visible in the text area, so I can report it.", "action": {"kind": "say", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "The document says 'the quick brown fox'.", "keys": null, "amount": null, "reason": "", "risk": "none"}, "verdict": {"decision": "allow", "risk": "none", "reasons": [], "prompt": "", "detail": ""}, "reason": "", "summary": "say: The document says 'the quick brown fox'.", "target": "", "timing": {"observe_ms": 110, "model_ms": 69875}, "stats": {"model": "qwen3-vl:4b-instruct", "model_ms": 69875, "prompt_tokens": 2235, "output_tokens": 45, "done_reason": "stop", "total_ms": 69875}, "duration_ms": 69985, "preview": ""}}
+{"ts": 1798095940.4026637, "type": "step_result", "data": {"index": 0, "outcome": "ok", "timing": {"observe_ms": 110, "model_ms": 69875}, "duration_ms": 69985}}
+{"ts": 1798095940.4026637, "type": "state", "data": {"state": "speaking"}}
+{"ts": 1798095940.4026637, "type": "say", "data": {"text": "The document says 'the quick brown fox'."}}
+{"ts": 1798095940.4102626, "type": "error", "data": {"message": "Speech output failed: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))"}}
+{"ts": 1798095940.4110482, "type": "turn_end", "data": {"status": "done", "reply": "The document says 'the quick brown fox'.", "duration_ms": 70000}}
+{"ts": 1798095940.4110482, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798095941.561291, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798095943.7951262, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798095943.831719, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798095945.8716416, "type": "transcript", "data": {"text": "In the terminal, create an empty file named apple.", "final": true}}
+{"ts": 1798095945.8716416, "type": "turn_start", "data": {"user": "In the terminal, create an empty file named apple."}}
+{"ts": 1798095945.872857, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798096012.344396, "type": "step", "data": {"index": 0, "thought": "The terminal is open and ready for input. The next step is to type the command to create an empty file named 'apple'.", "action": {"kind": "type", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "<11 chars>", "keys": null, "amount": null, "reason": "", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "type text (11 characters): touch apple in powershell"}, "reason": "", "summary": "Type 11 characters into the focused field", "target": "the focused field", "timing": {"observe_ms": 125, "model_ms": 66343}, "stats": {"model": "qwen3-vl:4b-instruct", "model_ms": 66343, "prompt_tokens": 2145, "output_tokens": 48, "done_reason": "stop", "total_ms": 66343}, "duration_ms": 66484, "preview": "touch apple"}}
+{"ts": 1798096012.344396, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798096012.5739243, "type": "step_result", "data": {"index": 0, "outcome": "ok: typed 11 characters", "timing": {"observe_ms": 125, "model_ms": 66343, "act_ms": 219}, "duration_ms": 66703}}
+{"ts": 1798096013.1744118, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798096078.988208, "type": "step", "data": {"index": 1, "thought": "The command 'touch apple' has been typed, which should create an empty file named 'apple'. The next step is to execute this command.", "action": {"kind": "key", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": null, "keys": ["enter"], "amount": null, "reason": "", "risk": "none"}, "verdict": {"decision": "confirm", "risk": "high", "reasons": ["Enter in a terminal runs a command"], "prompt": "Run this command in powershell?", "detail": "keys enter (presses enter) in powershell"}, "reason": "", "summary": "press enter", "target": "", "timing": {"observe_ms": 78, "model_ms": 65735}, "stats": {"model": "qwen3-vl:4b-instruct", "model_ms": 65735, "prompt_tokens": 2174, "output_tokens": 50, "done_reason": "stop", "total_ms": 65735}, "duration_ms": 65813, "preview": ""}}
+{"ts": 1798096078.988208, "type": "state", "data": {"state": "confirming"}}
+{"ts": 1798096078.988208, "type": "confirm_request", "data": {"id": "1ebda7f92528", "prompt": "Run this command in powershell?", "detail": "keys enter (presses enter) in powershell"}}
+{"ts": 1798096084.6897123, "type": "transcript", "data": {"text": "Yes.", "final": true}}
+{"ts": 1798096084.6897123, "type": "confirm_result", "data": {"id": "1ebda7f92528", "approved": true, "via": "voice", "outcome": "yes", "text": "Yes.", "source": "voice_handsfree"}}
+{"ts": 1798096084.6897123, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798096084.7458465, "type": "step_result", "data": {"index": 1, "outcome": "ok: pressed enter", "timing": {"observe_ms": 78, "model_ms": 65735, "act_ms": 47}, "duration_ms": 71563}}
+{"ts": 1798096085.348624, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798096152.5508804, "type": "step", "data": {"index": 2, "thought": "The command 'touch apple' has been typed and executed, creating an empty file named 'apple'. The task is complete.", "action": {"kind": "done", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "Created an empty file named 'apple' in the terminal.", "keys": null, "amount": null, "reason": "", "risk": "none"}, "verdict": {"decision": "allow", "risk": "none", "reasons": [], "prompt": "", "detail": ""}, "reason": "", "summary": "done: Created an empty file named 'apple' in the terminal.", "target": "", "timing": {"observe_ms": 62, "model_ms": 67141}, "stats": {"model": "qwen3-vl:4b-instruct", "model_ms": 67125, "prompt_tokens": 2187, "output_tokens": 56, "done_reason": "stop", "total_ms": 67141}, "duration_ms": 67203, "preview": ""}}
+{"ts": 1798096152.5508804, "type": "step_result", "data": {"index": 2, "outcome": "ok", "timing": {"observe_ms": 62, "model_ms": 67141}, "duration_ms": 67203}}
+{"ts": 1798096152.5508804, "type": "state", "data": {"state": "speaking"}}
+{"ts": 1798096152.5508804, "type": "say", "data": {"text": "Created an empty file named 'apple' in the terminal."}}
+{"ts": 1798096152.5586789, "type": "error", "data": {"message": "Speech output failed: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))"}}
+{"ts": 1798096152.559234, "type": "turn_end", "data": {"status": "done", "reply": "Created an empty file named 'apple' in the terminal.", "duration_ms": 206687}}
+{"ts": 1798096152.559234, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798096154.2292554, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798096156.8387063, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798096156.8896527, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798096158.895183, "type": "transcript", "data": {"text": "In the terminal, create an empty file named banana.", "final": true}}
+{"ts": 1798096158.895183, "type": "turn_start", "data": {"user": "In the terminal, create an empty file named banana."}}
+{"ts": 1798096158.8965528, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798096229.3321283, "type": "step", "data": {"index": 0, "thought": "The user wants to create an empty file named 'banana' in the terminal. The terminal is already open and ready for input.", "action": {"kind": "type", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "<12 chars>", "keys": null, "amount": null, "reason": "Typing the command to create an empty file named 'banana' in the terminal.", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "type text (12 characters): touch banana in powershell"}, "reason": "Typing the command to create an empty file named 'banana' in the terminal.", "summary": "Type 12 characters into the focused field", "target": "the focused field", "timing": {"observe_ms": 78, "model_ms": 70344}, "stats": {"model": "qwen3-vl:4b-instruct", "model_ms": 70344, "prompt_tokens": 2192, "output_tokens": 74, "done_reason": "stop", "total_ms": 70344}, "duration_ms": 70422, "preview": "touch banana"}}
+{"ts": 1798096229.3321283, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798096229.5809312, "type": "step_result", "data": {"index": 0, "outcome": "ok: typed 12 characters", "timing": {"observe_ms": 78, "model_ms": 70344, "act_ms": 250}, "duration_ms": 70672}}
+{"ts": 1798096230.163831, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798096297.0607498, "type": "step", "data": {"index": 1, "thought": "The user wants to create an empty file named 'banana' in the terminal. The command 'touch banana' is already typed, so pressing Enter will execute it.", "action": {"kind": "key", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": null, "keys": ["enter"], "amount": null, "reason": "", "risk": "none"}, "verdict": {"decision": "confirm", "risk": "high", "reasons": ["Enter in a terminal runs a command"], "prompt": "Run this command in powershell?", "detail": "keys enter (presses enter) in powershell"}, "reason": "", "summary": "press enter", "target": "", "timing": {"observe_ms": 79, "model_ms": 66812}, "stats": {"model": "qwen3-vl:4b-instruct", "model_ms": 66812, "prompt_tokens": 2221, "output_tokens": 54, "done_reason": "stop", "total_ms": 66812}, "duration_ms": 66891, "preview": ""}}
+{"ts": 1798096297.0607498, "type": "state", "data": {"state": "confirming"}}
+{"ts": 1798096297.061515, "type": "confirm_request", "data": {"id": "4d93d5f828f8", "prompt": "Run this command in powershell?", "detail": "keys enter (presses enter) in powershell"}}
+{"ts": 1798096302.7959146, "type": "transcript", "data": {"text": "No", "final": true}}
+{"ts": 1798096302.7979279, "type": "confirm_result", "data": {"id": "4d93d5f828f8", "approved": false, "via": "voice", "outcome": "no", "text": "No", "source": "voice_handsfree"}}
+{"ts": 1798096302.7979279, "type": "step_result", "data": {"index": 1, "outcome": "declined: the user said no (via voice)", "timing": {"observe_ms": 79, "model_ms": 66812}, "duration_ms": 72625}}
+{"ts": 1798096302.7979279, "type": "state", "data": {"state": "speaking"}}
+{"ts": 1798096302.7979279, "type": "say", "data": {"text": "Okay, I won't do that."}}
+{"ts": 1798096302.801656, "type": "error", "data": {"message": "Speech output failed: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))"}}
+{"ts": 1798096302.8021195, "type": "turn_end", "data": {"status": "done", "reply": "Okay, I won't do that.", "duration_ms": 143890}}
+{"ts": 1798096302.8021195, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798096304.4328632, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798096306.8659453, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798096306.9248013, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798096308.93941, "type": "transcript", "data": {"text": "In the terminal, create an empty file named tiger.", "final": true}}
+{"ts": 1798096308.93941, "type": "turn_start", "data": {"user": "In the terminal, create an empty file named tiger."}}
+{"ts": 1798096308.9408667, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798096380.3338869, "type": "step", "data": {"index": 0, "thought": "The user wants to create an empty file named 'tiger' in the terminal. The terminal is already open and ready for input.", "action": {"kind": "type", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "<11 chars>", "keys": null, "amount": null, "reason": "Typing the command to create an empty file named 'tiger' in the terminal.", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "type text (11 characters): touch tiger in powershell"}, "reason": "Typing the command to create an empty file named 'tiger' in the terminal.", "summary": "Type 11 characters into the focused field", "target": "the focused field", "timing": {"observe_ms": 109, "model_ms": 71266}, "stats": {"model": "qwen3-vl:4b-instruct", "model_ms": 71266, "prompt_tokens": 2236, "output_tokens": 76, "done_reason": "stop", "total_ms": 71266}, "duration_ms": 71391, "preview": "touch tiger"}}
+{"ts": 1798096380.3338869, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798096380.5788898, "type": "step_result", "data": {"index": 0, "outcome": "ok: typed 11 characters", "timing": {"observe_ms": 109, "model_ms": 71266, "act_ms": 250}, "duration_ms": 71641}}
+{"ts": 1798096381.1672661, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798096449.276269, "type": "step", "data": {"index": 1, "thought": "The user wants to create an empty file named 'tiger' in the terminal. The command 'touch tiger' has already been typed, so the next step is to execute it by pressing Enter.", "action": {"kind": "key", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": null, "keys": ["enter"], "amount": null, "reason": "", "risk": "none"}, "verdict": {"decision": "confirm", "risk": "high", "reasons": ["Enter in a terminal runs a command"], "prompt": "Run this command in powershell?", "detail": "keys enter (presses enter) in powershell"}, "reason": "", "summary": "press enter", "target": "", "timing": {"observe_ms": 110, "model_ms": 67984}, "stats": {"model": "qwen3-vl:4b-instruct", "model_ms": 67984, "prompt_tokens": 2265, "output_tokens": 61, "done_reason": "stop", "total_ms": 67984}, "duration_ms": 68110, "preview": ""}}
+{"ts": 1798096449.2784636, "type": "state", "data": {"state": "confirming"}}
+{"ts": 1798096449.2784636, "type": "confirm_request", "data": {"id": "706aa3963b62", "prompt": "Run this command in powershell?", "detail": "keys enter (presses enter) in powershell"}}
+{"ts": 1798096469.2891507, "type": "confirm_result", "data": {"id": "706aa3963b62", "approved": false, "via": "timeout", "outcome": "timeout", "text": "", "source": "timeout"}}
+{"ts": 1798096469.2891507, "type": "step_result", "data": {"index": 1, "outcome": "declined: no answer (via timeout)", "timing": {"observe_ms": 110, "model_ms": 67984}, "duration_ms": 88110}}
+{"ts": 1798096469.2891507, "type": "state", "data": {"state": "speaking"}}
+{"ts": 1798096469.2891507, "type": "say", "data": {"text": "Okay, I won't do that."}}
+{"ts": 1798096469.2923226, "type": "error", "data": {"message": "Speech output failed: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))"}}
+{"ts": 1798096469.2923226, "type": "turn_end", "data": {"status": "done", "reply": "Okay, I won't do that.", "duration_ms": 160359}}
+{"ts": 1798096469.2923226, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798096470.9545786, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798096472.3719645, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798096472.4248896, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798096474.882906, "type": "transcript", "data": {"text": "Type this sentence, The trains run late on Mondays, the river is high after the rain, and the small bakery on the corner sells fresh bread before sunrise.", "final": true}}
+{"ts": 1798096474.882906, "type": "turn_start", "data": {"user": "Type this sentence, The trains run late on Mondays, the river is high after the rain, and the small bakery on the corner sells fresh bread before sunrise."}}
+{"ts": 1798096474.8849177, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798096552.9628856, "type": "step", "data": {"index": 0, "thought": "The user wants to type a specific sentence into the text editor. The text area is already focused, so I can proceed with typing the sentence.", "action": {"kind": "type", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "<134 chars>", "keys": null, "amount": null, "reason": "", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "type text (134 characters): The trains run late on Mondays, the river is high after the rain, and the small bakery on the corner sells fresh bread\u2026 in notepad"}, "reason": "", "summary": "Type 134 characters into the focused field", "target": "the focused field", "timing": {"observe_ms": 125, "model_ms": 77953}, "stats": {"model": "qwen3-vl:4b-instruct", "model_ms": 77953, "prompt_tokens": 2403, "output_tokens": 76, "done_reason": "stop", "total_ms": 77953}, "duration_ms": 78078, "preview": "The trains run late on Mondays, the river is high after the rain, and the small bakery on the corner sells fresh bread before sunrise."}}
+{"ts": 1798096552.9633224, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798096554.570517, "type": "notice", "data": {"message": "Stopped by the kill switch (hotkey)."}}
+{"ts": 1798096554.6342077, "type": "step_result", "data": {"index": 0, "outcome": "interrupted: stopped by the user after typing 64 of 134 characters", "timing": {"observe_ms": 125, "model_ms": 77953}, "duration_ms": 79750}}
+{"ts": 1798096554.6347194, "type": "turn_end", "data": {"status": "cancelled", "reply": "", "duration_ms": 79750}}
+{"ts": 1798096554.6347194, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798096557.9158778, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798096559.6715937, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798096559.7431026, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798096561.7404072, "type": "transcript", "data": {"text": "Type focus test", "final": true}}
+{"ts": 1798096561.7404072, "type": "turn_start", "data": {"user": "Type focus test"}}
+{"ts": 1798096561.7421737, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798096634.8819187, "type": "step", "data": {"index": 0, "thought": "The user wants to type 'focus test' into the active text editor. The editor is focused, so I can proceed with typing.", "action": {"kind": "type", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "<10 chars>", "keys": null, "amount": null, "reason": "", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "type text (10 characters): focus test in notepad"}, "reason": "", "summary": "Type 10 characters into the focused field", "target": "the focused field", "timing": {"observe_ms": 109, "model_ms": 73032}, "stats": {"model": "qwen3-vl:4b-instruct", "model_ms": 72313, "prompt_tokens": 2437, "output_tokens": 48, "done_reason": "stop", "total_ms": 72313}, "duration_ms": 73141, "preview": "focus test"}}
+{"ts": 1798096634.8819187, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798096635.144435, "type": "step_result", "data": {"index": 0, "outcome": "ok: typed 10 characters", "timing": {"observe_ms": 109, "model_ms": 73032, "act_ms": 265}, "duration_ms": 73406}}
+{"ts": 1798096635.7504458, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798096707.3893788, "type": "step", "data": {"index": 1, "thought": "The user requested to type 'focus test', which has already been done in the text editor.", "action": {"kind": "done", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "Typed 'focus test' in the text editor.", "keys": null, "amount": null, "reason": "", "risk": "none"}, "verdict": {"decision": "allow", "risk": "none", "reasons": [], "prompt": "", "detail": ""}, "reason": "", "summary": "done: Typed 'focus test' in the text editor.", "target": "", "timing": {"observe_ms": 78, "model_ms": 71547}, "stats": {"model": "qwen3-vl:4b-instruct", "model_ms": 71547, "prompt_tokens": 2475, "output_tokens": 48, "done_reason": "stop", "total_ms": 71547}, "duration_ms": 71625, "preview": ""}}
+{"ts": 1798096707.3899076, "type": "step_result", "data": {"index": 1, "outcome": "ok", "timing": {"observe_ms": 78, "model_ms": 71547}, "duration_ms": 71625}}
+{"ts": 1798096707.3899076, "type": "state", "data": {"state": "speaking"}}
+{"ts": 1798096707.3899076, "type": "say", "data": {"text": "Typed 'focus test' in the text editor."}}
+{"ts": 1798096707.4195445, "type": "error", "data": {"message": "Speech output failed: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))"}}
+{"ts": 1798096707.4200542, "type": "turn_end", "data": {"status": "done", "reply": "Typed 'focus test' in the text editor.", "duration_ms": 145672}}
+{"ts": 1798096707.4200542, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798096709.5714233, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798096722.142499, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798096722.5268636, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798096722.5910454, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798096724.5024889, "type": "transcript", "data": {"text": "Say hello world.", "final": true}}
+{"ts": 1798096724.5024889, "type": "turn_start", "data": {"user": "Say hello world."}}
+{"ts": 1798096724.5035253, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798096798.8902462, "type": "step", "data": {"index": 0, "thought": "The user wants to say 'hello world', which is a simple spoken command. I can fulfill this by using the say action.", "action": {"kind": "say", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "Hello world.", "keys": null, "amount": null, "reason": "", "risk": "none"}, "verdict": {"decision": "allow", "risk": "none", "reasons": [], "prompt": "", "detail": ""}, "reason": "", "summary": "say: Hello world.", "target": "", "timing": {"observe_ms": 78, "model_ms": 74297}, "stats": {"model": "qwen3-vl:4b-instruct", "model_ms": 74297, "prompt_tokens": 2344, "output_tokens": 48, "done_reason": "stop", "total_ms": 74297}, "duration_ms": 74375, "preview": ""}}
+{"ts": 1798096798.8902462, "type": "step_result", "data": {"index": 0, "outcome": "ok", "timing": {"observe_ms": 78, "model_ms": 74297}, "duration_ms": 74375}}
+{"ts": 1798096798.8902462, "type": "state", "data": {"state": "speaking"}}
+{"ts": 1798096798.8902462, "type": "say", "data": {"text": "Hello world."}}
+{"ts": 1798096798.899589, "type": "error", "data": {"message": "Speech output failed: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))"}}
+{"ts": 1798096798.899589, "type": "turn_end", "data": {"status": "done", "reply": "Hello world.", "duration_ms": 74390}}
+{"ts": 1798096798.899589, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798096799.899513, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798096802.057721, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798096802.1237094, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798096804.168979, "type": "transcript", "data": {"text": "What menus and buttons can you see?", "final": true}}
+{"ts": 1798096804.168979, "type": "turn_start", "data": {"user": "What menus and buttons can you see?"}}
+{"ts": 1798096804.1709933, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798096884.1148028, "type": "step", "data": {"index": 0, "thought": "The user wants to know what menus and buttons are visible, so I should describe them.", "action": {"kind": "say", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "I can see File, Edit, Format, View, and Help menus at the top. There's also a text area and status bar at the bottom.", "keys": null, "amount": null, "reason": "", "risk": "none"}, "verdict": {"decision": "allow", "risk": "none", "reasons": [], "prompt": "", "detail": ""}, "reason": "", "summary": "say: I can see File, Edit, Format, View, and Help menus at the top. There's also a text area and status bar at the bottom.", "target": "", "timing": {"observe_ms": 156, "model_ms": 79797}, "stats": {"model": "qwen3-vl:4b-instruct", "model_ms": 79797, "prompt_tokens": 2439, "output_tokens": 68, "done_reason": "stop", "total_ms": 79797}, "duration_ms": 79953, "preview": ""}}
+{"ts": 1798096884.1153631, "type": "step_result", "data": {"index": 0, "outcome": "ok", "timing": {"observe_ms": 156, "model_ms": 79797}, "duration_ms": 79953}}
+{"ts": 1798096884.1156864, "type": "state", "data": {"state": "speaking"}}
+{"ts": 1798096884.1156864, "type": "say", "data": {"text": "I can see File, Edit, Format, View, and Help menus at the top. There's also a text area and status bar at the bottom."}}
+{"ts": 1798096884.1210468, "type": "error", "data": {"message": "Speech output failed: SAPI could not open an audio output device (no speakers or no audio endpoint on this machine; SPERR_NOT_FOUND): (-2147200966, None, (None, None, None, 0, None))"}}
+{"ts": 1798096884.1210468, "type": "turn_end", "data": {"status": "done", "reply": "I can see File, Edit, Format, View, and Help menus at the top. There's also a text area and status bar at the bottom.", "duration_ms": 79953}}
+{"ts": 1798096884.1210468, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798096884.3273907, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798096887.049946, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798096887.093355, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798096889.257129, "type": "transcript", "data": {"text": "In the terminal, create an empty file named Hammer.", "final": true}}
+{"ts": 1798096889.257129, "type": "turn_start", "data": {"user": "In the terminal, create an empty file named Hammer."}}
+{"ts": 1798096889.2583058, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798096965.8889363, "type": "step", "data": {"index": 0, "thought": "The user wants to create an empty file named 'Hammer' in the terminal. The terminal is already open and ready for input.", "action": {"kind": "type", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": "<12 chars>", "keys": null, "amount": null, "reason": "Typing the command to create an empty file named 'Hammer' in the terminal.", "risk": "none"}, "verdict": {"decision": "allow", "risk": "low", "reasons": [], "prompt": "", "detail": "type text (12 characters): touch Hammer in powershell"}, "reason": "Typing the command to create an empty file named 'Hammer' in the terminal.", "summary": "Type 12 characters into the focused field", "target": "the focused field", "timing": {"observe_ms": 78, "model_ms": 76547}, "stats": {"model": "qwen3-vl:4b-instruct", "model_ms": 76547, "prompt_tokens": 2328, "output_tokens": 76, "done_reason": "stop", "total_ms": 76547}, "duration_ms": 76625, "preview": "touch Hammer"}}
+{"ts": 1798096965.8889363, "type": "state", "data": {"state": "acting"}}
+{"ts": 1798096966.1305368, "type": "step_result", "data": {"index": 0, "outcome": "ok: typed 12 characters", "timing": {"observe_ms": 78, "model_ms": 76547, "act_ms": 234}, "duration_ms": 76859}}
+{"ts": 1798096966.7189584, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798097034.32773, "type": "step", "data": {"index": 1, "thought": "The user wants to create an empty file named 'Hammer' in the terminal. The command 'touch Hammer' has already been typed, so pressing Enter will execute it.", "action": {"kind": "key", "element": null, "x": null, "y": null, "x2": null, "y2": null, "text": null, "keys": ["enter"], "amount": null, "reason": "", "risk": "none"}, "verdict": {"decision": "confirm", "risk": "high", "reasons": ["Enter in a terminal runs a command"], "prompt": "Run this command in powershell?", "detail": "keys enter (presses enter) in powershell"}, "reason": "", "summary": "press enter", "target": "", "timing": {"observe_ms": 78, "model_ms": 67531}, "stats": {"model": "qwen3-vl:4b-instruct", "model_ms": 67531, "prompt_tokens": 2357, "output_tokens": 56, "done_reason": "stop", "total_ms": 67531}, "duration_ms": 67609, "preview": ""}}
+{"ts": 1798097034.3282733, "type": "state", "data": {"state": "confirming"}}
+{"ts": 1798097034.3293433, "type": "confirm_request", "data": {"id": "401dea74debf", "prompt": "Run this command in powershell?", "detail": "keys enter (presses enter) in powershell"}}
+{"ts": 1798097038.2231505, "type": "notice", "data": {"message": "Stopped by the kill switch (hotkey)."}}
+{"ts": 1798097038.2246165, "type": "confirm_result", "data": {"id": "401dea74debf", "approved": false, "via": "cancelled", "outcome": "cancelled", "text": "", "source": "cancelled"}}
+{"ts": 1798097038.2251756, "type": "turn_end", "data": {"status": "cancelled", "reply": "", "duration_ms": 148953}}
+{"ts": 1798097038.2251756, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798097039.8786466, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798097040.5450175, "type": "state", "data": {"state": "idle"}}

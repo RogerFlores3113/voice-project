@@ -1,0 +1,12 @@
+2026-12-24 01:22:39.373 ffmpeg[7873:23726] WARNING: Add NSCameraUseContinuityCameraDeviceType to your Info.plist to use AVCaptureDeviceTypeContinuityCamera.
+objc[7873]: class `NSKVONotifying_AVCaptureScreenInput' not linked into application
+objc[7873]: class `NSKVONotifying_AVCaptureScreenInput' not linked into application
+objc[7873]: class `NSKVONotifying_AVCaptureScreenInput' not linked into application
+[in#0 @ 0x1278049a0] Selected pixel format (yuv420p) is not supported by the input device.
+[in#0 @ 0x1278049a0] Supported pixel formats:
+[in#0 @ 0x1278049a0]   uyvy422
+[in#0 @ 0x1278049a0]   yuyv422
+[in#0 @ 0x1278049a0]   nv12
+[in#0 @ 0x1278049a0]   0rgb
+[in#0 @ 0x1278049a0]   bgr0
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver

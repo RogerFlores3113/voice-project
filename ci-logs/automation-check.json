@@ -1,0 +1,13 @@
+{
+  "responsible_process": [
+    988,
+    "/opt/hca/hosted-compute-agent"
+  ],
+  "accessibility_trusted": true,
+  "automation": {
+    "System Events": "ok",
+    "TextEdit": "ok",
+    "Terminal": "ok",
+    "Script Editor": "ok"
+  }
+}

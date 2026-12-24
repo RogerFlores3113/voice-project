@@ -259,6 +259,13 @@ def hits_for(cap: Capability, platform: str, runs: Iterable[Run]) -> list[Hit]:
 
 
 def _link(run: Run, results_dir: Path) -> str:
+    # A CI evidence folder fetched from its evidence branch carries the branch URL in .evidence_url,
+    # so the page links to the copy everyone can open instead of a local path.
+    url_file = run.dir / ".evidence_url"
+    if url_file.is_file():
+        base = url_file.read_text(encoding="utf-8").strip().rstrip("/")
+        if base.startswith("https://"):
+            return f"{base}/report.md"
     target = run.dir / "report.md"
     if not target.exists():
         target = run.dir / "report.json"

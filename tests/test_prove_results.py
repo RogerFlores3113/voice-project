@@ -240,3 +240,11 @@ def test_checked_in_results_page_matches_empty_render():
         pytest.skip("docs/RESULTS.md not generated")
     rows = table(page.read_text())
     assert set(rows) == {c.title for c in R.CAPABILITIES}
+
+
+def test_evidence_url_file_makes_links_public(tmp_path):
+    ev = tmp_path / "ev"
+    d = make_run(ev, "ci-run")
+    (d / ".evidence_url").write_text("https://github.com/o/r/tree/evidence/linux-1-1/run\n")
+    rows = render(tmp_path, ev)
+    assert "https://github.com/o/r/tree/evidence/linux-1-1/run/report.md" in rows[title("act_real_app")]["linux"]

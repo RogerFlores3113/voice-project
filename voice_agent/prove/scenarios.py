@@ -542,6 +542,12 @@ async def _bring(ctx: ProveContext, res: ScenarioResult) -> Callable[[Any, int],
     return hook
 
 
+def probe_name(ctx: ProveContext) -> str:
+    """What the editor probe reads through on this platform (shown in the report)."""
+    return {"linux": "AT-SPI", "windows": "UI Automation", "macos": "AppleScript"}.get(
+        getattr(ctx.plat, "name", ""), "probe")
+
+
 # ---------------------------------------------------------------------------- scenarios
 async def s1(ctx: ProveContext, res: ScenarioResult) -> None:
     utter, keys = "type hello world in the editor", ["hello world"]
@@ -557,7 +563,9 @@ async def s1(ctx: ProveContext, res: ScenarioResult) -> None:
                   bool(end) and end.data.get("status") == "done")
         await asyncio.sleep(0.5)
         text = await ctx.call(ctx.plat.editor_text)
-        res.check("probe: editor document (AT-SPI)", "contains “hello world”", repr(text), "hello world" in text)
+        # Case-insensitive: speech to text may capitalize ("Type Hello World"); the words are what count.
+        res.check(f"probe: editor document ({probe_name(ctx)})", "contains “hello world” (any case)", repr(text),
+                  "hello world" in (text or "").lower())
         clicks = [a for a, o in steps_of(w) if a.get("kind") == "click"]
         res.check("click grounded on the live accessibility element", "a click step", f"{len(clicks)} click(s)",
                   bool(clicks), info=True)
@@ -877,10 +885,15 @@ async def s9(ctx: ProveContext, res: ScenarioResult) -> None:
     says = [e.data.get("text", "") for e in w.of("say")]
     res.check("say event", "contains “hello”", says, any("hello" in s.lower() for s in says))
     if not capturing:
+        # No audio output endpoint to record (e.g. hosted CI runners without a sound device): the
+        # spoken-audio part can't be checked here, so the scenario is skipped, not passed.
         why = getattr(ctx.plat, "speaker_capture_error", None)
         res.check("speaker monitor", "available",
-                  "no speaker monitor on this machine" + (f" ({why})" if why else ""), False)
-        return
+                         "no speaker monitor on this machine" + (f" ({why})" if why else ""), False, info=True)
+        if not any("hello" in s.lower() for s in says):
+            return  # the say check above already failed the scenario
+        raise Skip("no audio output device to record the spoken reply on this machine"
+                   + (f" ({why})" if why else ""))
     res.evidence.append(str(out.relative_to(ctx.out)) if captured else "audio/S9-out.wav (empty)")
     level = wav_rms(captured)
     res.check("speaker capture is not silent", f"rms > {SILENCE_RMS}", f"{level:.4f}", level > SILENCE_RMS)

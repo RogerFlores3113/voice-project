@@ -1,0 +1,16 @@
+2026-12-24 11:52:38,934 INFO voice_agent.audio MainThread: faster-whisper on cpu (int8): macOS has no CUDA
+2026-12-24 11:52:39,225 INFO voice_agent.hotkeys voice-agent-loop: Hotkeys: push-to-talk=alt_r kill=<ctrl>+<alt>+<cmd>+k triple-esc=True
+2026-12-24 11:52:39,225 INFO voice_agent.runtime voice-agent-loop: voice-agent overlay: http://127.0.0.1:49304/
+2026-12-24 11:52:39,320 INFO voice_agent.ui MainThread: Overlay window opened (pywebview)
+2026-12-24 11:52:39,686 INFO voice_agent.ui MainThread: Overlay window settings applied: sharing, spaces, accessory
+2026-12-24 11:52:39,935 INFO voice_agent.audio.stt asyncio_0: loading faster-whisper model small.en (cpu, int8)
+2026-12-24 11:52:55,739 INFO voice_agent.runtime voice-agent-loop: voice-agent ready
+2026-12-24 11:53:00,952 INFO voice_agent.prove voice-agent-loop: prove: S1 voice in -> STT -> act in a real app
+2026-12-24 11:53:03,903 WARNING voice_agent.audio.capture voice-agent-loop: The microphone stream (BlackHole 2ch) stopped by itself (the device was reconfigured); reopening it.
+2026-12-24 12:06:02,690 INFO voice_agent.prove voice-agent-loop: prove: S1 -> fail
+2026-12-24 12:06:02,691 INFO voice_agent.prove voice-agent-loop: prove: S2 answers about the screen without acting
+2026-12-24 12:11:43,750 INFO voice_agent.prove voice-agent-loop: prove: S2 -> pass
+2026-12-24 12:11:43,750 INFO voice_agent.prove voice-agent-loop: prove: S4 confirmation, voice no
+2026-12-24 12:55:09,460 INFO voice_agent.brain voice-agent-loop: unusable model reply (your reply was cut off at the length limit; keep the thought to one short sentence); retrying once
+2026-12-24 12:56:59,962 WARNING voice_agent.agent voice-agent-loop: speech did not finish within 6.0s; giving up on it
+2026-12-24 12:57:02,776 INFO voice_agent.prove voice-agent-loop: prove: S4 -> fail

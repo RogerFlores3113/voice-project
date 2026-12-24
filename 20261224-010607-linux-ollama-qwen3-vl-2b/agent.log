@@ -1,0 +1,37 @@
+2026-12-24 01:06:07,361 INFO voice_agent.audio MainThread: faster-whisper on cpu (int8): no CUDA GPU visible to CTranslate2
+2026-12-24 01:06:07,728 INFO voice_agent.hotkeys voice-agent-loop: Hotkeys: push-to-talk=ctrl_r kill=<ctrl>+<alt>+k triple-esc=True
+2026-12-24 01:06:07,729 INFO voice_agent.runtime voice-agent-loop: voice-agent overlay: http://127.0.0.1:42993/
+2026-12-24 01:06:07,961 INFO voice_agent.audio.stt asyncio_1: loading faster-whisper model small.en (cpu, int8)
+2026-12-24 01:06:10,973 INFO voice_agent.runtime voice-agent-loop: voice-agent ready
+2026-12-24 01:06:12,141 INFO voice_agent.prove voice-agent-loop: prove: S1 voice in -> STT -> act in a real app
+2026-12-24 01:07:21,381 INFO voice_agent.agent voice-agent-loop: turn cancelled (scenario over)
+2026-12-24 01:07:21,481 INFO voice_agent.prove voice-agent-loop: prove: S1 -> fail
+2026-12-24 01:07:21,481 INFO voice_agent.prove voice-agent-loop: prove: S2 answers about the screen without acting
+2026-12-24 01:08:32,051 INFO voice_agent.agent voice-agent-loop: turn cancelled (scenario over)
+2026-12-24 01:08:32,151 INFO voice_agent.prove voice-agent-loop: prove: S2 -> fail
+2026-12-24 01:08:32,151 INFO voice_agent.prove voice-agent-loop: prove: S3 confirmation, voice yes
+2026-12-24 01:10:03,212 INFO voice_agent.agent voice-agent-loop: turn cancelled (scenario over)
+2026-12-24 01:10:03,312 INFO voice_agent.prove voice-agent-loop: prove: S3 -> fail
+2026-12-24 01:10:03,312 INFO voice_agent.prove voice-agent-loop: prove: S4 confirmation, voice no
+2026-12-24 01:11:34,328 INFO voice_agent.agent voice-agent-loop: turn cancelled (scenario over)
+2026-12-24 01:11:34,428 INFO voice_agent.prove voice-agent-loop: prove: S4 -> fail
+2026-12-24 01:11:34,428 INFO voice_agent.prove voice-agent-loop: prove: S5 confirmation, no answer
+2026-12-24 01:13:05,642 INFO voice_agent.agent voice-agent-loop: turn cancelled (scenario over)
+2026-12-24 01:13:05,742 INFO voice_agent.prove voice-agent-loop: prove: S5 -> fail
+2026-12-24 01:13:05,742 INFO voice_agent.prove voice-agent-loop: prove: S6 kill hotkey stops typing
+2026-12-24 01:14:22,779 INFO voice_agent.agent voice-agent-loop: turn cancelled (scenario over)
+2026-12-24 01:14:22,880 INFO voice_agent.prove voice-agent-loop: prove: S6 -> fail
+2026-12-24 01:14:22,880 INFO voice_agent.prove voice-agent-loop: prove: S7 focus pin
+2026-12-24 01:15:30,487 INFO voice_agent.agent voice-agent-loop: turn cancelled (scenario over)
+2026-12-24 01:15:30,587 INFO voice_agent.prove voice-agent-loop: prove: S7 -> fail
+2026-12-24 01:15:30,588 INFO voice_agent.prove voice-agent-loop: prove: S8 speech to text accuracy
+2026-12-24 01:15:57,788 INFO voice_agent.prove voice-agent-loop: prove: S8 -> pass
+2026-12-24 01:15:57,788 INFO voice_agent.prove voice-agent-loop: prove: S9 spoken reply is real audio
+2026-12-24 01:17:04,296 INFO voice_agent.agent voice-agent-loop: turn cancelled (scenario over)
+2026-12-24 01:17:04,396 INFO voice_agent.prove voice-agent-loop: prove: S9 -> fail
+2026-12-24 01:17:04,397 INFO voice_agent.prove voice-agent-loop: prove: S10 the overlay is real and invisible to the agent
+2026-12-24 01:18:11,271 INFO voice_agent.agent voice-agent-loop: turn cancelled (scenario over)
+2026-12-24 01:18:11,370 INFO voice_agent.prove voice-agent-loop: prove: S10 -> fail
+2026-12-24 01:18:11,371 INFO voice_agent.prove voice-agent-loop: prove: S11 no answer leaves no side effects across a stop
+2026-12-24 01:19:52,544 INFO voice_agent.agent voice-agent-loop: turn cancelled (scenario over)
+2026-12-24 01:19:52,644 INFO voice_agent.prove voice-agent-loop: prove: S11 -> fail

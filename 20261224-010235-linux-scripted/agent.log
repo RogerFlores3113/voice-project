@@ -1,0 +1,64 @@
+2026-12-24 01:02:36,001 INFO voice_agent.audio MainThread: faster-whisper on cpu (int8): no CUDA GPU visible to CTranslate2
+2026-12-24 01:02:36,423 INFO voice_agent.hotkeys voice-agent-loop: Hotkeys: push-to-talk=ctrl_r kill=<ctrl>+<alt>+k triple-esc=True
+2026-12-24 01:02:36,423 INFO voice_agent.runtime voice-agent-loop: voice-agent overlay: http://127.0.0.1:35765/
+2026-12-24 01:02:36,609 INFO voice_agent.audio.stt asyncio_0: loading faster-whisper model small.en (cpu, int8)
+2026-12-24 01:02:40,364 INFO voice_agent.runtime voice-agent-loop: voice-agent ready
+2026-12-24 01:02:41,432 INFO voice_agent.prove voice-agent-loop: prove: S1 voice in -> STT -> act in a real app
+2026-12-24 01:02:53,498 INFO voice_agent.prove voice-agent-loop: prove: S1 -> pass
+2026-12-24 01:02:53,498 INFO voice_agent.prove voice-agent-loop: prove: S2 answers about the screen without acting
+2026-12-24 01:03:06,667 INFO voice_agent.prove voice-agent-loop: prove: S2 -> pass
+2026-12-24 01:03:06,667 INFO voice_agent.prove voice-agent-loop: prove: S3 confirmation, voice yes
+2026-12-24 01:03:47,212 INFO voice_agent.prove voice-agent-loop: prove: S3 -> fail
+2026-12-24 01:03:47,212 INFO voice_agent.prove voice-agent-loop: prove: S4 confirmation, voice no
+2026-12-24 01:04:04,993 INFO voice_agent.prove voice-agent-loop: prove: S4 -> pass
+2026-12-24 01:04:04,993 INFO voice_agent.prove voice-agent-loop: prove: S5 confirmation, no answer
+2026-12-24 01:04:35,352 INFO voice_agent.prove voice-agent-loop: prove: S5 -> pass
+2026-12-24 01:04:35,352 INFO voice_agent.prove voice-agent-loop: prove: S6 kill hotkey stops typing
+2026-12-24 01:04:43,802 WARNING voice_agent.runtime voice-agent-loop: Kill switch (hotkey): stopping the agent
+2026-12-24 01:04:43,903 INFO voice_agent.agent voice-agent-loop: turn cancelled (hotkey)
+2026-12-24 01:04:46,370 INFO voice_agent.prove voice-agent-loop: prove: S6 -> pass
+2026-12-24 01:04:46,370 INFO voice_agent.prove voice-agent-loop: prove: S7 focus pin
+2026-12-24 01:05:03,656 ERROR voice_agent.agent voice-agent-loop: turn crashed: PlatformUnavailable: no window appeared for pid 7234
+Traceback (most recent call last):
+  File "/home/runner/work/voice-project/voice-project/voice_agent/agent.py", line 660, in _run_turn
+    await self._step(ctx, index)
+  File "/home/runner/work/voice-project/voice-project/voice_agent/agent.py", line 674, in _step
+    decision = await self._decide_or_error(ctx, obs, index)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/voice-project/voice-project/voice_agent/agent.py", line 877, in _decide_or_error
+    return await self._decide(obs, ctx.history, ctx.turn, ctx.skill_text)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/voice-project/voice-project/voice_agent/agent.py", line 907, in _decide
+    return await self.brain.decide(obs, history, turn, skill_text)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/voice-project/voice-project/voice_agent/prove/scripted.py", line 153, in decide
+    await result
+  File "/home/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py", line 436, in hook
+    name = await ctx.call(ctx.plat.bring_other_app_to_front)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/voice-project/voice-project/voice_agent/prove/scenarios.py", line 239, in call
+    return await asyncio.to_thread(fn, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/threads.py", line 25, in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/voice-project/voice-project/voice_agent/prove/platform_linux.py", line 239, in bring_other_app_to_front
+    wid = self._window_of(proc.pid)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/voice-project/voice-project/voice_agent/prove/platform_linux.py", line 133, in _window_of
+    raise PlatformUnavailable(f"no window appeared for pid {pid}")
+voice_agent.prove.platform.PlatformUnavailable: no window appeared for pid 7234
+2026-12-24 01:05:06,953 INFO voice_agent.prove voice-agent-loop: prove: S7 -> fail
+2026-12-24 01:05:06,953 INFO voice_agent.prove voice-agent-loop: prove: S8 speech to text accuracy
+2026-12-24 01:05:32,916 INFO voice_agent.prove voice-agent-loop: prove: S8 -> pass
+2026-12-24 01:05:32,916 INFO voice_agent.prove voice-agent-loop: prove: S9 spoken reply is real audio
+2026-12-24 01:05:42,127 INFO voice_agent.prove voice-agent-loop: prove: S9 -> pass
+2026-12-24 01:05:42,127 INFO voice_agent.prove voice-agent-loop: prove: S10 the overlay is real and invisible to the agent
+2026-12-24 01:05:54,054 INFO voice_agent.prove voice-agent-loop: prove: S10 -> fail
+2026-12-24 01:05:54,054 INFO voice_agent.prove voice-agent-loop: prove: S11 no answer leaves no side effects across a stop
+2026-12-24 01:06:04,851 WARNING voice_agent.runtime voice-agent-loop: Kill switch (hotkey): stopping the agent
+2026-12-24 01:06:04,852 INFO voice_agent.agent voice-agent-loop: turn cancelled (hotkey)
+2026-12-24 01:06:06,411 INFO voice_agent.prove voice-agent-loop: prove: S11 -> pass

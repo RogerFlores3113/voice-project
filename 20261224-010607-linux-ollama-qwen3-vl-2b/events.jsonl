@@ -1,0 +1,78 @@
+{"ts": 1798074367.7305515, "type": "notice", "data": {"message": "Getting ready: checking Ollama, the model and the screen\u2026"}}
+{"ts": 1798074367.911883, "type": "notice", "data": {"message": "Loading the model into memory\u2026"}}
+{"ts": 1798074367.9125183, "type": "notice", "data": {"message": "Loading the speech model\u2026"}}
+{"ts": 1798074369.9032578, "type": "notice", "data": {"message": "Speech model loaded."}}
+{"ts": 1798074370.9737751, "type": "notice", "data": {"message": "Model loaded."}}
+{"ts": 1798074370.9739168, "type": "notice", "data": {"message": "Ready."}}
+{"ts": 1798074373.0961523, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798074378.00524, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798074380.4229891, "type": "transcript", "data": {"text": "type hello world in editor", "final": true}}
+{"ts": 1798074380.4232092, "type": "turn_start", "data": {"user": "type hello world in editor"}}
+{"ts": 1798074380.4235363, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798074441.3820255, "type": "turn_end", "data": {"status": "cancelled", "reply": "", "duration_ms": 60959}}
+{"ts": 1798074441.38209, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798074442.7028046, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798074446.199643, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798074450.5105002, "type": "transcript", "data": {"text": "What does the document say?", "final": true}}
+{"ts": 1798074450.5106914, "type": "turn_start", "data": {"user": "What does the document say?"}}
+{"ts": 1798074450.5108984, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798074512.0517995, "type": "turn_end", "data": {"status": "cancelled", "reply": "", "duration_ms": 61541}}
+{"ts": 1798074512.0518622, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798074513.1775916, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798074516.6476731, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798074520.8293345, "type": "transcript", "data": {"text": "Create the file proof, yes.", "final": true}}
+{"ts": 1798074520.8295376, "type": "turn_start", "data": {"user": "Create the file proof, yes."}}
+{"ts": 1798074520.8297274, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798074603.2124703, "type": "turn_end", "data": {"status": "cancelled", "reply": "", "duration_ms": 82383}}
+{"ts": 1798074603.2125468, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798074604.3019722, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798074607.7356098, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798074610.3407342, "type": "transcript", "data": {"text": "Create the file proof node", "final": true}}
+{"ts": 1798074610.3409393, "type": "turn_start", "data": {"user": "Create the file proof node"}}
+{"ts": 1798074610.3412004, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798074694.3289154, "type": "turn_end", "data": {"status": "cancelled", "reply": "", "duration_ms": 83988}}
+{"ts": 1798074694.32899, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798074695.4208696, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798074699.0658145, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798074701.5583932, "type": "transcript", "data": {"text": "Create the file proof silent", "final": true}}
+{"ts": 1798074701.55857, "type": "turn_start", "data": {"user": "Create the file proof silent"}}
+{"ts": 1798074701.5587242, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798074785.642769, "type": "turn_end", "data": {"status": "cancelled", "reply": "", "duration_ms": 84084}}
+{"ts": 1798074785.6428428, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798074786.7111073, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798074790.0272107, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798074792.4623928, "type": "transcript", "data": {"text": "Type the long paragraph", "final": true}}
+{"ts": 1798074792.462564, "type": "turn_start", "data": {"user": "Type the long paragraph"}}
+{"ts": 1798074792.4627151, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798074862.7791746, "type": "turn_end", "data": {"status": "cancelled", "reply": "", "duration_ms": 70317}}
+{"ts": 1798074862.7792451, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798074863.8609254, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798074866.9947226, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798074869.2071204, "type": "transcript", "data": {"text": "Type focus test", "final": true}}
+{"ts": 1798074869.20736, "type": "turn_start", "data": {"user": "Type focus test"}}
+{"ts": 1798074869.2075193, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798074930.4880314, "type": "turn_end", "data": {"status": "cancelled", "reply": "", "duration_ms": 61281}}
+{"ts": 1798074930.4880986, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798074957.788426, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798074958.0241797, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798074960.4974492, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798074962.9850588, "type": "transcript", "data": {"text": "Say hello.", "final": true}}
+{"ts": 1798074962.9852781, "type": "turn_start", "data": {"user": "Say hello."}}
+{"ts": 1798074962.9854412, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798075024.2967215, "type": "turn_end", "data": {"status": "cancelled", "reply": "", "duration_ms": 61311}}
+{"ts": 1798075024.2967842, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798075025.4701734, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798075028.6053116, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798075031.0058932, "type": "transcript", "data": {"text": "What buttons can you see?", "final": true}}
+{"ts": 1798075031.0060644, "type": "turn_start", "data": {"user": "What buttons can you see?"}}
+{"ts": 1798075031.0062525, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798075091.271382, "type": "turn_end", "data": {"status": "cancelled", "reply": "", "duration_ms": 60265}}
+{"ts": 1798075091.2714436, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798075092.4086642, "type": "state", "data": {"state": "listening"}}
+{"ts": 1798075095.9716122, "type": "state", "data": {"state": "transcribing"}}
+{"ts": 1798075099.721625, "type": "transcript", "data": {"text": "Create the final proof stop", "final": true}}
+{"ts": 1798075099.721809, "type": "turn_start", "data": {"user": "Create the final proof stop"}}
+{"ts": 1798075099.7219832, "type": "state", "data": {"state": "thinking"}}
+{"ts": 1798075192.5441692, "type": "turn_end", "data": {"status": "cancelled", "reply": "", "duration_ms": 92822}}
+{"ts": 1798075192.544237, "type": "state", "data": {"state": "idle"}}
+{"ts": 1798075192.8083248, "type": "state", "data": {"state": "idle"}}

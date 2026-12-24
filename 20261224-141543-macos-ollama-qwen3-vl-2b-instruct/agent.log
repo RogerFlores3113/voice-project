@@ -1,0 +1,11 @@
+2026-12-24 14:15:44,205 INFO voice_agent.audio MainThread: faster-whisper on cpu (int8): macOS has no CUDA
+2026-12-24 14:15:44,568 INFO voice_agent.hotkeys voice-agent-loop: Hotkeys: push-to-talk=alt_r kill=<ctrl>+<alt>+<cmd>+k triple-esc=True
+2026-12-24 14:15:44,569 INFO voice_agent.runtime voice-agent-loop: voice-agent overlay: http://127.0.0.1:49303/
+2026-12-24 14:15:44,690 INFO voice_agent.ui MainThread: Overlay window opened (pywebview)
+2026-12-24 14:15:45,195 INFO voice_agent.ui MainThread: Overlay window settings applied: sharing, spaces, accessory
+2026-12-24 14:15:45,408 INFO voice_agent.audio.stt asyncio_1: loading faster-whisper model small.en (cpu, int8)
+2026-12-24 14:16:02,105 INFO voice_agent.runtime voice-agent-loop: voice-agent ready
+2026-12-24 14:16:07,711 INFO voice_agent.prove voice-agent-loop: prove: S1 voice in -> STT -> act in a real app
+2026-12-24 14:50:28,154 INFO voice_agent.prove voice-agent-loop: prove: S1 -> fail
+2026-12-24 14:50:28,156 INFO voice_agent.prove voice-agent-loop: prove: S2 answers about the screen without acting
+2026-12-24 15:04:35,715 INFO voice_agent.prove voice-agent-loop: prove: S2 -> fail

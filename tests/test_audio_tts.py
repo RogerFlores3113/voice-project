@@ -213,6 +213,7 @@ class RecordingPlayer:
         pass
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="the fake piper binary is a POSIX shell script")
 async def test_piper_binary(tmp_path):
     voice = tmp_path / "v.onnx"
     voice.write_bytes(b"")

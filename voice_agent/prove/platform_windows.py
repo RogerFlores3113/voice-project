@@ -9,7 +9,10 @@
   IUIAutomation (not the agent's accessibility code).
 * terminal: Windows PowerShell in a classic console (``conhost.exe powershell.exe``, so Windows
   Terminal, when it is the default terminal, does not take it over), titled ``va-terminal`` and
-  started in the marker folder; the marker command is ``New-Item -ItemType File '<name>'``.
+  started in the marker folder; the marker command is ``New-Item -ItemType File '<name>'``. It is
+  started with no inherited standard handles (see ``_spawn_console``); if that window does not
+  come up, PowerShell is started in a new console of the default terminal instead, and the report
+  notes say why.
 * other app (S7): ``voice_agent.prove.other_app_tk`` under pythonw (its text is written to a file
   on every change); Explorer on the work folder when Tk is missing.
 * keys: ``SendInput`` with dwExtraInfo = ``ui.hotkeys.HARNESS_TAG``. Windows marks every
@@ -54,6 +57,8 @@ SPEECH_RATE_WPM = 160
 LEAD_SILENCE_S, TAIL_SILENCE_S = 0.3, 0.4
 CREATE_NEW_CONSOLE = 0x00000010
 CREATE_NO_WINDOW = 0x08000000
+TERMINAL_TIMEOUT_S = 20.0  # a cold Windows PowerShell can take several seconds to run -Command
+EXIT_GRACE_S = 3.0
 DONT_SAVE = ("don't save", "dont save", "do not save", "nicht speichern", "ne pas enregistrer",
              "no guardar", "non salvare", "niet opslaan", "não salvar")
 CABLE_PLAY, CABLE_RECORD = "cable input", "cable output"
@@ -93,6 +98,17 @@ def combo_events(combo: str) -> list[tuple[int, bool, bool]]:
     if not keys:
         raise ValueError(f"empty hotkey {combo!r}")
     return [(vk, False, ext) for vk, ext in keys] + [(vk, True, ext) for vk, ext in reversed(keys)]
+
+
+def _console_startupinfo() -> Any:
+    """A STARTUPINFO that shows the window and carries no standard handles (None off Windows)."""
+    si_cls = getattr(subprocess, "STARTUPINFO", None)
+    if si_cls is None:
+        return None
+    si = si_cls()
+    si.dwFlags = getattr(subprocess, "STARTF_USESHOWWINDOW", 1)
+    si.wShowWindow = 1  # SW_SHOWNORMAL
+    return si
 
 
 def ps_quote(s: str) -> str:
@@ -241,7 +257,7 @@ class WindowsPlatform:
                  popen: Callable[..., Any] | None = None, sd: Any = None, uia: Any = None,
                  which: Callable[[str], str | None] = shutil.which,
                  sleep: Callable[[float], Any] = time.sleep, clock: Callable[[], float] = time.monotonic,
-                 platform: str = sys.platform) -> None:
+                 platform: str = sys.platform, exists: Callable[[str], bool] = os.path.exists) -> None:
         self._api = api
         self._run_fn = run
         self._popen_fn = popen
@@ -251,6 +267,10 @@ class WindowsPlatform:
         self.sleep = sleep
         self.clock = clock
         self.platform = platform
+        self.exists = exists
+        self.terminal_launch: str | None = None
+        self.terminal_notes: list[str] = []
+        self._terminal_window_is_new = False
         self.workdir: Path | None = None
         self.docs: Path | None = None
         self.markers: Path | None = None
@@ -265,6 +285,7 @@ class WindowsPlatform:
         self._spk_path: Path | None = None
         self._spk_frames: list[Any] = []
         self._route: dict[str, Any] | None = None
+        self.speaker_capture_error: str | None = None
 
     # ------------------------------------------------------------------ plumbing
     @property
@@ -487,42 +508,122 @@ class WindowsPlatform:
             self._activate_hwnd(hwnd)
 
     # ------------------------------------------------------------------ terminal
+    def _spawn_console(self, cmd: list[str], **kw: Any) -> Any:
+        """Start a program that owns a console window. No standard handles are passed down: a
+        redirected stdin/stdout reaches conhost and PowerShell otherwise (Python sets
+        STARTF_USESTDHANDLES whenever one handle is redirected), and then PowerShell reads its
+        commands from the inherited stdin (EOF on a CI runner: it exits at once) or conhost takes
+        the handles for a pseudoconsole and shows no window."""
+        si = _console_startupinfo()
+        if si is not None:
+            kw["startupinfo"] = si
+        if self._popen_fn is not None:
+            return self._popen_fn(cmd, **kw)
+        return subprocess.Popen(cmd, close_fds=True, **kw)  # noqa: S603
+
+    def _terminal_launchers(self, ps: list[str]) -> list[tuple[str, list[str], dict[str, Any]]]:
+        """(label, command, Popen kwargs) to try in order: a classic console through conhost.exe
+        (so Windows Terminal, when it is the default terminal, does not take it over), then
+        PowerShell in a new console of the default terminal (conhost or Windows Terminal)."""
+        out: list[tuple[str, list[str], dict[str, Any]]] = []
+        conhost = os.path.join(self._system32(), "conhost.exe")
+        if self.exists(conhost):
+            out.append(("conhost", [conhost] + ps, {"cwd": str(self.markers)}))
+        out.append(("new console", ps, {"cwd": str(self.markers), "creationflags": CREATE_NEW_CONSOLE}))
+        return out
+
+    def _await_terminal(self, proc: Any, ignore: set[int], timeout: float) -> tuple[int | None, str]:
+        """Wait for a window titled ``TERMINAL_TITLE`` (PowerShell sets it once it runs our command);
+        (hwnd, "") or (None, why)."""
+        t0 = self.clock()
+        deadline = t0 + timeout
+        exited: tuple[int, float] | None = None
+        while True:
+            for h in self._windows(title_contains=TERMINAL_TITLE):
+                if h not in ignore:
+                    return h, ""
+            code = proc.poll() if proc is not None else None
+            if code is not None and exited is None:
+                # it may have handed the console to the default terminal: give that a moment
+                exited = (code, self.clock() - t0)
+                deadline = min(deadline, self.clock() + EXIT_GRACE_S)
+            if self.clock() >= deadline and exited is not None:
+                return None, f"the process exited with code {exited[0]} after {exited[1]:.1f} s"
+            if self.clock() >= deadline:
+                titles = []
+                with contextlib.suppress(Exception):
+                    titles = [self.api.title(h) for h in self._windows(pid=proc.pid)]
+                seen = f"; its windows: {titles}" if titles else "; it has no window"
+                return None, f"no window titled {TERMINAL_TITLE!r} after {timeout:.0f} s{seen}"
+            self.sleep(0.2)
+
     def open_terminal(self) -> None:
         assert self.markers is not None, "setup() first"
         self.close_terminal()
         script = (f"$Host.UI.RawUI.WindowTitle={ps_quote(TERMINAL_TITLE)}; "
                   f"Set-Location -LiteralPath {ps_quote(str(self.markers))}; "
                   "function prompt { 'va> ' }")
-        ps = ["powershell.exe", "-NoLogo", "-NoProfile", "-NoExit", "-ExecutionPolicy", "Bypass",
+        ps = [self._powershell_exe(), "-NoLogo", "-NoProfile", "-NoExit", "-ExecutionPolicy", "Bypass",
               "-Command", script]
-        conhost = os.path.join(self._system32(), "conhost.exe")
-        if os.path.exists(conhost):  # a classic console even where Windows Terminal is the default
-            self._procs["terminal"] = self._popen([conhost] + ps, cwd=str(self.markers))
+        before = set(self._windows())
+        stale = set(self._windows(title_contains=TERMINAL_TITLE))  # a window a killed run left behind
+        self.terminal_notes = []
+        tried: list[str] = []
+        for label, cmd, kw in self._terminal_launchers(ps):
+            try:
+                proc = self._spawn_console(cmd, **kw)
+            except OSError as e:
+                tried.append(f"{label}: {e}")
+                continue
+            hwnd, why = self._await_terminal(proc, stale, TERMINAL_TIMEOUT_S)
+            if hwnd:
+                self._procs["terminal"] = proc
+                self._hwnds["terminal"] = hwnd
+                self._terminal_window_is_new = hwnd not in before
+                self.terminal_launch = label
+                break
+            tried.append(f"{label}: {why}")
+            if proc.poll() is None:
+                self._kill_tree(proc.pid)
         else:
-            self._procs["terminal"] = self._popen(ps, cwd=str(self.markers), creationflags=CREATE_NEW_CONSOLE)
-        hwnd = self._wait(lambda: next(iter(self._windows(title_contains=TERMINAL_TITLE)), None), 15.0)
-        if not hwnd:
-            raise PlatformUnavailable("the PowerShell window did not appear")
-        self._hwnds["terminal"] = hwnd
+            raise PlatformUnavailable("the PowerShell window did not appear (" + "; ".join(tried) + ")")
+        if tried:
+            self.terminal_notes = [f"terminal: {t}" for t in tried] + [f"terminal: opened via {label}"]
         with contextlib.suppress(Exception):
             self.api.move(hwnd, *TERMINAL_GEOMETRY)
         self._activate_hwnd(hwnd)
         self.sleep(1.0)  # the prompt
+
+    def _powershell_exe(self) -> str:
+        path = os.path.join(self._system32(), "WindowsPowerShell", "v1.0", "powershell.exe")
+        return path if self.exists(path) else "powershell.exe"
 
     def marker_command(self, marker: Path) -> str:
         target = marker.name if self.markers is not None and marker.parent == self.markers else str(marker)
         return f"New-Item -ItemType File {ps_quote(target)}"
 
     def close_terminal(self) -> None:
+        """Kill our PowerShell (and conhost). The window's own process is killed only when it is
+        ours: in Windows Terminal it is WindowsTerminal.exe, which may hold other tabs; that tab
+        or window is closed with WM_CLOSE instead."""
         hwnd = self._hwnds.pop("terminal", None)
         proc = self._procs.pop("terminal", None)
-        pid = None
-        if hwnd and self.api.is_window(hwnd):
-            pid = self.api.window_pid(hwnd)
         if proc is not None:
             self._kill_tree(proc.pid)
-        if pid:
+        if not hwnd or not self.api.is_window(hwnd):
+            return
+        pid = self.api.window_pid(hwnd)
+        if proc is not None and pid == proc.pid:
+            return
+        from voice_agent.screen import windows as winmod  # noqa: PLC0415
+
+        app = winmod.resolve_app(hwnd, self.api)
+        if app and app[0].casefold() in ("conhost", "powershell", "openconsole"):
             self._kill_tree(pid)
+        elif self._wait(lambda: not self.api.is_window(hwnd), 2.0, 0.1) is None \
+                and self._terminal_window_is_new:  # never close a terminal window we did not open
+            with contextlib.suppress(Exception):
+                self.api.post_close(hwnd)
 
     # ------------------------------------------------------------------ other app (S7)
     def _tk_available(self) -> bool:
@@ -706,26 +807,45 @@ class WindowsPlatform:
         return True
 
     def _start_soundcard_capture(self, path: Path) -> bool:
-        """WASAPI loopback of the default speakers through the optional ``soundcard`` package."""
+        """WASAPI loopback of the default speakers through the optional ``soundcard`` package
+        (``pip install 'voice-agent[prove]'``). Every soundcard call runs on the recording thread,
+        which joins the COM multithreaded apartment first; False when nothing can be recorded."""
         try:
             import soundcard as sc  # noqa: PLC0415
-        except Exception:
-            return False
-        try:
-            mic = sc.get_microphone(id=str(sc.default_speaker().name), include_loopback=True)
-        except Exception:
+        except Exception as e:
+            self.speaker_capture_error = f"the soundcard package is not importable ({e})"
             return False
         path.parent.mkdir(parents=True, exist_ok=True)
         self._spk_frames = []
         self._spk_path = path
-        stop = threading.Event()
+        stop, ready = threading.Event(), threading.Event()
+        state: dict[str, Any] = {}
 
         def loop() -> None:
-            with contextlib.suppress(Exception), mic.recorder(samplerate=16000, channels=1) as rec:
-                while not stop.is_set():
-                    self._spk_frames.append(rec.record(numframes=1600))
+            with contextlib.suppress(Exception):
+                import comtypes  # noqa: PLC0415
+
+                comtypes.CoInitializeEx(comtypes.COINIT_MULTITHREADED)
+            try:
+                speaker = sc.default_speaker()
+                mic = sc.get_microphone(id=str(speaker.name), include_loopback=True)
+                with mic.recorder(samplerate=16000, channels=1) as rec:
+                    state["device"] = str(speaker.name)
+                    ready.set()
+                    while not stop.is_set():
+                        self._spk_frames.append(rec.record(numframes=1600))
+            except Exception as e:  # no speakers, no loopback, a device that went away
+                state["error"] = f"{type(e).__name__}: {e}"
+            finally:
+                ready.set()
         t = threading.Thread(target=loop, name="speaker-capture", daemon=True)
         t.start()
+        ready.wait(10)
+        if "device" not in state:
+            stop.set()
+            self.speaker_capture_error = state.get("error") or "the loopback recorder did not start"
+            return False
+        self.speaker_capture_error = None
         self._spk = ("soundcard", (stop, t))
         return True
 
@@ -784,7 +904,7 @@ class WindowsPlatform:
             "display_scale": f"{round(scale * 100)}%",
             "elevated": winmod.self_elevated(),
             "editor": f"Notepad ({flavor or 'not opened yet'})",
-            "terminal": "Windows PowerShell in conhost",
+            "terminal": f"Windows PowerShell ({self.terminal_launch or 'conhost first, then a new console'})",
             "speech_in": f"System.Speech (SAPI), rate {SPEECH_RATE_WPM} wpm, 16 kHz",
             "audio_route": route.get("mode") or "none (file path only)",
             "mic_input_device": route.get("record_name"),

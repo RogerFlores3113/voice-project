@@ -2,6 +2,9 @@
 # Install the system packages the Linux prove harness needs (Ubuntu 24.04 / Debian-like).
 # Reproduces the dev container: Xvfb, openbox, PulseAudio, mousepad, xterm, espeak-ng + mbrola-us2,
 # AT-SPI (python3-pyatspi comes from apt only; it is not on PyPI), xdotool/wmctrl, ffmpeg, PortAudio.
+# GTK 3 and WebKit2 introspection data (gir1.2-gtk-3.0, gir1.2-webkit2-4.1): python3-gi alone does not
+# pull them with --no-install-recommends, and without them the S7 "other app" (a GTK window) dies on
+# start and pywebview cannot open the overlay window (S10).
 set -euo pipefail
 
 SUDO=""
@@ -17,6 +20,7 @@ $SUDO apt-get update -q
 PKGS=(
   xvfb x11-utils xdotool wmctrl openbox
   dbus-x11 at-spi2-core libatk-adaptor libatk-bridge2.0-0 gir1.2-atspi-2.0 python3-pyatspi python3-gi
+  gir1.2-gtk-3.0 gir1.2-webkit2-4.1 python3-gi-cairo
   pulseaudio pulseaudio-utils libportaudio2
   mousepad xterm
   espeak-ng mbrola mbrola-us2

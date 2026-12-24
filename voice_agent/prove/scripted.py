@@ -110,6 +110,7 @@ class DecideRecord:
     action: Action
     note: str = ""
     ts: float = field(default_factory=time.time)
+    saved: bool = False  # its screenshot is already in steps/
 
 
 class ScriptedBrain:
@@ -209,3 +210,44 @@ class ScriptedBrain:
             items = ", ".join(dict.fromkeys(labels)) or "none"
             return template.format(items=items)
         raise ValueError(f"unknown say form {arg!r}")
+
+
+class RecordingBrain:
+    """Wraps a real planner (the Ollama ``Brain``) for the harness without changing what it decides.
+
+    It records every observation and decision the way :class:`ScriptedBrain` does, so a real-model
+    run saves the exact screenshots the model was given and S10 can inspect the observation, and it
+    runs a scenario's ``on_decide`` hook right after the model has decided and before the agent acts
+    (S7 brings another app to the front there). Everything else is forwarded to the wrapped brain.
+    """
+
+    def __init__(self, inner: Any) -> None:
+        self.inner = inner
+        self.records: list[DecideRecord] = []
+        self.scenario = "-"
+        self.on_decide: Callable[[Observation, int], Any] | None = None
+        self._progress: dict[int, int] = {}
+
+    def load(self, script: Script | None) -> None:
+        """A scenario's script: only its id and hook are used (the model plans on its own)."""
+        self.scenario = script.scenario if script else "-"
+        self.on_decide = script.on_decide if script else None
+        self._progress.clear()
+
+    async def decide(self, obs: Observation, conversation: list[Turn], turn: Turn,
+                     skill_text: str | None = None, skill_names: Any = ()) -> Decision:
+        key = id(turn)
+        index = self._progress.get(key, 0)
+        self._progress[key] = index + 1
+        decision = await self.inner.decide(obs, conversation, turn, skill_text, skill_names)
+        self.records.append(DecideRecord(self.scenario, turn.user, index, obs, decision.action,
+                                         f"model: {decision.thought}"[:300]))
+        hook = self.on_decide
+        if hook is not None:
+            result = hook(obs, index)
+            if hasattr(result, "__await__"):
+                await result
+        return decision
+
+    def __getattr__(self, name: str) -> Any:  # check_ready, warmup, last_stats, stop_reason...
+        return getattr(self.inner, name)

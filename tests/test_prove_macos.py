@@ -1,0 +1,211 @@
+"""macOS prove adapter: permission probes, fail-fast routes, ffmpeg device, audio input (pure parts;
+the real calls run on the macOS CI runner)."""
+from __future__ import annotations
+
+import subprocess
+import sys
+import types
+from pathlib import Path
+
+import pytest
+
+from voice_agent.prove import platform_macos as M
+from voice_agent.prove.platform import PlatformUnavailable
+
+
+def test_script_target_and_error_classes():
+    assert M.script_target('tell application "TextEdit"\nactivate\nend tell') == "TextEdit"
+    assert M.script_target('tell application "Script Editor" to count documents') == "Script Editor"
+    assert M.script_target("return 1") is None
+    assert M.classify_osascript_error("execution error: Not authorized to send Apple events to TextEdit. (-1743)") \
+        == "denied"
+    assert M.classify_osascript_error("execution error: TextEdit got an error: AppleEvent timed out. (-1712)") \
+        == "no_answer"
+    assert M.classify_osascript_error("syntax error: Expected end of line (-2741)") == "other"
+
+
+def test_osascript_timeout_is_a_named_permission_problem(monkeypatch):
+    def fake_run(cmd, **kw):
+        raise subprocess.TimeoutExpired(cmd, kw.get("timeout"))
+    monkeypatch.setattr(M.subprocess, "run", fake_run)
+    monkeypatch.setattr(M, "responsible_process", lambda pid=None: (77, "/opt/hca/hosted-compute-agent"))
+    with pytest.raises(M.AutomationError) as ei:
+        M.osascript('tell application "Terminal" to count windows', timeout=1)
+    e = ei.value
+    assert (e.app, e.kind) == ("Terminal", "no_answer")
+    msg = str(e)
+    assert "Automation permission for Terminal is missing" in msg
+    assert "/opt/hca/hosted-compute-agent" in msg and "com.apple.Terminal" in msg
+
+
+def test_osascript_denied_and_other_errors(monkeypatch):
+    def run(stderr):
+        return lambda cmd, **kw: subprocess.CompletedProcess(cmd, 1, "", stderr)
+    monkeypatch.setattr(M, "responsible_process", lambda pid=None: None)
+    monkeypatch.setattr(M.subprocess, "run", run("Not authorized to send Apple events to TextEdit. (-1743)"))
+    with pytest.raises(M.AutomationError) as ei:
+        M.osascript('tell application "TextEdit" to count documents')
+    assert ei.value.kind == "denied" and "the app that launched voice-agent" in str(ei.value)
+    monkeypatch.setattr(M.subprocess, "run", run("some other failure"))
+    with pytest.raises(RuntimeError) as ei2:
+        M.osascript('tell application "TextEdit" to count documents')
+    assert not isinstance(ei2.value, M.AutomationError)
+
+
+def test_probe_automation(monkeypatch):
+    monkeypatch.setattr(M, "osascript", lambda script, timeout=0: "3")
+    assert M.probe_automation("TextEdit") is None
+
+    def refuse(script, timeout=0):
+        raise M.AutomationError("TextEdit", "denied", "Automation permission for TextEdit is missing")
+    monkeypatch.setattr(M, "osascript", refuse)
+    assert "TextEdit is missing" in M.probe_automation("TextEdit")
+
+
+def test_responsible_process_off_macos():
+    if sys.platform != "darwin":
+        assert M.responsible_process() is None
+
+
+@pytest.mark.parametrize("listing,expected", [
+    ("[AVFoundation indev @ 0x1] AVFoundation video devices:\n"
+     "[AVFoundation indev @ 0x1] [0] FaceTime HD Camera\n[AVFoundation indev @ 0x1] [1] Capture screen 0\n"
+     "[AVFoundation indev @ 0x1] AVFoundation audio devices:\n[AVFoundation indev @ 0x1] [0] BlackHole 2ch", "1"),
+    ("[AVFoundation indev @ 0x2] AVFoundation video devices:\n[AVFoundation indev @ 0x2] [0] Capture screen 0\n"
+     "[AVFoundation indev @ 0x2] AVFoundation audio devices:\n", "0"),
+    ("no devices", None),
+])
+def test_avfoundation_screen_index(listing, expected):
+    assert M.avfoundation_screen_index(listing) == expected
+
+
+def test_find_text_area_breadth_first():
+    tree = {"role": "AXWindow", "kids": [
+        {"role": "AXToolbar", "kids": []},
+        {"role": "AXScrollArea", "kids": [{"role": "AXTextArea", "value": "hello", "kids": []}]},
+    ]}
+    found = M.find_text_area(tree, lambda n: n["kids"], lambda n: n["role"])
+    assert found["value"] == "hello"
+    assert M.find_text_area({"role": "AXWindow", "kids": []}, lambda n: n["kids"], lambda n: n["role"]) is None
+
+
+def _plat(automation: dict, ax: bool) -> M.MacPlatform:
+    p = M.MacPlatform()
+    p.automation = dict(automation)
+    p.ax_trusted = ax
+    return p
+
+
+def test_terminal_fails_fast_without_apple_events(monkeypatch):
+    def no_call(*a, **k):
+        raise AssertionError("osascript must not run when the permission is known to be missing")
+    monkeypatch.setattr(M, "osascript", no_call)
+    p = _plat({"Terminal": "Automation permission for Terminal is missing: ..."}, ax=True)
+    with pytest.raises(PlatformUnavailable, match="Automation permission for Terminal"):
+        p.open_terminal()
+
+
+def test_editor_route(monkeypatch, tmp_path):
+    assert _plat({"TextEdit": None}, ax=False)._route("TextEdit") == "applescript"
+    assert _plat({}, ax=False)._route("TextEdit") == "applescript"  # before setup: unchanged behaviour
+    assert _plat({"TextEdit": "missing"}, ax=True)._route("TextEdit") == "ax"
+    with pytest.raises(PlatformUnavailable, match="Accessibility is not granted either"):
+        _plat({"TextEdit": "missing"}, ax=False)._route("TextEdit")
+
+
+def test_editor_ax_route_opens_a_file_and_reads_it_back(monkeypatch, tmp_path):
+    opened: list[Path] = []
+    state = {"text": ""}
+
+    class FakeAx:
+        def __init__(self, app, bundle_id):
+            self.app, self.bundle_id = app, bundle_id
+
+        def open(self, path):
+            opened.append(path)
+            state["text"] = path.read_text()
+
+        def text(self):
+            return state["text"]
+
+        def set_frame(self, geometry):
+            pass
+
+        def close(self):
+            state["text"] = ""
+
+    def no_osascript(*a, **k):
+        raise AssertionError("no Apple Events to TextEdit on the AX route")
+    monkeypatch.setattr(M, "AxDocs", FakeAx)
+    monkeypatch.setattr(M, "osascript", no_osascript)
+    monkeypatch.setattr(M.time, "sleep", lambda s: None)
+    p = _plat({"TextEdit": "missing", "System Events": "missing"}, ax=True)
+    p.workdir = tmp_path
+    monkeypatch.setattr(p, "_front", lambda: "TextEdit")
+    p.open_editor("the quick brown fox")
+    assert opened and opened[0].suffix == ".txt" and opened[0].parent == tmp_path
+    assert p.editor_text() == "the quick brown fox"
+    p.close_editor()
+    assert p._editor_ax is None
+
+
+def test_send_hotkey_needs_system_events(monkeypatch):
+    monkeypatch.setattr(M, "osascript", lambda *a, **k: "")
+    with pytest.raises(PlatformUnavailable):
+        _plat({"System Events": "Automation permission for System Events is missing"}, ax=True).send_hotkey("esc")
+    _plat({"System Events": None}, ax=True).send_hotkey("esc")
+
+
+def test_mic_input_device_names_the_loopback_input(monkeypatch):
+    devices = [{"name": "Apple Virtual Sound Device", "max_input_channels": 2, "max_output_channels": 0},
+               {"name": "Apple Virtual Sound Device", "max_input_channels": 0, "max_output_channels": 2},
+               {"name": "BlackHole 2ch", "max_input_channels": 2, "max_output_channels": 2},
+               {"name": "BlackHole 16ch", "max_input_channels": 16, "max_output_channels": 16}]
+    fake = types.SimpleNamespace(query_devices=lambda i=None: devices if i is None else devices[i])
+    monkeypatch.setitem(sys.modules, "sounddevice", fake)
+    p = M.MacPlatform()
+    assert p.mic_input_device() == "BlackHole 2ch"
+    assert p.audio_paths() == ["device", "file"]
+    assert p._device(M.SPEAKER_DEVICE, "input") == 3
+    fake2 = types.SimpleNamespace(query_devices=lambda i=None: devices[:2] if i is None else devices[i])
+    monkeypatch.setitem(sys.modules, "sounddevice", fake2)
+    assert p.mic_input_device() is None and p.audio_paths() == ["file"]
+
+
+def test_start_recording_reports_an_ffmpeg_that_exits(monkeypatch, tmp_path):
+    class DeadProc:
+        returncode = 1
+
+        def poll(self):
+            return 1
+
+    def fake_popen(cmd, stdin=None, stdout=None, stderr=None):
+        assert cmd[cmd.index("-i") + 1] == "0:none"
+        stderr.write(b"Input/output error: screen capture not permitted\n")
+        return DeadProc()
+    monkeypatch.setattr(M.shutil, "which", lambda t: "/usr/bin/" + t)
+    monkeypatch.setattr(M.MacPlatform, "_screen_device", lambda self: "0")
+    monkeypatch.setattr(M.subprocess, "Popen", fake_popen)
+    monkeypatch.setattr(M.time, "sleep", lambda s: None)
+    p = M.MacPlatform()
+    with pytest.raises(RuntimeError, match="screen capture not permitted"):
+        p.start_recording(tmp_path / "video.mp4")
+    assert (tmp_path / "ffmpeg.log").exists() and p._rec is None
+
+
+def test_prove_config_honours_explicit_stt(monkeypatch):
+    from voice_agent.prove.runner import prove_config
+    monkeypatch.delenv("VA_AUDIO__STT", raising=False)
+    assert prove_config("scripted", "macos").audio.stt == "auto"
+    monkeypatch.setenv("VA_AUDIO__STT", "faster_whisper")
+    assert prove_config("scripted", "macos").audio.stt == "faster_whisper"
+
+
+def test_check_cli_exit_code(monkeypatch, capsys):
+    monkeypatch.setattr(M, "check", lambda timeout=0: {"responsible_process": None, "accessibility_trusted": True,
+                                                       "automation": {"TextEdit": "ok", "Terminal": "missing"}})
+    assert M.main(["--check"]) == 1
+    assert '"Terminal": "missing"' in capsys.readouterr().out
+    monkeypatch.setattr(M, "check", lambda timeout=0: {"responsible_process": None, "accessibility_trusted": True,
+                                                       "automation": {"TextEdit": "ok"}})
+    assert M.main(["--check"]) == 0

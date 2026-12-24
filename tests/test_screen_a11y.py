@@ -231,6 +231,7 @@ def test_make_accessibility_mac_permission_missing(monkeypatch):
 def test_make_accessibility_linux_and_windows_without_libs(monkeypatch):
     monkeypatch.setitem(sys.modules, "pyatspi", None)
     monkeypatch.setitem(sys.modules, "uiautomation", None)
+    monkeypatch.setitem(sys.modules, "comtypes", None)  # installed on a real Windows host
     lin = make_accessibility("linux")
     win = make_accessibility("win32")
     assert not lin.available and "pyatspi" in lin.reason

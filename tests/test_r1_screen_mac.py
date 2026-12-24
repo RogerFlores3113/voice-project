@@ -126,7 +126,7 @@ def ax(monkeypatch):
     state.tracker = macos.TargetTracker(self_pid=SELF_PID)
     monkeypatch.setattr(macos, "TRACKER", state.tracker)
     monkeypatch.setattr(M, "WEB_AX_SETTLE_S", 0.0)
-    monkeypatch.setattr(M, "_dir_exists", lambda p: p.startswith("/Applications/Slack.app/"))
+    monkeypatch.setattr(M, "_dir_exists", lambda p: p.replace("\\", "/").startswith("/Applications/Slack.app/"))
     return state
 
 

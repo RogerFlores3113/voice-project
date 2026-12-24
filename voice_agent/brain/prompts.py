@@ -33,19 +33,25 @@ def _platform_key(platform: str | None) -> str:
     return "darwin" if p.startswith("darwin") else "win32" if p.startswith("win") else "linux"
 
 
-def action_schema(element_ids: Sequence[int] = (), platform: str | None = None,
+def action_schema(element_ids: Sequence[int] | None = None, platform: str | None = None,
                   has_skills: bool = True) -> dict:
     """JSON schema for Ollama's `format`, narrowed to this step.
 
     Ollama compiles it into a grammar, so a made-up element id or a kind that can't run here
-    (AppleScript off macOS, run_skill with no skills) becomes impossible to emit.
+    (AppleScript off macOS, run_skill with no skills) becomes impossible to emit. `element_ids`
+    None = any integer id; an empty list = this screen has no elements, so no "element" field.
     """
     kinds = [k for k in _KINDS
              if (k not in _MAC_ONLY_KINDS or _platform_key(platform) == "darwin")
              and (k != "run_skill" or has_skills)]
-    element: dict = {"type": "integer"}
-    if element_ids:
-        element["enum"] = sorted(set(element_ids))
+    props: dict = {"kind": {"type": "string", "enum": kinds}}
+    if element_ids is None or element_ids:
+        element: dict = {"type": "integer"}
+        if element_ids:
+            element["enum"] = sorted(set(element_ids))
+        props["element"] = element
+    # An empty list means the screen has no elements (a terminal, a canvas): no id can be valid,
+    # so the field is left out (small models otherwise copy the prompt's example ids).
     return {
         "type": "object",
         "properties": {
@@ -53,8 +59,7 @@ def action_schema(element_ids: Sequence[int] = (), platform: str | None = None,
             "action": {
                 "type": "object",
                 "properties": {
-                    "kind": {"type": "string", "enum": kinds},
-                    "element": element,
+                    **props,
                     "x": {"type": "number"},
                     "y": {"type": "number"},
                     "x2": {"type": "number"},
@@ -412,8 +417,9 @@ def build_step_text(obs: Observation, turn: Turn, coord_mode: CoordMode, *,
         if more > 0:
             out.append(f"(+{more} more not listed)")
     else:
-        out.append("UI elements: none available; use coordinates." if coord_mode != "element"
-                   else "UI elements: none available.")
+        out.append("UI elements: none available. To type into the window in front (e.g. a terminal), use "
+                   "type without \"element\": it types at the keyboard focus."
+                   + (" To click, use x/y." if coord_mode != "element" else ""))
 
     if turn.steps:
         out.append("")

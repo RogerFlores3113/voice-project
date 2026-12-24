@@ -487,8 +487,9 @@ class MicInput:
 
     def _warn_if_silent(self, audio: np.ndarray) -> None:
         if is_digital_silence(audio):
-            log.warning("The microphone recorded pure digital silence. On macOS this means Microphone "
-                        "permission is denied for the app that launched voice-agent (`voice-agent doctor`).")
+            log.warning("The microphone (%s) recorded pure digital silence: Microphone permission is denied "
+                        "for the app that launched voice-agent (macOS, `voice-agent doctor`), or the input is a "
+                        "device nothing plays into (audio.input_device).", self.device or "default input")
 
     async def record_utterance(self, timeout_s: float = 10.0, *, pre_roll: bool = True) -> np.ndarray:
         """Hands-free: wait up to `timeout_s` for speech to start, return it once trailing

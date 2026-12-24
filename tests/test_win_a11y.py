@@ -169,13 +169,26 @@ def test_snapshot_reads_the_foreground_window():
     assert acc.last_pid == 100
     els = acc.snapshot()
     got = [(e.role, e.label) for e in els]
-    assert ("menu item", "File") in got and ("menu item", "Edit") in got
+    # menu bar entries open a menu: "menu button", as the Linux backend names the same entries
+    assert ("menu button", "File") in got and ("menu button", "Edit") in got
     field = next(e for e in els if e.role == "text field")
     assert field.value == "hello world" and field.focused and field.app == "Notepad"
     assert ("text", "Ln 1, Col 12") in got
     assert not any(lbl == "Line up" for _, lbl in got)  # scroll bar parts are skipped
     assert [e.id for e in els] == list(range(1, len(els) + 1))
     assert acc.last_window_frame == (0, 0, 800, 600)
+
+
+def test_only_menu_bar_entries_are_menu_buttons():
+    api = notepad_api()
+    open_menu = Node(50009, "File", (0, 50, 200, 100), [Node(50011, "Save", (0, 50, 200, 20)),
+                                                       Node(50011, "Exit", (0, 70, 200, 20))])
+    root = win([Node(50010, "Application", (0, 30, 1000, 20), [Node(50011, "File", (0, 30, 40, 20))]),
+                open_menu])
+    acc, _ = make(api, {10: root})
+    got = [(e.role, e.label) for e in acc.snapshot()]
+    assert ("menu button", "File") in got
+    assert ("menu item", "Save") in got and ("menu item", "Exit") in got
 
 
 def test_offscreen_list_rows_are_not_read():

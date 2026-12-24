@@ -10,11 +10,11 @@ on:
       model:
         description: "Ollama vision model for the real-model run (CPU-only runner: keep it small)"
         type: string
-        default: "qwen3-vl:2b"
+        default: "qwen3-vl:4b-instruct"
       fallback_model:
-        description: "Pulled when the first model cannot be"
+        description: "Pulled, in order, when the first model cannot be (space separated)"
         type: string
-        default: "qwen2.5vl:3b"
+        default: "qwen3-vl:2b-instruct qwen2.5vl:3b"
       scenarios:
         description: "all, or a list like S1,S3,S8"
         type: string
@@ -46,8 +46,10 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  MODEL: ${{ inputs.model || 'qwen3-vl:2b' }}
-  FALLBACK_MODEL: ${{ inputs.fallback_model || 'qwen2.5vl:3b' }}
+  # Instruct builds: the plain qwen3-vl:2b tag is a thinking build that reasons even with
+  # think=false (CI run 51471868821: 214-512 hidden tokens per step at ~15 tokens/s on CPU).
+  MODEL: ${{ inputs.model || 'qwen3-vl:4b-instruct' }}
+  FALLBACK_MODEL: ${{ inputs.fallback_model || 'qwen3-vl:2b-instruct qwen2.5vl:3b' }}
   SCENARIOS: ${{ inputs.scenarios || 'all' }}
   AUDIO_CHOICE: ${{ inputs.audio || 'auto' }}
   RUN_OLLAMA: ${{ github.event_name == 'push' || inputs.run_ollama }}
@@ -56,8 +58,14 @@ env:
   OLLAMA_NUM_PARALLEL: "1"
   VA_OLLAMA__REQUEST_TIMEOUT_S: "900"
   VA_OLLAMA__KEEP_ALIVE: "2h"
-  VA_SCREEN__MAX_IMAGE_SIDE: "768"
+  # Ollama's Qwen3-VL scales every image up to at least 1 MP (~1000 image tokens), so a smaller
+  # screenshot costs the same and is only blurrier: send 1280 px.
+  VA_SCREEN__MAX_IMAGE_SIDE: "1280"
   VA_AGENT__MAX_STEPS: "10"
+  VA_AGENT__TURN_TIMEOUT_S: "900"
+  # The harness waits up to this long per model planning step (measured: ~50 s a step for 2B on
+  # these runners, more for 4B; this leaves room for one retry).
+  VA_PROVE_STEP_S: "180"
   VA_DEBUG__LOG_LEVEL: "DEBUG"
   PYTHONUNBUFFERED: "1"
   PYTHONIOENCODING: "utf-8"
@@ -110,11 +118,26 @@ jobs:
           if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { choco install ffmpeg -y --no-progress --limit-output }
           ffmpeg -hide_banner -version | Select-Object -First 1
 
-      - name: Virtual audio cable (best effort)
-        if: env.AUDIO_CHOICE != 'file'
+      # Always: even on the file path the agent needs a playback device to speak (SAPI fails with
+      # SPERR_NOT_FOUND on a runner with no audio endpoint) and S9 records that device back.
+      - name: Virtual sound card and audio cable (best effort)
         continue-on-error: true
         shell: pwsh
         run: ./scripts/windows_ci_audio.ps1
+
+      # The runner image makes Windows Terminal the default terminal: consoles started there
+      # can be handed over to it. Pin classic conhost (Windows' own console host, what a PC
+      # without Windows Terminal uses) so the PowerShell window the confirmation scenarios use is
+      # a plain console window. The harness also copes with Windows Terminal (see open_terminal).
+      - name: Classic console windows
+        shell: pwsh
+        run: |
+          $k = 'HKCU:\Console\%%Startup'
+          New-Item -Path $k -Force | Out-Null
+          $conhost = '{B23D10C0-E52E-411E-9D5B-C09FDF709C7D}'
+          Set-ItemProperty -Path $k -Name DelegationConsole -Value $conhost
+          Set-ItemProperty -Path $k -Name DelegationTerminal -Value $conhost
+          Get-ItemProperty -Path $k | Format-List Delegation*
 
       - uses: actions/cache/restore@v5
         id: models-cache
@@ -155,7 +178,7 @@ jobs:
         run: |
           pwsh -NoProfile -File scripts/ci_ollama_up.ps1 -TimeoutSeconds 120
           python scripts/ollama_models.py wait --timeout 120
-          chosen=$(python scripts/ollama_models.py ensure "$MODEL" --fallback "$FALLBACK_MODEL" | tail -n1 | tr -d '\r')
+          chosen=$(python scripts/ollama_models.py ensure "$MODEL" --fallback $FALLBACK_MODEL | tail -n1 | tr -d '\r')
           echo "model=$chosen" >> "$GITHUB_OUTPUT"
           python scripts/ollama_models.py list
 

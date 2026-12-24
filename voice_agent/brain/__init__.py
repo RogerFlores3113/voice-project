@@ -71,6 +71,9 @@ NO_PROGRESS_STOP_AT = 6
 #: Warn in the log when Ollama's prompt count gets this close to num_ctx.
 CTX_WARN_MARGIN = 512
 DESCRIBE_NUM_PREDICT = 320
+#: Output cap for a model that reasons although `think` is off (a "thinking" build such as Ollama's
+#: plain qwen3-vl:2b tag): its hidden reasoning must fit before the JSON answer.
+THINKING_NUM_PREDICT = 2048
 
 
 class StepTracker:
@@ -135,6 +138,7 @@ class Brain:
         self.last_stats: dict = {}
         self.tracker = StepTracker()
         self._no_think: set[str] = set()   # models that rejected the `think` field
+        self._thinks_anyway: set[str] = set()  # models that reasoned although think was off
         self._describe_key: tuple[str, str] | None = None
 
     @property
@@ -160,6 +164,8 @@ class Brain:
                     think: bool | str | None, num_predict: int) -> ChatReply:
         started = time.monotonic()
         o = self.cfg.ollama
+        if model in self._thinks_anyway:
+            num_predict = max(num_predict, THINKING_NUM_PREDICT)
         options = {"temperature": o.temperature, "num_ctx": o.num_ctx, "num_predict": num_predict}
         if model in self._no_think:
             think = None
@@ -175,6 +181,11 @@ class Brain:
             reply = await self._send(model, messages, schema, options, None)
         self.last_raw = reply.content
         self._note_stats(model, reply, (time.monotonic() - started) * 1000)
+        if think is False and reply.thinking.strip() and model not in self._thinks_anyway:
+            self._thinks_anyway.add(model)
+            log.warning("%s reasons even with think=false (a thinking build): its steps are slow and the "
+                        "output cap is raised to %d for it. Use an instruct build instead, e.g. %s.",
+                        model, THINKING_NUM_PREDICT, instruct_tag(model))
         return reply
 
     def _note_stats(self, model: str, reply: ChatReply, wall_ms: float) -> None:
@@ -399,6 +410,15 @@ class Brain:
             msg += (f" Or use {alt}, which you already have: set vision_model = \"{alt}\" under "
                     f"[ollama] in config.toml, or VA_OLLAMA__VISION_MODEL={alt}.")
         return msg
+
+
+def instruct_tag(model: str) -> str:
+    """The instruct build's tag for a model tag ("qwen3-vl:2b" -> "qwen3-vl:2b-instruct")."""
+    name, _, tag = model.partition(":")
+    tag = tag or "latest"
+    if "instruct" in tag:
+        return model
+    return f"{name}:{tag.replace('-thinking', '')}-instruct"
 
 
 def make_brain(cfg: Config, transport=None) -> Brain:

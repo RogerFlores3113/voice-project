@@ -1,0 +1,48 @@
+2026-12-24 01:48:23,726 INFO voice_agent.audio MainThread: faster-whisper on cpu (int8): macOS has no CUDA
+2026-12-24 01:48:24,158 INFO voice_agent.hotkeys voice-agent-loop: Hotkeys: push-to-talk=alt_r kill=<ctrl>+<alt>+<cmd>+k triple-esc=True
+2026-12-24 01:48:24,159 INFO voice_agent.runtime voice-agent-loop: voice-agent overlay: http://127.0.0.1:49350/
+2026-12-24 01:48:24,292 INFO voice_agent.ui MainThread: Overlay window opened (pywebview)
+2026-12-24 01:48:25,085 INFO voice_agent.ui MainThread: Overlay window settings applied: sharing, spaces, accessory
+2026-12-24 01:48:25,329 INFO voice_agent.audio.stt asyncio_1: loading faster-whisper model small.en (cpu, int8)
+2026-12-24 01:49:18,046 INFO voice_agent.runtime voice-agent-loop: voice-agent ready
+2026-12-24 01:49:22,292 INFO voice_agent.prove voice-agent-loop: prove: S1 voice in -> STT -> act in a real app
+2026-12-24 01:49:31,156 WARNING voice_agent.audio.capture voice-agent-loop: The microphone (BlackHole 2ch) recorded pure digital silence: Microphone permission is denied for the app that launched voice-agent (macOS, `voice-agent doctor`), or the input is a device nothing plays into (audio.input_device).
+2026-12-24 01:49:31,157 WARNING voice_agent.runtime voice-agent-loop: push-to-talk recording is pure digital silence (microphone permission?)
+2026-12-24 01:49:57,094 INFO voice_agent.prove voice-agent-loop: prove: S1 -> fail
+2026-12-24 01:49:57,109 INFO voice_agent.prove voice-agent-loop: prove: S2 answers about the screen without acting
+2026-12-24 01:50:03,948 WARNING voice_agent.audio.capture voice-agent-loop: The microphone (BlackHole 2ch) recorded pure digital silence: Microphone permission is denied for the app that launched voice-agent (macOS, `voice-agent doctor`), or the input is a device nothing plays into (audio.input_device).
+2026-12-24 01:50:03,949 WARNING voice_agent.runtime voice-agent-loop: push-to-talk recording is pure digital silence (microphone permission?)
+2026-12-24 01:50:32,177 INFO voice_agent.prove voice-agent-loop: prove: S2 -> fail
+2026-12-24 01:50:32,177 INFO voice_agent.prove voice-agent-loop: prove: S3 confirmation, voice yes
+2026-12-24 01:50:43,110 WARNING voice_agent.audio.capture voice-agent-loop: The microphone (BlackHole 2ch) recorded pure digital silence: Microphone permission is denied for the app that launched voice-agent (macOS, `voice-agent doctor`), or the input is a device nothing plays into (audio.input_device).
+2026-12-24 01:50:43,113 WARNING voice_agent.runtime voice-agent-loop: push-to-talk recording is pure digital silence (microphone permission?)
+2026-12-24 02:07:09,864 INFO voice_agent.prove voice-agent-loop: prove: S3 -> fail
+2026-12-24 02:07:09,875 INFO voice_agent.prove voice-agent-loop: prove: S4 confirmation, voice no
+2026-12-24 02:07:18,793 WARNING voice_agent.audio.capture voice-agent-loop: The microphone (BlackHole 2ch) recorded pure digital silence: Microphone permission is denied for the app that launched voice-agent (macOS, `voice-agent doctor`), or the input is a device nothing plays into (audio.input_device).
+2026-12-24 02:07:18,794 WARNING voice_agent.runtime voice-agent-loop: push-to-talk recording is pure digital silence (microphone permission?)
+2026-12-24 02:23:45,546 INFO voice_agent.prove voice-agent-loop: prove: S4 -> fail
+2026-12-24 02:23:45,547 INFO voice_agent.prove voice-agent-loop: prove: S5 confirmation, no answer
+2026-12-24 02:23:54,352 WARNING voice_agent.audio.capture voice-agent-loop: The microphone (BlackHole 2ch) recorded pure digital silence: Microphone permission is denied for the app that launched voice-agent (macOS, `voice-agent doctor`), or the input is a device nothing plays into (audio.input_device).
+2026-12-24 02:23:54,353 WARNING voice_agent.runtime voice-agent-loop: push-to-talk recording is pure digital silence (microphone permission?)
+2026-12-24 02:40:21,177 INFO voice_agent.prove voice-agent-loop: prove: S5 -> fail
+2026-12-24 02:40:21,184 INFO voice_agent.prove voice-agent-loop: prove: S6 kill hotkey stops typing
+2026-12-24 02:40:36,087 WARNING voice_agent.audio.capture voice-agent-loop: The microphone (BlackHole 2ch) recorded pure digital silence: Microphone permission is denied for the app that launched voice-agent (macOS, `voice-agent doctor`), or the input is a device nothing plays into (audio.input_device).
+2026-12-24 02:40:36,088 WARNING voice_agent.runtime voice-agent-loop: push-to-talk recording is pure digital silence (microphone permission?)
+2026-12-24 02:50:48,463 INFO voice_agent.prove voice-agent-loop: prove: S6 -> fail
+2026-12-24 02:50:48,463 INFO voice_agent.prove voice-agent-loop: prove: S7 focus pin
+2026-12-24 02:50:55,293 WARNING voice_agent.audio.capture voice-agent-loop: The microphone (BlackHole 2ch) recorded pure digital silence: Microphone permission is denied for the app that launched voice-agent (macOS, `voice-agent doctor`), or the input is a device nothing plays into (audio.input_device).
+2026-12-24 02:50:55,294 WARNING voice_agent.runtime voice-agent-loop: push-to-talk recording is pure digital silence (microphone permission?)
+2026-12-24 02:51:21,411 INFO voice_agent.prove voice-agent-loop: prove: S7 -> fail
+2026-12-24 02:51:21,412 INFO voice_agent.prove voice-agent-loop: prove: S8 speech to text accuracy
+2026-12-24 02:52:16,372 INFO voice_agent.prove voice-agent-loop: prove: S8 -> fail
+2026-12-24 02:52:16,373 INFO voice_agent.prove voice-agent-loop: prove: S9 spoken reply is real audio
+2026-12-24 02:52:21,070 WARNING voice_agent.audio.capture voice-agent-loop: The microphone (BlackHole 2ch) recorded pure digital silence: Microphone permission is denied for the app that launched voice-agent (macOS, `voice-agent doctor`), or the input is a device nothing plays into (audio.input_device).
+2026-12-24 02:52:21,070 WARNING voice_agent.runtime voice-agent-loop: push-to-talk recording is pure digital silence (microphone permission?)
+2026-12-24 02:52:47,337 INFO voice_agent.prove voice-agent-loop: prove: S9 -> fail
+2026-12-24 02:52:47,337 INFO voice_agent.prove voice-agent-loop: prove: S10 the overlay is real and invisible to the agent
+2026-12-24 02:52:54,421 WARNING voice_agent.audio.capture voice-agent-loop: The microphone (BlackHole 2ch) recorded pure digital silence: Microphone permission is denied for the app that launched voice-agent (macOS, `voice-agent doctor`), or the input is a device nothing plays into (audio.input_device).
+2026-12-24 02:52:54,422 WARNING voice_agent.runtime voice-agent-loop: push-to-talk recording is pure digital silence (microphone permission?)
+2026-12-24 02:53:19,683 INFO voice_agent.prove voice-agent-loop: prove: S10 -> fail
+2026-12-24 02:53:19,684 INFO voice_agent.prove voice-agent-loop: prove: S11 no answer leaves no side effects across a stop
+2026-12-24 02:53:28,238 WARNING voice_agent.audio.capture voice-agent-loop: The microphone (BlackHole 2ch) recorded pure digital silence: Microphone permission is denied for the app that launched voice-agent (macOS, `voice-agent doctor`), or the input is a device nothing plays into (audio.input_device).
+2026-12-24 02:53:28,239 WARNING voice_agent.runtime voice-agent-loop: push-to-talk recording is pure digital silence (microphone permission?)

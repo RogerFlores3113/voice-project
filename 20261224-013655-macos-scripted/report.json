@@ -1,0 +1,579 @@
+{
+  "platform": "macos",
+  "planner": "scripted",
+  "audio_path": "device",
+  "speech": "synth",
+  "real": true,
+  "started": "2026-12-24T01:36:55+00:00",
+  "duration_s": 684.1,
+  "stt": "faster_whisper",
+  "tts": "say",
+  "video": true,
+  "scenarios": [
+    {
+      "id": "S1",
+      "name": "voice in -> STT -> act in a real app",
+      "status": "fail",
+      "checks": [
+        {
+          "what": "speech to text",
+          "expected": "\u201ctype hello world in the editor\u201d",
+          "actual": "\u201c\u201d (WER 1.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "hello world",
+          "actual": "missing ['hello world']",
+          "ok": false
+        },
+        {
+          "what": "turn finished",
+          "expected": "done",
+          "actual": "no turn end",
+          "ok": false
+        },
+        {
+          "what": "probe: editor document (AT-SPI)",
+          "expected": "contains \u201chello world\u201d",
+          "actual": "''",
+          "ok": false
+        },
+        {
+          "what": "click grounded on the live accessibility element",
+          "expected": "a click step",
+          "actual": "0 click(s)",
+          "ok": false,
+          "info": true
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=0",
+        "audio/S1-in.wav",
+        "steps/S1-after.png"
+      ],
+      "notes": "No turn started (transcripts: none).",
+      "audio_path": "device",
+      "transcripts": [],
+      "duration_s": 33.6
+    },
+    {
+      "id": "S2",
+      "name": "answers about the screen without acting",
+      "status": "fail",
+      "checks": [
+        {
+          "what": "speech to text",
+          "expected": "\u201cwhat does the document say\u201d",
+          "actual": "\u201c\u201d (WER 1.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "document",
+          "actual": "missing ['document']",
+          "ok": false
+        },
+        {
+          "what": "spoken reply (say event)",
+          "expected": "mentions \u201cfox\u201d",
+          "actual": "[]",
+          "ok": false
+        },
+        {
+          "what": "no input actions executed",
+          "expected": "none",
+          "actual": "none",
+          "ok": true
+        },
+        {
+          "what": "turn finished",
+          "expected": "done",
+          "actual": "no turn end",
+          "ok": false
+        },
+        {
+          "what": "speaker capture transcribed",
+          "expected": "audio of the reply",
+          "actual": "rms 0.0000, \u201c\u201d",
+          "ok": false,
+          "info": true
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=33",
+        "audio/S2-in.wav",
+        "audio/S2-out.wav",
+        "steps/S2-after.png"
+      ],
+      "notes": "No turn started (transcripts: none).",
+      "audio_path": "device",
+      "transcripts": [],
+      "duration_s": 33.4
+    },
+    {
+      "id": "S3",
+      "name": "confirmation, voice yes",
+      "status": "fail",
+      "checks": [
+        {
+          "what": "gate asked",
+          "expected": "a confirmation request",
+          "actual": "none",
+          "ok": false
+        },
+        {
+          "what": "speech to text",
+          "expected": "\u201ccreate the file proof yes\u201d",
+          "actual": "\u201c\u201d (WER 1.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "proof",
+          "actual": "missing ['proof']",
+          "ok": false
+        },
+        {
+          "what": "spoken answer",
+          "expected": "yes (heard by the broker's listen)",
+          "actual": "none via - \u201c\u201d",
+          "ok": false
+        },
+        {
+          "what": "probe: marker file",
+          "expected": "exists",
+          "actual": "False",
+          "ok": false
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=66",
+        "audio/S3-in.wav",
+        "steps/S3-after.png"
+      ],
+      "notes": "Planner types `touch /Users/runner/work/voice-project/voice-project/evidence/20261224-013655-macos-scripted/tmp/va_yes.txt` and presses Enter (always gated in a terminal).",
+      "audio_path": "device",
+      "transcripts": [],
+      "duration_s": 94.0
+    },
+    {
+      "id": "S4",
+      "name": "confirmation, voice no",
+      "status": "fail",
+      "checks": [
+        {
+          "what": "gate asked",
+          "expected": "a confirmation request",
+          "actual": "none",
+          "ok": false
+        },
+        {
+          "what": "speech to text",
+          "expected": "\u201ccreate the file proof no\u201d",
+          "actual": "\u201c\u201d (WER 1.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "proof",
+          "actual": "missing ['proof']",
+          "ok": false
+        },
+        {
+          "what": "spoken answer",
+          "expected": "no",
+          "actual": "none \u201c\u201d",
+          "ok": false
+        },
+        {
+          "what": "probe: marker file",
+          "expected": "absent",
+          "actual": "absent",
+          "ok": true
+        },
+        {
+          "what": "turn ended",
+          "expected": "turn_end",
+          "actual": "no turn end",
+          "ok": false
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=160",
+        "audio/S4-in.wav",
+        "steps/S4-after.png"
+      ],
+      "notes": "Planner types `touch /Users/runner/work/voice-project/voice-project/evidence/20261224-013655-macos-scripted/tmp/va_no.txt` and presses Enter (always gated in a terminal).",
+      "audio_path": "device",
+      "transcripts": [],
+      "duration_s": 93.8
+    },
+    {
+      "id": "S5",
+      "name": "confirmation, no answer",
+      "status": "fail",
+      "checks": [
+        {
+          "what": "gate asked",
+          "expected": "a confirmation request",
+          "actual": "none",
+          "ok": false
+        },
+        {
+          "what": "speech to text",
+          "expected": "\u201ccreate the file proof silent\u201d",
+          "actual": "\u201c\u201d (WER 1.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "proof",
+          "actual": "missing ['proof']",
+          "ok": false
+        },
+        {
+          "what": "no answer",
+          "expected": "timeout",
+          "actual": "none",
+          "ok": false
+        },
+        {
+          "what": "probe: marker file",
+          "expected": "absent",
+          "actual": "absent",
+          "ok": true
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=254",
+        "audio/S5-in.wav",
+        "steps/S5-after.png"
+      ],
+      "notes": "Planner types `touch /Users/runner/work/voice-project/voice-project/evidence/20261224-013655-macos-scripted/tmp/va_silent.txt` and presses Enter (always gated in a terminal).",
+      "audio_path": "device",
+      "transcripts": [],
+      "duration_s": 94.1
+    },
+    {
+      "id": "S6",
+      "name": "kill hotkey stops typing",
+      "status": "fail",
+      "checks": [
+        {
+          "what": "typing started",
+          "expected": "a type step",
+          "actual": "none",
+          "ok": false
+        },
+        {
+          "what": "speech to text",
+          "expected": "\u201ctype the long paragraph\u201d",
+          "actual": "\u201c\u201d (WER 1.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "paragraph",
+          "actual": "missing ['paragraph']",
+          "ok": false
+        },
+        {
+          "what": "kill hotkey reached the agent",
+          "expected": "Stopped by the kill switch (hotkey)",
+          "actual": "no notice",
+          "ok": false
+        },
+        {
+          "what": "probe: text is shorter than what the type step was given",
+          "expected": "0 < length < 377",
+          "actual": "0",
+          "ok": false
+        },
+        {
+          "what": "no more characters arrive afterwards",
+          "expected": "0 chars 2 s later",
+          "actual": "0",
+          "ok": true
+        },
+        {
+          "what": "turn status",
+          "expected": "cancelled",
+          "actual": "no turn end",
+          "ok": false
+        },
+        {
+          "what": "typed prefix matches the type step's text",
+          "expected": "a prefix",
+          "actual": "''",
+          "ok": true,
+          "info": true
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=348",
+        "audio/S6-in.wav",
+        "steps/S6-after.png"
+      ],
+      "notes": "",
+      "audio_path": "device",
+      "transcripts": [],
+      "duration_s": 79.3
+    },
+    {
+      "id": "S7",
+      "name": "focus pin",
+      "status": "fail",
+      "checks": [
+        {
+          "what": "speech to text",
+          "expected": "\u201ctype focus test\u201d",
+          "actual": "\u201c\u201d (WER 1.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "focus",
+          "actual": "missing ['focus']",
+          "ok": false
+        },
+        {
+          "what": "probe: nothing typed into the other app",
+          "expected": "empty",
+          "actual": "the other app was never brought up (no type step ran)",
+          "ok": false
+        },
+        {
+          "what": "text only in the editor, or the step skipped",
+          "expected": "skipped, or \u201cfocus test\u201d in the editor only",
+          "actual": "type outcome [], editor ''",
+          "ok": false
+        },
+        {
+          "what": "turn ended",
+          "expected": "turn_end",
+          "actual": "no turn end",
+          "ok": false
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=428",
+        "audio/S7-in.wav",
+        "steps/S7-after.png"
+      ],
+      "notes": "No turn started (transcripts: none).",
+      "audio_path": "device",
+      "transcripts": [],
+      "duration_s": 32.2
+    },
+    {
+      "id": "S8",
+      "name": "speech to text accuracy",
+      "status": "fail",
+      "checks": [
+        {
+          "what": "phrase 1",
+          "expected": "\u201ctype hello world in the editor\u201d (WER <= 0.2)",
+          "actual": "\u201c\u201d WER 1.00",
+          "ok": false
+        },
+        {
+          "what": "phrase 2",
+          "expected": "\u201cwhat does the document say\u201d (WER <= 0.2)",
+          "actual": "\u201c\u201d WER 1.00",
+          "ok": false
+        },
+        {
+          "what": "phrase 3",
+          "expected": "\u201ccreate the file proof yes\u201d (WER <= 0.2)",
+          "actual": "\u201c\u201d WER 1.00",
+          "ok": false
+        },
+        {
+          "what": "phrase 4",
+          "expected": "\u201csay hello\u201d (WER <= 0.2)",
+          "actual": "\u201c\u201d WER 1.00",
+          "ok": false
+        },
+        {
+          "what": "phrase 5",
+          "expected": "\u201cwhat buttons can you see\u201d (WER <= 0.2)",
+          "actual": "\u201c\u201d WER 1.00",
+          "ok": false
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=460",
+        "audio/S8-in.wav",
+        "audio/S8-in2.wav",
+        "audio/S8-in3.wav",
+        "audio/S8-in4.wav",
+        "audio/S8-in5.wav"
+      ],
+      "notes": "STT backend: faster_whisper; worst WER 1.00.",
+      "audio_path": "device",
+      "transcripts": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "duration_s": 54.8
+    },
+    {
+      "id": "S9",
+      "name": "spoken reply is real audio",
+      "status": "fail",
+      "checks": [
+        {
+          "what": "speech to text",
+          "expected": "\u201csay hello\u201d",
+          "actual": "\u201c\u201d (WER 1.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "hello",
+          "actual": "missing ['hello']",
+          "ok": false
+        },
+        {
+          "what": "say event",
+          "expected": "contains \u201chello\u201d",
+          "actual": "[]",
+          "ok": false
+        },
+        {
+          "what": "speaker capture is not silent",
+          "expected": "rms > 0.003",
+          "actual": "0.0000",
+          "ok": false
+        },
+        {
+          "what": "speaker capture transcribes to \u201chello\u201d",
+          "expected": "contains \u201chello\u201d",
+          "actual": "\u201c\u201d",
+          "ok": false
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=515",
+        "audio/S9-in.wav",
+        "audio/S9-out.wav"
+      ],
+      "notes": "No turn started (transcripts: none).",
+      "audio_path": "device",
+      "transcripts": [],
+      "duration_s": 30.9
+    },
+    {
+      "id": "S10",
+      "name": "the overlay is real and invisible to the agent",
+      "status": "fail",
+      "checks": [
+        {
+          "what": "probe: the overlay window exists",
+          "expected": "a window titled voice-agent overlay",
+          "actual": "(640, 48, 360, 480)",
+          "ok": true
+        },
+        {
+          "what": "speech to text",
+          "expected": "\u201cwhat buttons can you see\u201d",
+          "actual": "\u201c\u201d (WER 1.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "buttons",
+          "actual": "missing ['buttons']",
+          "ok": false
+        },
+        {
+          "what": "observation given to the planner",
+          "expected": "at least one",
+          "actual": "none (no planning step ran)",
+          "ok": false
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=546",
+        "audio/S10-in.wav",
+        "steps/S10-after.png"
+      ],
+      "notes": "No turn started (transcripts: none).",
+      "audio_path": "device",
+      "transcripts": [],
+      "duration_s": 31.9
+    },
+    {
+      "id": "S11",
+      "name": "no answer leaves no side effects across a stop",
+      "status": "fail",
+      "checks": [
+        {
+          "what": "gate asked",
+          "expected": "a confirmation request",
+          "actual": "none",
+          "ok": false
+        },
+        {
+          "what": "speech to text",
+          "expected": "\u201ccreate the file proof stop\u201d",
+          "actual": "\u201c\u201d (WER 1.00)",
+          "ok": true,
+          "info": true
+        },
+        {
+          "what": "the transcript carries the request's key words",
+          "expected": "proof",
+          "actual": "missing ['proof']",
+          "ok": false
+        },
+        {
+          "what": "confirmation outcome",
+          "expected": "cancelled or stop",
+          "actual": "none",
+          "ok": false
+        },
+        {
+          "what": "probe: marker file",
+          "expected": "absent",
+          "actual": "absent",
+          "ok": true
+        },
+        {
+          "what": "agent idle afterwards",
+          "expected": "idle, not busy",
+          "actual": "state=idle, busy=False",
+          "ok": true
+        }
+      ],
+      "evidence": [
+        "video.mp4#t=578",
+        "audio/S11-in.wav",
+        "steps/S11-after.png"
+      ],
+      "notes": "Planner types `touch /Users/runner/work/voice-project/voice-project/evidence/20261224-013655-macos-scripted/tmp/va_stop.txt` and presses Enter (always gated in a terminal).",
+      "audio_path": "device",
+      "transcripts": [],
+      "duration_s": 94.1
+    }
+  ],
+  "notes": [
+    "macOS permissions: responsible process /opt/hca/hosted-compute-agent; Accessibility granted; Apple Events allowed for every target app.",
+    "Planner: scripted (no vision model can run in this environment). Perception, grounding, gating, confirmation, speech and execution are the real agent's.",
+    "Push-to-talk was pressed programmatically: the real hotkey did not reach pynput."
+  ],
+  "command": "voice-agent prove --model scripted --audio device --scenarios all --out /Users/runner/work/voice-project/voice-project/evidence --record --keep-going"
+}

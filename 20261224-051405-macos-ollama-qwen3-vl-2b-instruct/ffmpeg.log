@@ -1,0 +1,5 @@
+2026-12-24 05:14:22.563 ffmpeg[14818:43853] WARNING: Add NSCameraUseContinuityCameraDeviceType to your Info.plist to use AVCaptureDeviceTypeContinuityCamera.
+objc[14818]: class `NSKVONotifying_AVCaptureScreenInput' not linked into application
+objc[14818]: class `NSKVONotifying_AVCaptureScreenInput' not linked into application
+objc[14818]: class `NSKVONotifying_AVCaptureScreenInput' not linked into application
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver

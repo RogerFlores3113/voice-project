@@ -1,0 +1,16 @@
+2026-12-24 05:14:05,620 INFO voice_agent.audio MainThread: faster-whisper on cpu (int8): macOS has no CUDA
+2026-12-24 05:14:05,946 INFO voice_agent.hotkeys voice-agent-loop: Hotkeys: push-to-talk=alt_r kill=<ctrl>+<alt>+<cmd>+k triple-esc=True
+2026-12-24 05:14:05,946 INFO voice_agent.runtime voice-agent-loop: voice-agent overlay: http://127.0.0.1:49296/
+2026-12-24 05:14:06,040 INFO voice_agent.ui MainThread: Overlay window opened (pywebview)
+2026-12-24 05:14:06,404 INFO voice_agent.ui MainThread: Overlay window settings applied: sharing, spaces, accessory
+2026-12-24 05:14:06,627 INFO voice_agent.audio.stt asyncio_1: loading faster-whisper model small.en (cpu, int8)
+2026-12-24 05:14:21,331 INFO voice_agent.runtime voice-agent-loop: voice-agent ready
+2026-12-24 05:14:24,572 INFO voice_agent.prove voice-agent-loop: prove: S1 voice in -> STT -> act in a real app
+2026-12-24 05:27:34,063 INFO voice_agent.agent voice-agent-loop: turn cancelled (scenario over)
+2026-12-24 05:27:34,146 INFO voice_agent.prove voice-agent-loop: prove: S1 -> fail
+2026-12-24 05:27:34,147 INFO voice_agent.prove voice-agent-loop: prove: S2 answers about the screen without acting
+2026-12-24 05:35:01,991 INFO voice_agent.agent voice-agent-loop: turn cancelled (scenario over)
+2026-12-24 05:35:02,077 INFO voice_agent.prove voice-agent-loop: prove: S2 -> fail
+2026-12-24 05:35:02,077 INFO voice_agent.prove voice-agent-loop: prove: S4 confirmation, voice no
+2026-12-24 05:50:26,383 WARNING voice_agent.agent voice-agent-loop: speech did not finish within 6.0s; giving up on it
+2026-12-24 05:50:29,350 INFO voice_agent.prove voice-agent-loop: prove: S4 -> fail

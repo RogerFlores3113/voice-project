@@ -1,0 +1,5 @@
+1	va_speaker	module-null-sink.c	s16le 2ch 48000Hz	IDLE
+2	va_micfeed	module-null-sink.c	s16le 2ch 44100Hz	IDLE
+1	va_speaker.monitor	module-null-sink.c	s16le 2ch 48000Hz	RUNNING
+2	va_micfeed.monitor	module-null-sink.c	s16le 2ch 44100Hz	RUNNING
+3	va_mic	module-remap-source.c	s16le 2ch 44100Hz	IDLE

@@ -276,3 +276,9 @@ def test_prompt_says_say_means_speak():
     from voice_agent.brain.prompts import system_prompt
     p = system_prompt(platform="win32")
     assert '"Say ..." or "tell me ..." means speak it to the user with say' in p
+
+
+def test_prompt_says_a_terminal_command_needs_enter():
+    from voice_agent.brain.prompts import system_prompt
+    p = system_prompt(platform="darwin")
+    assert 'To run a command in a terminal: type it, then press enter with {"kind": "key", "keys": ["enter"]}' in p

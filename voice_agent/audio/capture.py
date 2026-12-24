@@ -411,9 +411,10 @@ class MicInput:
         st = self._stream
         return st is not None and (self._died or getattr(st, "active", True) is False)
 
-    async def ensure_alive(self) -> bool:
-        """Reopen a stream that stopped by itself. True when it was reopened."""
-        if not self.stream_dead:
+    async def ensure_alive(self, force: bool = False) -> bool:
+        """Reopen a stream that stopped by itself (or, with ``force``, one that is open but
+        delivers nothing). True when it was reopened."""
+        if self._stream is None or not (force or self.stream_dead):
             return False
         log.warning("The microphone stream (%s) stopped by itself (the device was reconfigured); "
                     "reopening it.", self.device or "default input")

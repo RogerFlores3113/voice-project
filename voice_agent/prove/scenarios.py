@@ -53,6 +53,7 @@ SILENCE_RMS = 0.003
 ANSWER_LISTEN_WAIT_S = 15.0  # file path: how long the harness waits for the broker to listen
 OVERLAY_STOP_RGB = (229, 38, 45)
 KILL_DELAY_S = 1.0
+MIC_FLOW_WAIT_S = 2.0  # device path: how long a live mic stream may go without a chunk
 
 
 # ---------------------------------------------------------------------------- results
@@ -335,6 +336,7 @@ class ProveContext:
             await asyncio.sleep(0.05)
             self.rt.ptt_release()
             return
+        await self.mic_flowing()
         programmatic = False
         await self.call(self.plat.key_down, self.ptt_key)
         if await watch.next(lambda e: e.type == "state" and e.data.get("state") == "listening", 2.0) is None:
@@ -352,6 +354,28 @@ class ProveContext:
             self.rt.ptt_release()
         else:
             await self.call(self.plat.key_up, self.ptt_key)
+
+    async def mic_flowing(self, timeout: float = MIC_FLOW_WAIT_S) -> bool:
+        """Before speaking into the mic device: make sure the agent's input stream delivers
+        audio. A stream that stopped by itself (macOS reconfigures BlackHole when another stream
+        opens on it) would otherwise be reopened only once push-to-talk starts, losing the first
+        words. True when audio arrived."""
+        mic = self.rt.mic
+        if not hasattr(mic, "ensure_alive") or not hasattr(mic, "subscribe"):
+            return True
+        for force in (False, True):
+            with contextlib.suppress(Exception):
+                await mic.ensure_alive(force=force)
+            q = mic.subscribe()
+            try:
+                await asyncio.wait_for(q.get(), timeout)
+                return True
+            except asyncio.TimeoutError:
+                continue
+            finally:
+                mic.unsubscribe(q)
+        self.notes.append("The microphone stream delivered no audio before a request was spoken.")
+        return False
 
     async def wait_prompt_spoken(self, timeout: float = 15.0) -> None:
         """After a confirm_request: wait until the agent has finished speaking the question."""

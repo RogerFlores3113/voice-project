@@ -184,6 +184,8 @@ async def test_type_paste_path_restores_clipboard_generic(pg, clip, text):
     assert pg.calls == chord("ctrl", "v")
 
 
+@pytest.mark.skipif(sys.platform == "win32",
+                    reason="on real Windows non-ASCII text goes through SendInput, not the clipboard")
 async def test_paste_restores_clipboard_even_if_paste_fails(pg, clip):
     pg.fail_next = RuntimeError("x11 gone")
     with pytest.raises(ActionError, match="x11 gone"):

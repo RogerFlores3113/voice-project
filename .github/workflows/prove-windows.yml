@@ -98,6 +98,8 @@ jobs:
           voice-agent --version
 
       - name: Unit tests, including the real-Windows API tests
+        id: unit
+        continue-on-error: true  # a unit failure is reported, but the real proof runs still happen
         run: |
           python -m pytest -q tests/test_win_*.py
           python -m pytest -q -x
@@ -245,6 +247,7 @@ jobs:
         if: always()
         run: |
           s="${{ steps.scripted.outputs.code }}"; r="${{ steps.real.outputs.code }}"
-          echo "scripted=${s:-did not run} ollama=${r:-did not run} (run_ollama=$RUN_OLLAMA)"
+          echo "scripted=${s:-did not run} ollama=${r:-did not run} (run_ollama=$RUN_OLLAMA) unit=${{ steps.unit.outcome }}"
+          [ "${{ steps.unit.outcome }}" = "success" ] || exit 1
           [ "$s" = "0" ] || exit 1
           if [ "$RUN_OLLAMA" = "true" ]; then [ "$r" = "0" ] || exit 1; fi

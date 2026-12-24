@@ -1,0 +1,694 @@
+Couldn't find '/Users/runner/.ollama/id_ed25519'. Generating new private key.
+Your new public key is: 
+
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP75oCwyj3Gi9eMIyAYD7jmBzOWwIY7Izxu/11DPW5uq
+
+time=2026-12-24T00:38:51.474Z level=INFO source=routes.go:2517 msg="server config" env="map[HTTPS_PROXY: HTTP_PROXY: LLAMA_ARG_FIT: LLAMA_ARG_FIT_TARGET: NO_PROXY: OLLAMA_CONTEXT_LENGTH:0 OLLAMA_CREATE_REMOTE:false OLLAMA_DEBUG:INFO OLLAMA_DEBUG_LOG_REQUESTS:false OLLAMA_EDITOR: OLLAMA_FLASH_ATTENTION:false OLLAMA_GO_TEMPLATE:true OLLAMA_GPU_OVERHEAD:0 OLLAMA_HOST:http://127.0.0.1:11434 OLLAMA_IGPU_ENABLE: OLLAMA_KEEP_ALIVE:2h0m0s OLLAMA_KV_CACHE_DIR: OLLAMA_KV_CACHE_DISK_SIZE: OLLAMA_KV_CACHE_DISK_TTL: OLLAMA_KV_CACHE_POLICY: OLLAMA_KV_CACHE_TYPE: OLLAMA_LLM_LIBRARY: OLLAMA_LOAD_TIMEOUT:5m0s OLLAMA_MAX_LOADED_MODELS:0 OLLAMA_MAX_QUEUE:512 OLLAMA_MAX_TRANSFER_STREAMS:4 OLLAMA_MODELS:/Users/runner/work/_temp/ollama-models OLLAMA_NOHISTORY:false OLLAMA_NOPRUNE:false OLLAMA_NO_CLOUD:false OLLAMA_NUM_PARALLEL:1 OLLAMA_ORIGINS:[http://localhost https://localhost http://localhost:* https://localhost:* http://127.0.0.1 https://127.0.0.1 http://127.0.0.1:* https://127.0.0.1:* http://0.0.0.0 https://0.0.0.0 http://0.0.0.0:* https://0.0.0.0:* app://* file://* tauri://* vscode-webview://* vscode-file://*] OLLAMA_REMOTES:[ollama.com] OLLAMA_SCHED_SPREAD:false http_proxy: https_proxy: no_proxy:]"
+time=2026-12-24T00:38:51.474Z level=INFO source=routes.go:2519 msg="Ollama cloud disabled: false"
+time=2026-12-24T00:38:51.475Z level=INFO source=images.go:1033 msg="total blobs: 0"
+time=2026-12-24T00:38:51.476Z level=INFO source=images.go:1042 msg="total unused blobs removed: 0"
+time=2026-12-24T00:38:51.477Z level=INFO source=routes.go:2577 msg="Listening on 127.0.0.1:11434 (version 0.40.22)"
+time=2026-12-24T00:38:51.478Z level=INFO source=runner.go:60 msg="discovering available GPUs..."
+time=2026-12-24T00:38:51.703Z level=INFO source=model_recommendations.go:177 msg="model recommendations cache sleep scheduled" wait=3h14m31.871825528s consecutive_failures=0
+time=2026-12-24T00:39:16.191Z level=INFO source=types.go:32 msg="inference compute" id=0 filter_id=0 library=Metal compute=0.0 name=MTL0 description="Apple Paravirtual device" libdirs=ollama driver=0.0 pci_id="" type=iGPU total="4.7 GiB" available="4.7 GiB"
+time=2026-12-24T00:39:16.191Z level=INFO source=routes.go:2633 msg="vram-based default context" total_vram="4.7 GiB" default_num_ctx=4096
+[GIN] 2026/12/24 - 00:39:16 | 200 | 555.583µs |       127.0.0.1 | GET      "/api/version"
+[GIN] 2026/12/24 - 00:39:16 | 200 |  9.792µs |       127.0.0.1 | GET      "/api/version"
+[GIN] 2026/12/24 - 00:39:16 | 200 |  9.625µs |       127.0.0.1 | GET      "/api/version"
+[GIN] 2026/12/24 - 00:39:16 | 200 |  8.083µs |       127.0.0.1 | GET      "/api/version"
+[GIN] 2026/12/24 - 00:39:16 | 200 |  6.584µs |       127.0.0.1 | GET      "/api/version"
+[GIN] 2026/12/24 - 00:39:16 | 200 |  9.958µs |       127.0.0.1 | GET      "/api/version"
+[GIN] 2026/12/24 - 00:39:16 | 200 | 84.208µs |       127.0.0.1 | GET      "/api/version"
+[GIN] 2026/12/24 - 00:39:16 | 200 | 34.292µs |       127.0.0.1 | GET      "/api/version"
+[GIN] 2026/12/24 - 00:39:16 | 200 | 49.125µs |       127.0.0.1 | GET      "/api/version"
+[GIN] 2026/12/24 - 00:39:16 | 200 |  18.21ms |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2026/12/24 - 00:39:17 | 200 |  54.66ms |       127.0.0.1 | POST     "/api/show"
+[GIN] 2026/12/24 - 00:39:17 | 200 | 32.041µs |       127.0.0.1 | GET      "/api/version"
+[GIN] 2026/12/24 - 00:39:17 | 200 | 686.625µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2026/12/24 - 00:39:17 | 200 | 731.625µs |       127.0.0.1 | POST     "/api/show"
+[GIN] 2026/12/24 - 00:39:18 | 200 |   1.73ms |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2026/12/24 - 00:43:39 | 200 |  15.03ms |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2026/12/24 - 00:43:39 | 200 |   5.04ms |       127.0.0.1 | POST     "/api/show"
+time=2026-12-24T00:43:39.662Z level=INFO source=server.go:108 msg="using llama-server for model" model=/Users/runner/work/_temp/ollama-models/blobs/sha256-ebabfa59b71a5b96e0281ec2994977e785284e0939807a99fc340dec3c6f10de
+time=2026-12-24T00:43:39.664Z level=INFO source=llama_server.go:494 msg="starting llama-server" cmd="/opt/homebrew/Cellar/ollama/0.40.22/libexec/lib/ollama/llama-server --model /Users/runner/work/_temp/ollama-models/blobs/sha256-ebabfa59b71a5b96e0281ec2994977e785284e0939807a99fc340dec3c6f10de --port 49308 --host 127.0.0.1 --no-webui --offline -c 8192 -np 1 --log-verbosity 4 --no-log-prefix --no-log-timestamps --no-jinja --chat-template chatml --mmproj /Users/runner/work/_temp/ollama-models/blobs/sha256-ebabfa59b71a5b96e0281ec2994977e785284e0939807a99fc340dec3c6f10de --image-min-tokens 1024 --flash-attn auto -b 512 -ub 512 --context-shift --keep 4"
+time=2026-12-24T00:43:39.719Z level=INFO source=sched.go:676 msg="system memory" total="7.0 GiB" free="3.5 GiB" free_swap="0 B"
+time=2026-12-24T00:43:39.719Z level=INFO source=sched.go:683 msg="gpu memory" id=0 library=Metal available="4.2 GiB" free="4.7 GiB" minimum="512.0 MiB" overhead="0 B"
+time=2026-12-24T00:43:39.719Z level=INFO source=llama_server.go:1151 msg="loading model via llama-server" model=/Users/runner/work/_temp/ollama-models/blobs/sha256-ebabfa59b71a5b96e0281ec2994977e785284e0939807a99fc340dec3c6f10de
+time=2026-12-24T00:43:39.719Z level=INFO source=llama_server.go:1404 msg="waiting for llama-server to start responding"
+time=2026-12-24T00:43:39.720Z level=INFO source=llama_server.go:1459 msg="waiting for llama-server to become available" status="llm server not responding"
+srv  llama_server: initializing ...
+ggml_metal_library_init: using embedded metal library
+ggml_metal_library_compile_all: loaded 39 libraries from embedded data in 0.403 sec (max single = 0.402 sec)
+ggml_metal_rsets_init: creating a residency set collection (keep_alive = 180 s)
+ggml_metal_device_init: GPU name:   MTL0 (Apple Paravirtual device)
+ggml_metal_device_init: GPU family: MTLGPUFamilyApple5  (1005)
+ggml_metal_device_init: simdgroup reduction   = false
+ggml_metal_device_init: simdgroup matrix mul. = false
+ggml_metal_device_init: has unified memory    = true
+ggml_metal_device_init: has bfloat            = false
+ggml_metal_device_init: has tensor            = false
+ggml_metal_device_init: use residency sets    = true
+ggml_metal_device_init: use shared buffers    = true
+ggml_metal_device_init: recommendedMaxWorkingSetSize  =  5010.80 MB
+cmn  common_param: common_params_print_info: build 13085 (aa16847d7) with AppleClang 17.0.0.17000604 for Darwin arm64
+cmn  common_param: common_params_print_info: verbosity = 4 (adjust with the `-lv N` CLI arg)
+cmn  common_param: device_info:
+cmn  common_param:   - MTL0    : Apple Paravirtual device (4778 MiB, 4778 MiB free)
+cmn  common_param:   - BLAS    : Accelerate (0 MiB, 0 MiB free)
+cmn  common_param:   - CPU     : Apple M1 (Virtual) (7168 MiB, 7168 MiB free)
+cmn  common_param: system_info: n_threads = 3 (n_threads_batch = 3) / 3 | MTL : EMBED_LIBRARY = 1 | CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | DOTPROD = 1 | LLAMAFILE = 1 | ACCELERATE = 1 | REPACK = 1 | 
+srv  init_listene: The UI is disabled
+srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+srv          init: using 5 threads for HTTP server
+srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+time=2026-12-24T00:43:40.248Z level=INFO source=llama_server.go:1459 msg="waiting for llama-server to become available" status="llm server loading model"
+handle_qwen3vl_clip: detected Ollama-format qwen3vl GGUF used as mmproj; translating
+mtmd_model_loader: model name:   
+mtmd_model_loader: description:  
+mtmd_model_loader: GGUF version: 3
+mtmd_model_loader: alignment:    32
+mtmd_model_loader: n_tensors:    721
+mtmd_model_loader: n_kv:         60
+
+mtmd_model_loader: has vision encoder
+srv    load_model: loading model '/Users/runner/work/_temp/ollama-models/blobs/sha256-ebabfa59b71a5b96e0281ec2994977e785284e0939807a99fc340dec3c6f10de'
+srv    load_model: local path '/Users/runner/work/_temp/ollama-models/blobs/sha256-ebabfa59b71a5b96e0281ec2994977e785284e0939807a99fc340dec3c6f10de'
+handle_qwen3vl_clip: detected Ollama-format qwen3vl GGUF used as mmproj; translating
+ggml_metal_init: allocating
+ggml_metal_init: found device: Apple Paravirtual device
+ggml_metal_init: picking default device: Apple Paravirtual device
+ggml_metal_init: use fusion         = true
+ggml_metal_init: use concurrency    = true
+ggml_metal_init: use graph optimize = true
+ggml_metal_free: deallocating
+srv    load_model: [mtmd] estimated worst-case memory usage of mmproj is 5793.91 MiB (took 138.90 ms)
+cmn  common_fit_a: fitting params to device memory ...
+cmn  common_fit_a: (for bugs during this step try to reproduce them with -fit off, or provide --verbose logs if the bug only occurs with -fit on)
+common_params_fit_impl: getting device memory data for initial parameters:
+common_memory_breakdown_print: | memory breakdown [MiB]              | total   free    self   model   context   compute    unaccounted |
+common_memory_breakdown_print: |   - MTL0 (Apple Paravirtual device) |  4778 = 4778 + ( 968 =     0 +     896 +      72) +        -968 |
+common_memory_breakdown_print: |   - Host                            |                  859 =   243 +       0 +     616                |
+common_memory_breakdown_print: |   - CPU_REPACK                      |                 1049 =  1049 +       0 +       0                |
+common_params_fit_impl: projected to use 968 MiB of device memory vs. 4778 MiB of free device memory
+common_params_fit_impl: will leave 3810 >= 3092 MiB of free device memory, no changes needed
+common_fit_params: successfully fit params to free device memory
+common_fit_params: fitting params to free memory took 0.25 seconds
+handle_qwen3vl: detected Ollama-format qwen3vl GGUF; applying compatibility fixes
+llama_model_loader: loaded meta data with 42 key-value pairs and 310 tensors from /Users/runner/work/_temp/ollama-models/blobs/sha256-ebabfa59b71a5b96e0281ec2994977e785284e0939807a99fc340dec3c6f10de (version GGUF V3 (latest))
+llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
+llama_model_loader: - kv   0:                       general.architecture str              = qwen3vl
+llama_model_loader: - kv   1:                          general.file_type u32              = 15
+llama_model_loader: - kv   2:                    general.parameter_count u64              = 2127532032
+llama_model_loader: - kv   3:               general.quantization_version u32              = 2
+llama_model_loader: - kv   4:               qwen3vl.attention.head_count u32              = 16
+llama_model_loader: - kv   5:            qwen3vl.attention.head_count_kv u32              = 8
+llama_model_loader: - kv   6:               qwen3vl.attention.key_length u32              = 128
+llama_model_loader: - kv   7:   qwen3vl.attention.layer_norm_rms_epsilon f32              = 0.000001
+llama_model_loader: - kv   8:             qwen3vl.attention.value_length u32              = 128
+llama_model_loader: - kv   9:                        qwen3vl.block_count u32              = 28
+llama_model_loader: - kv  10:                     qwen3vl.context_length u32              = 262144
+llama_model_loader: - kv  11:                   qwen3vl.embedding_length u32              = 2048
+llama_model_loader: - kv  12:                qwen3vl.feed_forward_length u32              = 6144
+llama_model_loader: - kv  13:                     qwen3vl.rope.freq_base f32              = 5000000.000000
+llama_model_loader: - kv  14:        qwen3vl.vision.attention.head_count u32              = 16
+llama_model_loader: - kv  15: qwen3vl.vision.attention.layer_norm_epsilon f32              = 0.000001
+llama_model_loader: - kv  16:                 qwen3vl.vision.block_count u32              = 24
+llama_model_loader: - kv  17:    qwen3vl.vision.deepstack_visual_indexes arr[i32,3]       = [5, 11, 17]
+llama_model_loader: - kv  18:            qwen3vl.vision.embedding_length u32              = 1024
+llama_model_loader: - kv  19:                  qwen3vl.vision.image_mean arr[f32,3]       = [0.500000, 0.500000, 0.500000]
+llama_model_loader: - kv  20:                   qwen3vl.vision.image_std arr[f32,3]       = [0.500000, 0.500000, 0.500000]
+llama_model_loader: - kv  21:                qwen3vl.vision.longest_edge u32              = 16777216
+llama_model_loader: - kv  22:                qwen3vl.vision.num_channels u32              = 3
+llama_model_loader: - kv  23:                  qwen3vl.vision.patch_size u32              = 16
+llama_model_loader: - kv  24:              qwen3vl.vision.rope.freq_base f32              = 10000.000000
+llama_model_loader: - kv  25:               qwen3vl.vision.shortest_edge u32              = 65536
+llama_model_loader: - kv  26:          qwen3vl.vision.spatial_merge_size u32              = 2
+llama_model_loader: - kv  27:         qwen3vl.vision.temporal_patch_size u32              = 2
+llama_model_loader: - kv  28:                    tokenizer.chat_template str              = {%- set image_count = namespace(value...
+llama_model_loader: - kv  29:               tokenizer.ggml.add_eos_token bool             = false
+llama_model_loader: - kv  30:           tokenizer.ggml.add_padding_token bool             = false
+llama_model_loader: - kv  31:                tokenizer.ggml.eos_token_id u32              = 151645
+llama_model_loader: - kv  32:               tokenizer.ggml.eos_token_ids arr[i32,2]       = [151645, 151643]
+llama_model_loader: - kv  33:                      tokenizer.ggml.merges arr[str,151387]  = ["Ġ Ġ", "ĠĠ ĠĠ", "i n", "Ġ t",...
+llama_model_loader: - kv  34:                       tokenizer.ggml.model str              = gpt2
+llama_model_loader: - kv  35:            tokenizer.ggml.padding_token_id u32              = 151643
+llama_model_loader: - kv  36:                         tokenizer.ggml.pre str              = qwen2
+llama_model_loader: - kv  37:                      tokenizer.ggml.scores arr[f32,151936]  = [0.000000, 1.000000, 2.000000, 3.0000...
+llama_model_loader: - kv  38:                  tokenizer.ggml.token_type arr[i32,151936]  = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, ...
+llama_model_loader: - kv  39:                      tokenizer.ggml.tokens arr[str,151936]  = ["!", "\"", "#", "$", "%", "&", "'", ...
+llama_model_loader: - kv  40:            qwen3vl.rope.dimension_sections arr[i32,4]       = [24, 20, 20, 0]
+llama_model_loader: - kv  41:                 qwen3vl.n_deepstack_layers u32              = 3
+llama_model_loader: - type  f32:  113 tensors
+llama_model_loader: - type q4_K:  169 tensors
+llama_model_loader: - type q6_K:   28 tensors
+print_info: file format = GGUF V3 (latest)
+print_info: file type   = Q4_K - Medium
+print_info: file size   = 1.03 GiB (5.12 BPW) 
+llama_prepare_model_devices: using device MTL0 (Apple Paravirtual device) (unknown id) - 4778 MiB free
+load: control-looking token: 151664 '<|file_sep|>' was not control-type; this is probably a bug in the model. its type will be overridden
+load: control-looking token: 151663 '<|repo_name|>' was not control-type; this is probably a bug in the model. its type will be overridden
+load: control-looking token: 151662 '<|fim_pad|>' was not control-type; this is probably a bug in the model. its type will be overridden
+load: control-looking token: 151659 '<|fim_prefix|>' was not control-type; this is probably a bug in the model. its type will be overridden
+load: control-looking token: 151660 '<|fim_middle|>' was not control-type; this is probably a bug in the model. its type will be overridden
+load: control-looking token: 151661 '<|fim_suffix|>' was not control-type; this is probably a bug in the model. its type will be overridden
+load: 0 unused tokens
+load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+load: printing all EOG tokens:
+load:   - 128247 ('</s>')
+load:   - 151643 ('<|endoftext|>')
+load:   - 151645 ('<|im_end|>')
+load:   - 151662 ('<|fim_pad|>')
+load:   - 151663 ('<|repo_name|>')
+load:   - 151664 ('<|file_sep|>')
+load: special tokens cache size = 294
+load: token to piece cache size = 0.9330 MB
+print_info: arch                  = qwen3vl
+print_info: vocab_only            = 0
+print_info: no_alloc              = 0
+print_info: n_ctx_train           = 262144
+print_info: n_embd_inp            = 8192
+print_info: n_embd                = 2048
+print_info: n_embd_out            = 2048
+print_info: n_layer               = 28
+print_info: n_layer_all           = 28
+print_info: n_head                = 16
+print_info: n_head_kv             = 8
+print_info: n_rot                 = 128
+print_info: n_swa                 = 0
+print_info: is_swa_any            = 0
+print_info: non_causal_type       = 0
+print_info: n_embd_head_k         = 128
+print_info: n_embd_head_v         = 128
+print_info: n_gqa                 = 2
+print_info: n_embd_k_gqa          = 1024
+print_info: n_embd_v_gqa          = 1024
+print_info: f_norm_eps            = 0.0e+00
+print_info: f_norm_rms_eps        = 1.0e-06
+print_info: f_clamp_kqv           = 0.0e+00
+print_info: f_max_alibi_bias      = 0.0e+00
+print_info: f_logit_scale         = 0.0e+00
+print_info: f_attn_scale          = 0.0e+00
+print_info: f_attn_value_scale    = 0.0000
+print_info: n_ff                  = 6144
+print_info: n_expert              = 0
+print_info: n_expert_used         = 0
+print_info: n_expert_groups       = 0
+print_info: n_group_used          = 0
+print_info: causal attn           = 1
+print_info: pooling type          = -1
+print_info: rope type             = 40
+print_info: rope scaling          = linear
+print_info: freq_base_train       = 5000000.0
+print_info: freq_scale_train      = 1
+print_info: n_ctx_orig_yarn       = 262144
+print_info: rope_yarn_log_mul     = 0.0000
+print_info: rope_finetuned        = unknown
+print_info: mrope sections        = [24, 20, 20, 0]
+print_info: model type            = 1.7B
+print_info: model params          = 1.72 B
+print_info: general.name          = n/a
+print_info: vocab type            = BPE
+print_info: n_vocab               = 151936
+print_info: n_merges              = 151387
+print_info: BOS token             = 11 ','
+print_info: EOS token             = 151645 '<|im_end|>'
+print_info: EOT token             = 151645 '<|im_end|>'
+print_info: PAD token             = 151643 '<|endoftext|>'
+print_info: LF token              = 198 'Ċ'
+print_info: FIM PRE token         = 151659 '<|fim_prefix|>'
+print_info: FIM SUF token         = 151661 '<|fim_suffix|>'
+print_info: FIM MID token         = 151660 '<|fim_middle|>'
+print_info: FIM PAD token         = 151662 '<|fim_pad|>'
+print_info: FIM REP token         = 151663 '<|repo_name|>'
+print_info: FIM SEP token         = 151664 '<|file_sep|>'
+print_info: EOG token             = 128247 '</s>'
+print_info: EOG token             = 151643 '<|endoftext|>'
+print_info: EOG token             = 151645 '<|im_end|>'
+print_info: EOG token             = 151662 '<|fim_pad|>'
+print_info: EOG token             = 151663 '<|repo_name|>'
+print_info: EOG token             = 151664 '<|file_sep|>'
+print_info: max token length      = 256
+load_tensors: loading model tensors, this can take a while... (load_mode = mmap)
+load_tensors: offloading output layer to GPU
+load_tensors: offloading 27 repeating layers to GPU
+load_tensors: offloaded 29/29 layers to GPU
+load_tensors:   CPU_Mapped model buffer size =   243.43 MiB
+load_tensors:   CPU_REPACK model buffer size =  1049.44 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.00 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.00 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.00 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.00 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.00 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.00 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.00 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.00 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.00 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.00 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.00 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.00 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.00 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.00 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.00 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.00 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.00 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.00 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.00 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.00 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.00 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.00 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.00 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.00 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.00 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.00 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.00 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.00 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+load_tensors:  MTL0_Mapped model buffer size =     0.01 MiB
+cmn  common_init_: added </s> logit bias = -inf
+cmn  common_init_: added <|endoftext|> logit bias = -inf
+cmn  common_init_: added <|im_end|> logit bias = -inf
+cmn  common_init_: added <|fim_pad|> logit bias = -inf
+cmn  common_init_: added <|repo_name|> logit bias = -inf
+cmn  common_init_: added <|file_sep|> logit bias = -inf
+llama_context: constructing llama_context
+llama_context: n_seq_max             = 1
+llama_context: n_ctx                 = 8192
+llama_context: n_ctx_seq             = 8192
+llama_context: n_batch               = 512
+llama_context: n_ubatch              = 512
+llama_context: causal_attn           = 1
+llama_context: flash_attn            = auto
+llama_context: kv_unified            = false
+llama_context: freq_base             = 5000000.0
+llama_context: freq_scale            = 1
+llama_context: n_rs_seq              = 0
+llama_context: rs_replay             = false
+llama_context: n_outputs_max         = 1
+llama_context: n_outputs_max_per_seq = 1
+llama_context: n_ctx_seq (8192) < n_ctx_train (262144) -- the full capacity of the model will not be utilized
+ggml_metal_init: allocating
+ggml_metal_init: found device: Apple Paravirtual device
+ggml_metal_init: picking default device: Apple Paravirtual device
+ggml_metal_init: use fusion         = true
+ggml_metal_init: use concurrency    = true
+ggml_metal_init: use graph optimize = true
+llama_context:        CPU  output buffer size =     0.58 MiB
+llama_kv_cache:       MTL0 KV buffer size =   896.00 MiB
+llama_kv_cache: size =  896.00 MiB (  8192 cells,  28 layers,  1/1 seqs), K (f16):  448.00 MiB, V (f16):  448.00 MiB
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 128
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 128
+sched_reserve: reserving ...
+resolve_fused_ops: layer 0 is assigned to device MTL0 but Flash Attention is assigned to device CPU (usually due to missing support)
+resolve_fused_ops: Flash Attention not supported, set to disabled
+resolve_fused_ops: resolving fused DeepSeek V4 HC support:
+resolve_fused_ops: fused DeepSeek V4 HC pre enabled
+resolve_fused_ops: fused DeepSeek V4 HC comb enabled
+resolve_fused_ops: fused DeepSeek V4 HC post enabled
+sched_reserve:       MTL0 compute buffer size =    72.00 MiB
+sched_reserve:        CPU compute buffer size =   308.02 MiB
+sched_reserve: graph (pp bs=512, tg bs=1): nodes = 1138 / 1138, splits = 425 / 397, input objects = 4 / 4, input tensors = 9 / 9
+sched_reserve: reserve took 33.84 ms, sched copies = 1
+cmn          init: llama threadpool init, n_threads = 3
+cmn  common_init_: KV cache shifting is not supported for this context, disabling KV cache shifting
+cmn  common_init_: warming up the model with an empty run - please wait ... (--no-warmup to disable)
+handle_qwen3vl_clip: detected Ollama-format qwen3vl GGUF used as mmproj; translating
+mtmd_model_loader: model name:   
+mtmd_model_loader: description:  
+mtmd_model_loader: GGUF version: 3
+mtmd_model_loader: alignment:    32
+mtmd_model_loader: n_tensors:    721
+mtmd_model_loader: n_kv:         60
+
+mtmd_model_loader: has vision encoder
+load_hparams: projector:          qwen3vl_merger
+load_hparams: n_embd:             1024
+load_hparams: n_head:             16
+load_hparams: n_ff:               4096
+load_hparams: n_layer:            24
+load_hparams: ffn_op:             gelu
+load_hparams: projection_dim:     2048
+
+--- vision hparams ---
+load_hparams: image_size:         768
+load_hparams: patch_size:         16
+load_hparams: has_llava_proj:     0
+load_hparams: minicpmv_version:   0
+load_hparams: n_merge:            2
+load_hparams: n_wa_pattern: 0
+load_hparams: image_min_pixels:   1048576 (custom value)
+load_hparams: image_max_pixels:   2166784
+load_hparams: image max tokens is capped to 2116 by default, the model supports up to 16384
+load_hparams: use --image-max-tokens to raise it, this needs more memory
+
+load_hparams: model size:         2041.37 MiB
+load_hparams: metadata size:      0.25 MiB
+compat tensor transform: op=qwen3vl patch_embed slice 0 (permute+F16->F32) tensor=v.patch_embd.weight bytes=3145728 duration_ms=9.335 total_ops=1 total_bytes=3145728 total_ms=9.335
+compat tensor transform: op=qwen3vl patch_embed slice 1 (permute+F16->F32) tensor=v.patch_embd.weight.1 bytes=3145728 duration_ms=6.151 total_ops=2 total_bytes=6291456 total_ms=15.486
+compat tensor transform: op=F16->F32 promote tensor=v.position_embd.weight bytes=9437184 duration_ms=17.190 total_ops=3 total_bytes=15728640 total_ms=32.676
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.0.attn_qkv.weight bytes=12582912 duration_ms=15.031 total_ops=4 total_bytes=28311552 total_ms=47.707
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.0.attn_qkv.bias bytes=12288 duration_ms=0.084 total_ops=5 total_bytes=28323840 total_ms=47.791
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.1.attn_qkv.weight bytes=12582912 duration_ms=15.488 total_ops=6 total_bytes=40906752 total_ms=63.279
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.1.attn_qkv.bias bytes=12288 duration_ms=0.085 total_ops=7 total_bytes=40919040 total_ms=63.364
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.2.attn_qkv.weight bytes=12582912 duration_ms=27.442 total_ops=8 total_bytes=53501952 total_ms=90.806
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.2.attn_qkv.bias bytes=12288 duration_ms=0.117 total_ops=9 total_bytes=53514240 total_ms=90.923
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.3.attn_qkv.weight bytes=12582912 duration_ms=19.888 total_ops=10 total_bytes=66097152 total_ms=110.811
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.3.attn_qkv.bias bytes=12288 duration_ms=0.286 total_ops=11 total_bytes=66109440 total_ms=111.097
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.4.attn_qkv.weight bytes=12582912 duration_ms=28.879 total_ops=12 total_bytes=78692352 total_ms=139.975
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.4.attn_qkv.bias bytes=12288 duration_ms=0.189 total_ops=13 total_bytes=78704640 total_ms=140.164
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.5.attn_qkv.weight bytes=12582912 duration_ms=87.267 total_ops=14 total_bytes=91287552 total_ms=227.431
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.5.attn_qkv.bias bytes=12288 duration_ms=0.159 total_ops=15 total_bytes=91299840 total_ms=227.590
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.6.attn_qkv.weight bytes=12582912 duration_ms=17.605 total_ops=16 total_bytes=103882752 total_ms=245.195
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.6.attn_qkv.bias bytes=12288 duration_ms=0.114 total_ops=17 total_bytes=103895040 total_ms=245.309
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.7.attn_qkv.weight bytes=12582912 duration_ms=13.068 total_ops=18 total_bytes=116477952 total_ms=258.377
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.7.attn_qkv.bias bytes=12288 duration_ms=0.112 total_ops=19 total_bytes=116490240 total_ms=258.489
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.8.attn_qkv.weight bytes=12582912 duration_ms=19.253 total_ops=20 total_bytes=129073152 total_ms=277.741
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.8.attn_qkv.bias bytes=12288 duration_ms=0.083 total_ops=21 total_bytes=129085440 total_ms=277.824
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.9.attn_qkv.weight bytes=12582912 duration_ms=16.679 total_ops=22 total_bytes=141668352 total_ms=294.503
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.9.attn_qkv.bias bytes=12288 duration_ms=0.129 total_ops=23 total_bytes=141680640 total_ms=294.632
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.10.attn_qkv.weight bytes=12582912 duration_ms=12.880 total_ops=24 total_bytes=154263552 total_ms=307.512
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.10.attn_qkv.bias bytes=12288 duration_ms=0.072 total_ops=25 total_bytes=154275840 total_ms=307.584
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.11.attn_qkv.weight bytes=12582912 duration_ms=16.224 total_ops=26 total_bytes=166858752 total_ms=323.809
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.11.attn_qkv.bias bytes=12288 duration_ms=0.218 total_ops=27 total_bytes=166871040 total_ms=324.027
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.12.attn_qkv.weight bytes=12582912 duration_ms=27.019 total_ops=28 total_bytes=179453952 total_ms=351.046
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.12.attn_qkv.bias bytes=12288 duration_ms=0.088 total_ops=29 total_bytes=179466240 total_ms=351.134
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.13.attn_qkv.weight bytes=12582912 duration_ms=30.273 total_ops=30 total_bytes=192049152 total_ms=381.407
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.13.attn_qkv.bias bytes=12288 duration_ms=0.083 total_ops=31 total_bytes=192061440 total_ms=381.490
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.14.attn_qkv.weight bytes=12582912 duration_ms=31.865 total_ops=32 total_bytes=204644352 total_ms=413.355
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.14.attn_qkv.bias bytes=12288 duration_ms=0.370 total_ops=33 total_bytes=204656640 total_ms=413.724
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.15.attn_qkv.weight bytes=12582912 duration_ms=23.635 total_ops=34 total_bytes=217239552 total_ms=437.360
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.15.attn_qkv.bias bytes=12288 duration_ms=0.173 total_ops=35 total_bytes=217251840 total_ms=437.533
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.16.attn_qkv.weight bytes=12582912 duration_ms=21.405 total_ops=36 total_bytes=229834752 total_ms=458.938
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.16.attn_qkv.bias bytes=12288 duration_ms=0.233 total_ops=37 total_bytes=229847040 total_ms=459.171
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.17.attn_qkv.weight bytes=12582912 duration_ms=43.852 total_ops=38 total_bytes=242429952 total_ms=503.023
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.17.attn_qkv.bias bytes=12288 duration_ms=0.192 total_ops=39 total_bytes=242442240 total_ms=503.214
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.18.attn_qkv.weight bytes=12582912 duration_ms=43.725 total_ops=40 total_bytes=255025152 total_ms=546.939
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.18.attn_qkv.bias bytes=12288 duration_ms=0.112 total_ops=41 total_bytes=255037440 total_ms=547.051
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.19.attn_qkv.weight bytes=12582912 duration_ms=72.904 total_ops=42 total_bytes=267620352 total_ms=619.955
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.19.attn_qkv.bias bytes=12288 duration_ms=0.168 total_ops=43 total_bytes=267632640 total_ms=620.123
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.20.attn_qkv.weight bytes=12582912 duration_ms=53.960 total_ops=44 total_bytes=280215552 total_ms=674.083
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.20.attn_qkv.bias bytes=12288 duration_ms=0.066 total_ops=45 total_bytes=280227840 total_ms=674.150
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.21.attn_qkv.weight bytes=12582912 duration_ms=118.278 total_ops=46 total_bytes=292810752 total_ms=792.427
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.21.attn_qkv.bias bytes=12288 duration_ms=0.060 total_ops=47 total_bytes=292823040 total_ms=792.488
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.22.attn_qkv.weight bytes=12582912 duration_ms=23.525 total_ops=48 total_bytes=305405952 total_ms=816.012
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.22.attn_qkv.bias bytes=12288 duration_ms=0.079 total_ops=49 total_bytes=305418240 total_ms=816.091
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.23.attn_qkv.weight bytes=12582912 duration_ms=30.564 total_ops=50 total_bytes=318001152 total_ms=846.655
+compat tensor transform: op=concat sources (mixed types -> F32) tensor=v.blk.23.attn_qkv.bias bytes=12288 duration_ms=0.094 total_ops=51 total_bytes=318013440 total_ms=846.749
+ggml_metal_init: allocating
+ggml_metal_init: found device: Apple Paravirtual device
+ggml_metal_init: picking default device: Apple Paravirtual device
+ggml_metal_init: use fusion         = true
+ggml_metal_init: use concurrency    = true
+ggml_metal_init: use graph optimize = true
+mtmd_backends: using MTL0 backend
+get_dummy_batch: warmup with image size = 1472 x 1472
+reserve_compute_meta: graph splits = 341, nodes = 766
+warmup: *****************************************************************
+warmup: WARNING: flash attention not supported by MTL0, memory usage will increase
+warmup: op params: 
+warmup:    dst: type = f32, ne = [64 16 8464 1], nb = [4 256 4096 34668544]
+warmup:   src0: type = f32, ne = [64 8464 16 1], nb = [4 4096 256 34668544]
+warmup:   src1: type = f16, ne = [64 8464 16 1], nb = [2 128 1083392 17334272]
+warmup:   src2: type = f16, ne = [64 8464 16 1], nb = [2 128 1083392 17334272]
+warmup: please report this on github as an issue
+warmup: *****************************************************************
+reserve_compute_meta: graph splits = 365, nodes = 814
+warmup: flash attention is disabled
+warmup: *****************************************************************
+warmup: WARNING: the mmproj graph uses unsupported operators by the backend
+warmup:          the performance will be suboptimal                      
+warmup:          list of unsupported ops (backend=MTL0):
+warmup:          MUL_MAT: type = f32, ne = [8464 1024 1 1]
+warmup:          MUL_MAT: type = f32, ne = [8464 1024 1 1]
+warmup:             NORM: type = f32, ne = [1024 8464 1 1]
+warmup:          MUL_MAT: type = f32, ne = [3072 8464 1 1]
+warmup:         SOFT_MAX: type = f32, ne = [8464 8464 16 1]
+warmup:          PERMUTE: type = f32, ne = [64 16 8464 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:              MUL: type = f32, ne = [1024 8464 1 1]
+warmup:              ADD: type = f32, ne = [4096 8464 1 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:              MUL: type = f32, ne = [1024 8464 1 1]
+warmup:             CONT: type = f32, ne = [8464 64 16 1]
+warmup:         SOFT_MAX: type = f32, ne = [8464 8464 16 1]
+warmup:             CONT: type = f32, ne = [1024 8464 1 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:            UNARY: type = f32, ne = [4096 8464 1 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:          PERMUTE: type = f32, ne = [64 8464 16 1]
+warmup:             CONT: type = f32, ne = [8464 64 16 1]
+warmup:          MUL_MAT: type = f32, ne = [64 8464 16 1]
+warmup:          MUL_MAT: type = f32, ne = [1024 8464 1 1]
+warmup:             NORM: type = f32, ne = [1024 8464 1 1]
+warmup:          MUL_MAT: type = f32, ne = [4096 8464 1 1]
+warmup:          MUL_MAT: type = f32, ne = [1024 8464 1 1]
+warmup:             ROPE: type = f32, ne = [64 16 8464 1]
+warmup:          PERMUTE: type = f32, ne = [64 8464 16 1]
+warmup:          MUL_MAT: type = f32, ne = [8464 8464 16 1]
+warmup:          PERMUTE: type = f32, ne = [64 16 8464 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:              MUL: type = f32, ne = [1024 8464 1 1]
+warmup:              ADD: type = f32, ne = [4096 8464 1 1]
+warmup:             VIEW: type = f32, ne = [64 16 8464 1]
+warmup:             ROPE: type = f32, ne = [64 16 8464 1]
+warmup:          PERMUTE: type = f32, ne = [8464 64 16 1]
+warmup:         SOFT_MAX: type = f32, ne = [8464 8464 16 1]
+warmup:             CONT: type = f32, ne = [1024 8464 1 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:             VIEW: type = f32, ne = [64 16 8464 1]
+warmup:             VIEW: type = f32, ne = [64 16 8464 1]
+warmup:          PERMUTE: type = f32, ne = [64 8464 16 1]
+warmup:             CONT: type = f32, ne = [8464 64 16 1]
+warmup:          MUL_MAT: type = f32, ne = [64 8464 16 1]
+warmup:          MUL_MAT: type = f32, ne = [1024 8464 1 1]
+warmup:          RESHAPE: type = f32, ne = [4096 2116 1 1]
+warmup:          MUL_MAT: type = f32, ne = [3072 8464 1 1]
+warmup:             VIEW: type = f32, ne = [64 16 8464 1]
+warmup:             ROPE: type = f32, ne = [64 16 8464 1]
+warmup:          PERMUTE: type = f32, ne = [64 8464 16 1]
+warmup:          MUL_MAT: type = f32, ne = [8464 8464 16 1]
+warmup:          PERMUTE: type = f32, ne = [64 16 8464 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:              MUL: type = f32, ne = [1024 8464 1 1]
+warmup:          MUL_MAT: type = f32, ne = [3072 8464 1 1]
+warmup:             VIEW: type = f32, ne = [64 16 8464 1]
+warmup:             ROPE: type = f32, ne = [64 16 8464 1]
+warmup:          PERMUTE: type = f32, ne = [8464 64 16 1]
+warmup:         SOFT_MAX: type = f32, ne = [8464 8464 16 1]
+warmup:             CONT: type = f32, ne = [1024 8464 1 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:              MUL: type = f32, ne = [1024 8464 1 1]
+warmup:              ADD: type = f32, ne = [3072 8464 1 1]
+warmup:             VIEW: type = f32, ne = [64 16 8464 1]
+warmup:          PERMUTE: type = f32, ne = [64 8464 16 1]
+warmup:             CONT: type = f32, ne = [8464 64 16 1]
+warmup:          MUL_MAT: type = f32, ne = [64 8464 16 1]
+warmup:          MUL_MAT: type = f32, ne = [1024 8464 1 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:             VIEW: type = f32, ne = [64 16 8464 1]
+warmup:             ROPE: type = f32, ne = [64 16 8464 1]
+warmup:          PERMUTE: type = f32, ne = [64 8464 16 1]
+warmup:          MUL_MAT: type = f32, ne = [8464 8464 16 1]
+warmup:              ADD: type = f32, ne = [4096 8464 1 1]
+warmup:          MUL_MAT: type = f32, ne = [1024 8464 1 1]
+warmup:             NORM: type = f32, ne = [1024 8464 1 1]
+warmup:          MUL_MAT: type = f32, ne = [3072 8464 1 1]
+warmup:             VIEW: type = f32, ne = [64 16 8464 1]
+warmup:             ROPE: type = f32, ne = [64 16 8464 1]
+warmup:          PERMUTE: type = f32, ne = [8464 64 16 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:              ADD: type = f32, ne = [4096 8464 1 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:              MUL: type = f32, ne = [1024 8464 1 1]
+warmup:              ADD: type = f32, ne = [3072 8464 1 1]
+warmup:          PERMUTE: type = f32, ne = [64 16 8464 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:             NORM: type = f32, ne = [4096 2116 1 1]
+warmup:              ADD: type = f32, ne = [4096 2116 1 1]
+warmup:            UNARY: type = f32, ne = [4096 2116 1 1]
+warmup:           CONCAT: type = f32, ne = [4096 2116 1 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:             VIEW: type = f32, ne = [64 16 8464 1]
+warmup:             ROPE: type = f32, ne = [64 16 8464 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:             NORM: type = f32, ne = [1024 8464 1 1]
+warmup:          MUL_MAT: type = f32, ne = [4096 8464 1 1]
+warmup:          MUL_MAT: type = f32, ne = [1024 8464 1 1]
+warmup:             NORM: type = f32, ne = [1024 8464 1 1]
+warmup:          MUL_MAT: type = f32, ne = [3072 8464 1 1]
+warmup:             VIEW: type = f32, ne = [64 16 8464 1]
+warmup:             CONT: type = f32, ne = [1024 8464 1 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:              MUL: type = f32, ne = [1024 8464 1 1]
+warmup:              ADD: type = f32, ne = [4096 8464 1 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:              MUL: type = f32, ne = [1024 8464 1 1]
+warmup:              ADD: type = f32, ne = [3072 8464 1 1]
+warmup:          MUL_MAT: type = f32, ne = [64 8464 16 1]
+warmup:             CONT: type = f32, ne = [1024 8464 1 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:            UNARY: type = f32, ne = [4096 8464 1 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:          MUL_MAT: type = f32, ne = [8464 8464 16 1]
+warmup:          MUL_MAT: type = f32, ne = [64 8464 16 1]
+warmup:          MUL_MAT: type = f32, ne = [1024 8464 1 1]
+warmup:             NORM: type = f32, ne = [1024 8464 1 1]
+warmup:          MUL_MAT: type = f32, ne = [4096 8464 1 1]
+warmup:          MUL_MAT: type = f32, ne = [1024 8464 1 1]
+warmup:             NORM: type = f32, ne = [1024 8464 1 1]
+warmup:          PERMUTE: type = f32, ne = [8464 64 16 1]
+warmup:          MUL_MAT: type = f32, ne = [8464 8464 16 1]
+warmup:          PERMUTE: type = f32, ne = [64 16 8464 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:              MUL: type = f32, ne = [1024 8464 1 1]
+warmup:             VIEW: type = f32, ne = [64 16 8464 1]
+warmup:             ROPE: type = f32, ne = [64 16 8464 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:             NORM: type = f32, ne = [1024 8464 1 1]
+warmup:          MUL_MAT: type = f32, ne = [4096 8464 1 1]
+warmup:          MUL_MAT: type = f32, ne = [1024 8464 1 1]
+warmup:          RESHAPE: type = f32, ne = [4096 2116 1 1]
+warmup:              ADD: type = f32, ne = [4096 2116 1 1]
+warmup:            UNARY: type = f32, ne = [4096 2116 1 1]
+warmup:             ROPE: type = f32, ne = [64 16 8464 1]
+warmup:          PERMUTE: type = f32, ne = [64 8464 16 1]
+warmup:             CONT: type = f32, ne = [8464 64 16 1]
+warmup:          MUL_MAT: type = f32, ne = [64 8464 16 1]
+warmup:          MUL_MAT: type = f32, ne = [1024 8464 1 1]
+warmup:             NORM: type = f32, ne = [1024 8464 1 1]
+warmup:          MUL_MAT: type = f32, ne = [4096 8464 1 1]
+warmup:             VIEW: type = f32, ne = [64 16 8464 1]
+warmup:             ROPE: type = f32, ne = [64 16 8464 1]
+warmup:          PERMUTE: type = f32, ne = [64 8464 16 1]
+warmup:          MUL_MAT: type = f32, ne = [8464 8464 16 1]
+warmup:          PERMUTE: type = f32, ne = [64 16 8464 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:              MUL: type = f32, ne = [1024 8464 1 1]
+warmup:              ADD: type = f32, ne = [3072 8464 1 1]
+warmup:             VIEW: type = f32, ne = [64 16 8464 1]
+warmup:             ROPE: type = f32, ne = [64 16 8464 1]
+warmup:          PERMUTE: type = f32, ne = [8464 64 16 1]
+warmup:         SOFT_MAX: type = f32, ne = [8464 8464 16 1]
+warmup:             CONT: type = f32, ne = [1024 8464 1 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:              ADD: type = f32, ne = [3072 8464 1 1]
+warmup:             VIEW: type = f32, ne = [64 16 8464 1]
+warmup:          PERMUTE: type = f32, ne = [64 8464 16 1]
+warmup:             CONT: type = f32, ne = [8464 64 16 1]
+warmup:          MUL_MAT: type = f32, ne = [64 8464 16 1]
+warmup:          MUL_MAT: type = f32, ne = [1024 8464 1 1]
+warmup:             NORM: type = f32, ne = [1024 8464 1 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:             VIEW: type = f32, ne = [64 16 8464 1]
+warmup:             ROPE: type = f32, ne = [64 16 8464 1]
+warmup:          PERMUTE: type = f32, ne = [64 8464 16 1]
+warmup:          MUL_MAT: type = f32, ne = [8464 8464 16 1]
+warmup:             CONT: type = f32, ne = [1024 8464 1 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:              MUL: type = f32, ne = [1024 8464 1 1]
+warmup:              ADD: type = f32, ne = [4096 8464 1 1]
+warmup:             ROPE: type = f32, ne = [64 16 8464 1]
+warmup:          PERMUTE: type = f32, ne = [64 8464 16 1]
+warmup:          MUL_MAT: type = f32, ne = [8464 8464 16 1]
+warmup:            UNARY: type = f32, ne = [4096 8464 1 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup:              ADD: type = f32, ne = [1024 8464 1 1]
+warmup: flash attention is disabled
+warmup: please report this on github as an issue
+warmup: ref: https://github.com/ggml-org/llama.cpp/pull/16837#issuecomment-3461676118
+warmup: *****************************************************************
+mtmd_context:       MTL0 compute buffer size =   330.75 MiB
+mtmd_context:        CPU compute buffer size =  4471.70 MiB
+srv    load_model: loaded multimodal model, '/Users/runner/work/_temp/ollama-models/blobs/sha256-ebabfa59b71a5b96e0281ec2994977e785284e0939807a99fc340dec3c6f10de'
+srv    load_model: initializing, n_slots = 1, n_ctx_slot = 8192, kv_unified = 'false'
+spec common_specu: no implementations specified for speculative decoding
+slot   load_model: id  0 | task -1 | new slot, n_ctx = 8192
+srv    load_model: prompt cache is enabled, size limit: 8192 MiB
+srv    load_model: use `--cache-ram 0` to disable the prompt cache
+srv    load_model: for more info see https://github.com/ggml-org/llama.cpp/pull/16391
+srv    load_model: context checkpoints enabled, max = 32, min spacing = 8192
+srv          init: idle slots will be saved to prompt cache upon starting a new task
+srv          init: init: chat template, example_format: '<|im_start|>system
+You are a helpful assistant<|im_end|>
+<|im_start|>user
+Hello<|im_end|>
+<|im_start|>assistant
+Hi there<|im_end|>
+<|im_start|>user
+How are you?<|im_end|>
+<|im_start|>assistant
+'
+srv          init: init: chat template, thinking = 0
+srv          init: preserve_reasoning kwarg: not supported by template
+srv  server_run_i: model loaded
+srv  server_on_li: listening on http://127.0.0.1:49308
+srv  update_slots: all slots are idle
+time=2026-12-24T00:44:14.061Z level=INFO source=llama_server.go:1471 msg="llama-server started in 34.34 seconds"
+time=2026-12-24T00:44:14.065Z level=INFO source=images.go:431 msg="template selection" model=registry.ollama.ai/library/qwen3-vl:2b selected=renderer_parser renderer=qwen3-vl-thinking parser=qwen3-vl-thinking go_template=null chat_template="[tools thinking completion vision]" harmony=null renderer_parser="[completion vision tools thinking]"
+time=2026-12-24T00:44:14.066Z level=INFO source=sched.go:803 msg="loaded runners" count=1
+time=2026-12-24T00:44:14.067Z level=INFO source=llama_server.go:1404 msg="waiting for llama-server to start responding"
+time=2026-12-24T00:44:14.067Z level=INFO source=llama_server.go:1471 msg="llama-server started in 34.35 seconds"
+[GIN] 2026/12/24 - 00:44:14 | 200 |   34.56s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/24 - 00:48:13 | 200 |   14.9ms |       127.0.0.1 | POST     "/api/show"
+[GIN] 2026/12/24 - 00:48:13 | 200 | 65.833µs |       127.0.0.1 | GET      "/api/version"

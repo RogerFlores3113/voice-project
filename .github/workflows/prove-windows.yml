@@ -122,6 +122,7 @@ jobs:
       # SPERR_NOT_FOUND on a runner with no audio endpoint) and S9 records that device back.
       - name: Virtual sound card and audio cable (best effort)
         continue-on-error: true
+        timeout-minutes: 8
         shell: pwsh
         run: ./scripts/windows_ci_audio.ps1
 

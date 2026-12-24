@@ -70,8 +70,15 @@ function Install-Scream {
         Write-Host 'Scream.sys carries no signature certificate'
     }
     Push-Location $inf.DirectoryName
-    & $devcon.FullName install $inf.Name '*Scream'
-    Write-Host "devcon install Scream exit code: $LASTEXITCODE"
+    # devcon can block forever on a driver-install prompt nobody can answer: give it two minutes.
+    $p = Start-Process -FilePath $devcon.FullName -ArgumentList @('install', $inf.Name, '*Scream') `
+        -WorkingDirectory $inf.DirectoryName -NoNewWindow -PassThru
+    if (-not $p.WaitForExit(120000)) {
+        Write-Host 'devcon install Scream did not finish in 120 s (likely a driver prompt); giving up on Scream'
+        try { $p.Kill($true) } catch { }
+        return
+    }
+    Write-Host "devcon install Scream exit code: $($p.ExitCode)"
     Pop-Location
 }
 

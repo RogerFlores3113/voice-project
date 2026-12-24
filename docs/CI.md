@@ -117,7 +117,7 @@ Uncertain until the first run, and how each is handled:
   So the macOS real-model pass runs `qwen3-vl:2b-instruct` on S1, S2 and S4 only (inputs `model` and
   `model_scenarios` override it); the full real-model proof on a Mac comes from
   `scripts/prove_my_mac.sh` on real hardware. Run 51479519804's 4B pass took 4896 s without asking the
-  model anything: its harness speech never reached the microphone (fixed, see the BlackHole note),
+  model anything: the agent's microphone stream had stopped (see the BlackHole note),
   so every scenario waited out its model-step timeouts.
 - **BlackHole on macOS.** `brew install --cask blackhole-2ch blackhole-16ch` installs CoreAudio drivers with sudo
   (passwordless on hosted runners) and the job restarts `coreaudiod`. Whether the device then
@@ -125,9 +125,12 @@ Uncertain until the first run, and how each is handled:
   `ci-logs/audio-devices.txt` shows what macOS saw. Without it the run uses `file`. The agent records
   the BlackHole 2ch input (the harness sets `audio.input_device`; the first run recorded the
   default input, which is digital silence on the VM), and BlackHole 16ch is made the system output
-  (`SwitchAudioSource`) so the S9 speaker monitor hears `say`. The harness plays into and records the loopbacks at the
-  device's own rate (48 kHz): a 16 kHz output opened while the agent recorded the same device failed
-  with `AUHAL err -10863` and played nothing. `ci-logs/audio-selftest.json` checks both loopbacks
+  (`SwitchAudioSource`) so the S9 speaker monitor hears `say`. Opening an output stream on BlackHole 2ch while the agent
+  recorded it made CoreAudio stop the agent's input stream (`AUHAL err -10863: cannot do in current
+  context`), and every later phrase was silence (runs 51479519804, 51503366007). The harness now opens
+  one output stream at setup, before the agent's microphone, and keeps it open; the agent's
+  microphone reopens a stream that stops by itself. The speaker monitor keeps the loudest BlackHole
+  16ch channel (macOS put `say` on the third). `ci-logs/audio-selftest.json` checks both loopbacks
   without the agent.
 - **Virtual audio on Windows.** The runner has no audio endpoint at all, so SAPI cannot speak
   (`SPERR_NOT_FOUND`) and S9 has nothing to record. `scripts/windows_ci_audio.ps1` (run for every

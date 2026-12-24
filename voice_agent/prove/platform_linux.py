@@ -254,6 +254,11 @@ class LinuxPlatform:
         time.sleep(0.8)  # bash prompt
 
     def marker_command(self, marker: Path) -> str:
+        # Relative to the terminal's folder when possible: the absolute evidence path holds the
+        # run's timestamp (".../20261224-034920-linux-scripted/..."), and some timestamps pass the
+        # gate's card-number check, which then asked a second question the scenario did not answer.
+        if self.workdir is not None and marker.parent == self.workdir:
+            return f"touch {shlex.quote(marker.name)}"
         return f"touch {shlex.quote(str(marker))}"
 
     def terminal_dir(self) -> Path | None:

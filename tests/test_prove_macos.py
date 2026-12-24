@@ -293,18 +293,101 @@ def test_resample_and_device_rate():
     assert M.device_rate(types.SimpleNamespace(), 3) == 48000
 
 
-def test_play_to_mic_plays_at_the_device_rate(monkeypatch, tmp_path):
+def test_play_to_mic_uses_one_persistent_output_at_the_device_rate(monkeypatch, tmp_path):
+    import threading
+
     import numpy as np
 
     from voice_agent.audio.capture import wav_bytes
     wav = tmp_path / "x.wav"
-    wav.write_bytes(wav_bytes(np.zeros(1600, dtype=np.float32)))
-    played = {}
+    wav.write_bytes(wav_bytes(np.full(1600, 0.5, dtype=np.float32)))
+    opened, heard = [], []
+
+    class FakeOut:
+        def __init__(self, samplerate, channels, dtype, device, callback):
+            self.kw = dict(samplerate=samplerate, device=device)
+            self.cb, self.active, self.stopped = callback, True, threading.Event()
+            opened.append(self)
+
+        def start(self):
+            def run():
+                while not self.stopped.is_set():
+                    out = np.zeros((480, 1), dtype=np.float32)
+                    self.cb(out, 480, None, None)
+                    heard.append(out[:, 0].copy())
+                    time.sleep(0.001)
+            threading.Thread(target=run, daemon=True).start()
+
+        def stop(self):
+            self.stopped.set()
+
+        def close(self):
+            self.active = False
+
     devices = [{"name": "BlackHole 2ch", "max_input_channels": 2, "max_output_channels": 2,
                 "default_samplerate": 48000.0}]
-    fake = types.SimpleNamespace(
-        query_devices=lambda i=None, kind=None: devices if i is None else devices[i],
-        play=lambda a, sr, device=None, blocking=False: played.update(n=len(a), sr=sr, device=device))
+    fake = types.SimpleNamespace(query_devices=lambda i=None, kind=None: devices if i is None else devices[i],
+                                 OutputStream=FakeOut)
     monkeypatch.setitem(sys.modules, "sounddevice", fake)
-    M.MacPlatform().play_to_mic(wav)
-    assert played == {"n": 4800, "sr": 48000, "device": 0}
+    import time
+    p = M.MacPlatform()
+    p.workdir = tmp_path
+    p._open_player()
+    p.play_to_mic(wav)
+    p.play_to_mic(wav)
+    assert len(opened) == 1 and opened[0].kw == {"samplerate": 48000, "device": 0}
+    total = np.concatenate(heard)
+    assert int((total > 0.4).sum()) == 2 * 4800  # both phrases, resampled to 48 kHz
+    p.teardown()
+    assert opened[0].stopped.is_set()
+
+
+def test_mic_input_reopens_a_stream_that_stopped_by_itself():
+    import asyncio
+
+    import numpy as np
+
+    from voice_agent.audio.capture import MicInput
+
+    streams = []
+
+    class Stream:
+        def __init__(self, samplerate, channels, dtype, blocksize, device, callback, finished_callback):
+            self.cb, self.fin, self.active = callback, finished_callback, False
+            streams.append(self)
+
+        def start(self):
+            self.active = True
+
+        def stop(self):
+            self.active = False
+            self.fin()
+
+        def close(self):
+            pass
+
+    async def main():
+        mic = MicInput(types.SimpleNamespace(input_device="BlackHole 2ch"),
+                       sd_module=types.SimpleNamespace(InputStream=Stream))
+        await mic.start()
+        streams[0].active = False
+        streams[0].fin()  # CoreAudio stopped it (AUHAL -10863)
+        released = asyncio.Event()
+        rec = asyncio.create_task(mic.record_until_released(released))
+        await asyncio.sleep(0.05)
+        assert len(streams) == 2 and mic.restarts == 1
+        block = np.full((512, 1), 0.3, dtype=np.float32)
+        streams[1].cb(block, 512, None, None)
+        streams[1].active = False
+        streams[1].fin()  # dies again mid-phrase: reopened without waiting for the next phrase
+        await asyncio.sleep(0.4)
+        assert len(streams) == 3
+        streams[2].cb(block, 512, None, None)
+        await asyncio.sleep(0.01)
+        released.set()
+        audio = await rec
+        assert float(audio.max()) == pytest.approx(0.3) and int((audio > 0.2).sum()) == 1024
+        await mic.aclose()
+        assert mic.restarts == 2  # our own close is not a death
+
+    asyncio.run(main())

@@ -94,6 +94,9 @@ SKIP_SUBTREE_ROLES = {"AXMenuBar"}
 CLIPPING_ROLES = {"AXScrollArea", "AXWindow", "AXSheet", "AXDrawer"}
 
 MAX_LABEL = 80
+#: Menu bar titles read per observation at most, and the time they may take.
+MAX_MENU_BAR_ITEMS = 16
+MENU_BAR_BUDGET_S = 0.3
 MAX_STATIC_TEXT = 100
 #: Children enqueued per node at most. Long lists are read through their visible rows first
 #: (``LIST_VISIBLE_ATTR``); this cap only bounds lists that cannot report them.
@@ -658,10 +661,15 @@ class MacAccessibility:
                        visible_children=self._visible_children)
 
     def _menu_bar_items(self, app_el, name: str | None, room: int) -> list[UIElement]:
+        """The app's menu bar titles (a dozen batched reads), within their own small budget so a
+        busy app cannot make every observation slower."""
+        walk = _Walk(time.monotonic() + MENU_BAR_BUDGET_S)
         bar = self._get(app_el, "AXMenuBar")
         items = []
-        for child in list(self._get(bar, "AXChildren") or []) if bar is not None else []:
-            attrs = self._fetch(child)
+        for child in list(self._get(bar, "AXChildren") or [])[:MAX_MENU_BAR_ITEMS] if bar is not None else []:
+            if walk.expired() or walk.slow:
+                break
+            attrs = self._fetch(child, walk)
             frame = frame_of(attrs)
             role = friendly_role(attrs.get("AXRole"), attrs.get("AXSubrole"))
             if role and frame and frame[2] > 0 and frame[3] > 0:

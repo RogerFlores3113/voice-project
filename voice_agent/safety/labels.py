@@ -168,6 +168,11 @@ def secret_kind(text: str | None) -> str | None:
     flat = _strip_format(text)
     for m in P.CARD_CANDIDATE.finditer(flat):
         digits = re.sub(r"\D", "", m.group(0))
+        groups = [g for g in re.split(r"[ \-.]", m.group(0)) if g]
+        if len(groups) > 1 and any(not 4 <= len(g) <= 6 for g in groups):
+            # Cards are written in groups of 4 to 6 (4-4-4-4, Amex 4-6-5). A date and time such
+            # as "20261224-034920" in a folder name is not a card, even when it passes Luhn.
+            continue
         if 13 <= len(digits) <= 19 and _luhn_ok(digits):
             return "a card number"
     for label, pat in P.SECRET_PATTERNS:

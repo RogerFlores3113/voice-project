@@ -327,20 +327,20 @@ overlay, stop during a confirmation) and every flag are in [docs/PROVING.md](doc
 ## What has been proven
 
 [docs/RESULTS.md](docs/RESULTS.md) is generated from evidence folders, never edited by hand. A
-cell says "proven" only when a real harness run passed. Honestly, as of now:
+cell says "proven" only when a real harness run passed. As of now:
 
-- **Linux: two real runs**, in a container (Xvfb desktop, PulseAudio virtual microphone) with the
-  **scripted planner**, not a vision model. Each passed 10 of 11 scenarios: real screen capture,
-  accessibility labels, typing into a real editor, voice confirmations, the kill hotkey, the focus
-  pin, the hidden overlay and real spoken audio all passed. The speech to text accuracy scenario
-  (S8) failed because that container only had PocketSphinx, which is much less accurate than
-  Whisper.
-- **Windows and macOS: not yet run.** The code for both is written against the real APIs and
-  tested against fakes (fake Win32, UI Automation and SAPI; fake pyobjc modules). The GitHub
-  Actions runs on `windows-latest` and `macos-15` ([docs/CI.md](docs/CI.md)) and the smoke-test
-  checklists are the first real proof, and are pending.
-- **No real vision model has driven a real screen yet.** "Real vision model planning" is
-  "not yet run" on every platform. Expect prompt tuning after the first real runs.
+- **Windows: green on GitHub Actions** (`windows-latest`, CPU only). The scripted planner and the
+  real vision model `qwen3-vl:4b-instruct` each passed 10 of 11 scenarios on a real Windows
+  desktop: screen capture, UI Automation labels, typing into Notepad, voice confirmations, the
+  kill hotkey, the focus pin, stop during a confirmation and the hidden overlay. Two things are
+  **not proven on Windows yet**: the runners have no sound device, so speech went in as WAV files
+  (the `file` audio path, not a real microphone) and the spoken reply (S9) could not be recorded.
+  Running `scripts/prove_my_pc.ps1` on a PC with a microphone and speakers is what proves those.
+- **Linux: green.** The real vision model passed 11 of 11 on GitHub Actions and in a container,
+  with speech through a virtual microphone device and the spoken reply recorded.
+- **macOS: not green yet.** The scripted planner passed several scenarios on `macos-15`
+  (including voice confirmations and speech to text accuracy), and the latest run regressed.
+  Work on it is ongoing; the results page shows each scenario.
 
 The known gaps are listed in [docs/LEFTOVERS.md](docs/LEFTOVERS.md).
 

@@ -379,6 +379,58 @@ def device_rate(sd: Any, dev: int | None, kind: str = "output") -> int:
         return 48000
 
 
+class LoopbackPlayer:
+    """One output stream into the virtual mic, opened once before the agent opens its microphone
+    and kept open (silence between phrases). Opening an output stream on the BlackHole device while
+    the agent recorded it made CoreAudio stop the agent's input stream ("AUHAL -10863: cannot do
+    in current context"), and every later phrase was silence (CI runs 51479519804, 51503366007)."""
+
+    def __init__(self, sd: Any, device: int, rate: int) -> None:
+        import threading  # noqa: PLC0415
+
+        import numpy as np  # noqa: PLC0415
+
+        self._np, self.rate, self.device = np, rate, device
+        self._lock = threading.Lock()
+        self._buf = np.zeros(0, dtype=np.float32)
+        self._pos = 0
+        self._done = threading.Event()
+        self._done.set()
+        self.stream = sd.OutputStream(samplerate=rate, channels=1, dtype="float32", device=device,
+                                      callback=self._cb)
+        self.stream.start()
+
+    def _cb(self, outdata: Any, frames: int, t: Any, status: Any) -> None:
+        with self._lock:
+            chunk = self._buf[self._pos:self._pos + frames]
+            self._pos += len(chunk)
+            finished = self._pos >= len(self._buf)
+        outdata.fill(0)
+        outdata[: len(chunk), 0] = chunk
+        if finished:
+            self._done.set()
+
+    @property
+    def alive(self) -> bool:
+        return bool(getattr(self.stream, "active", True))
+
+    def play(self, samples: Any) -> None:
+        """Queue ``samples`` (at ``rate``) and return once the stream has played them."""
+        with self._lock:
+            self._buf = self._np.asarray(samples, dtype=self._np.float32).reshape(-1)
+            self._pos = 0
+            self._done.clear()
+        if not self._done.wait(len(self._buf) / self.rate + 5.0):
+            raise RuntimeError(f"the {MIC_DEVICE} output stream stopped playing")
+        time.sleep(0.15)  # the device's own buffer
+
+    def close(self) -> None:
+        with contextlib.suppress(Exception):
+            self.stream.stop()
+        with contextlib.suppress(Exception):
+            self.stream.close()
+
+
 # ---------------------------------------------------------------------------- ffmpeg
 def avfoundation_screen_index(listing: str) -> str | None:
     """Index of "Capture screen 0" in ``ffmpeg -f avfoundation -list_devices true -i ""`` output.
@@ -406,6 +458,7 @@ class MacPlatform:
         self._editor_ax: AxDocs | None = None
         self._other_ax: AxDocs | None = None
         self._doc_n = 0
+        self._player: LoopbackPlayer | None = None
         #: what the permission probes found, for the report's run notes
         self.setup_notes: list[str] = []
 
@@ -418,6 +471,7 @@ class MacPlatform:
                 raise PlatformUnavailable(f"{tool} is missing")
         self.workdir = Path(workdir)
         self.workdir.mkdir(parents=True, exist_ok=True)
+        self._open_player()  # before the agent opens its microphone on the same device
         self.responsible = responsible_process()
         self.ax_trusted = accessibility_trusted()
         print(f"prove (macOS): responsible process {self.responsible}; Accessibility "
@@ -467,6 +521,9 @@ class MacPlatform:
     def teardown(self) -> None:
         self.stop_recording()
         self.stop_speaker_capture()
+        if self._player is not None:
+            self._player.close()
+            self._player = None
         with contextlib.suppress(Exception):
             self.close_editor()
         with contextlib.suppress(Exception):
@@ -727,16 +784,29 @@ class MacPlatform:
             return None
 
     def play_to_mic(self, wav: Path) -> None:
-        import sounddevice as sd  # noqa: PLC0415
-
         from voice_agent.audio.capture import read_wav  # noqa: PLC0415
 
         a, sr = read_wav(wav)
+        if self._player is None or not self._player.alive:
+            if self._player is not None:
+                self._player.close()
+                self._player = None
+            self._open_player()
+        if self._player is None:
+            raise PlatformUnavailable(f"no {MIC_DEVICE} output to play into")
+        self._player.play(resample(a, sr, self._player.rate))
+
+    def _open_player(self) -> None:
         dev = self._device(MIC_DEVICE, "output")
         if dev is None:
-            raise PlatformUnavailable(f"no {MIC_DEVICE} output to play into")
-        rate = device_rate(sd, dev, "output")
-        sd.play(resample(a, sr, rate), rate, device=dev, blocking=True)
+            return
+        try:
+            import sounddevice as sd  # noqa: PLC0415
+
+            self._player = LoopbackPlayer(sd, dev, device_rate(sd, dev, "output"))
+        except Exception as e:  # noqa: BLE001 - reported when a phrase is played
+            print(f"prove (macOS): could not open the {MIC_DEVICE} output: {e}", file=sys.stderr, flush=True)
+            self._player = None
 
     def play_to_speakers(self, wav: Path) -> None:
         subprocess.run(["afplay", str(wav)], check=False, timeout=60)
@@ -752,13 +822,16 @@ class MacPlatform:
         self._spk_rate = device_rate(sd, dev, "input")
 
         try:
-            chans = max(1, min(2, int(sd.query_devices(dev)["max_input_channels"])))
+            chans = max(1, int(sd.query_devices(dev)["max_input_channels"]))
         except Exception:
             chans = 1
 
         def cb(indata: Any, frames: int, t: Any, status: Any) -> None:
-            # stereo output lands on the loopback's first two channels: mix them
-            self._spk_frames.append(indata.mean(axis=1).astype("float32"))
+            # macOS routes the system output to whichever loopback channels its speaker setup says
+            # (CI: only the third of BlackHole 16ch's, ci-logs/audio-selftest.json in run
+            # 51503366007): keep the loudest channel of each block
+            idx = int(abs(indata).sum(axis=0).argmax())
+            self._spk_frames.append(indata[:, idx].astype("float32"))
         self._spk = sd.InputStream(samplerate=self._spk_rate, channels=chans, dtype="float32", device=dev,
                                    callback=cb)
         self._spk.start()
@@ -823,6 +896,7 @@ def audio_selftest(seconds: float = 4.0) -> dict[str, Any]:
     import sounddevice as sd  # noqa: PLC0415
 
     plat = MacPlatform()
+    plat._open_player()  # like the harness: before anything records the virtual mic
     res: dict[str, Any] = {"default_devices": list(sd.default.device), "devices": [
         f"{i}: {d['name']} in={d['max_input_channels']} out={d['max_output_channels']}"
         for i, d in enumerate(sd.query_devices())]}
@@ -856,7 +930,9 @@ def audio_selftest(seconds: float = 4.0) -> dict[str, Any]:
         wav = plat.synthesize("audio check", Path(d) / "check.wav")
         res["afplay_on_" + SPEAKER_DEVICE] = record(
             SPEAKER_DEVICE, lambda: subprocess.run(["afplay", str(wav)], check=True, timeout=20))
+        # (sd.rec above is sounddevice's one convenience stream: sd.play would stop it)
         res["play_to_mic_on_" + MIC_DEVICE] = record(MIC_DEVICE, lambda: plat.play_to_mic(wav))
+        plat.teardown()
     return res
 
 

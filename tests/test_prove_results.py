@@ -248,3 +248,13 @@ def test_evidence_url_file_makes_links_public(tmp_path):
     (d / ".evidence_url").write_text("https://github.com/o/r/tree/evidence/linux-1-1/run\n")
     rows = render(tmp_path, ev)
     assert "https://github.com/o/r/tree/evidence/linux-1-1/run/report.md" in rows[title("act_real_app")]["linux"]
+
+
+def test_mic_device_needs_device_audio(tmp_path):
+    ev = tmp_path / "ev"
+    make_run(ev, "win-file", platform="win32", audio="file", statuses={"S1": "pass", "S3": "pass", "S8": "pass"})
+    make_run(ev, "lin-dev", audio="device", statuses={"S1": "pass"})
+    rows = render(tmp_path, ev)
+    assert rows[title("mic_device")]["windows"] == R.NOT_YET_RUN
+    assert rows[title("stt")]["windows"].startswith("proven (scripted, file,")
+    assert rows[title("mic_device")]["linux"].startswith("proven (scripted, device,")

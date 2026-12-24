@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import contextlib
 import logging
+import os
 import threading
 import time
 from typing import Any
@@ -144,8 +145,27 @@ def _import_pyatspi() -> Any:
     return pyatspi
 
 
+def _check_can_start() -> None:
+    """Raise before touching libatspi when it cannot work: libatspi aborts the whole process (not
+    an exception) when it finds no D-Bus session bus, so check for pyatspi and a bus first."""
+    import importlib.util  # noqa: PLC0415
+
+    try:
+        spec = importlib.util.find_spec("pyatspi")
+    except (ImportError, ValueError):  # ValueError: sys.modules["pyatspi"] is None
+        spec = None
+    if spec is None:
+        raise ImportError("No module named 'pyatspi'")
+    runtime = os.environ.get("XDG_RUNTIME_DIR", "")
+    if not (os.environ.get("DBUS_SESSION_BUS_ADDRESS") or os.environ.get("DISPLAY")
+            or (runtime and os.path.exists(os.path.join(runtime, "bus")))):
+        raise RuntimeError("no D-Bus session bus (DBUS_SESSION_BUS_ADDRESS is not set)")
+
+
 class LinuxAccessibility:
     def __init__(self, budget_s: float | None = None, max_depth: int = 25, thread: AtspiThread | None = None) -> None:
+        if thread is None:
+            _check_can_start()
         self._thread = thread or atspi_thread()
         self.pyatspi = self._thread.run(_import_pyatspi)
         self.budget_s = DEFAULT_BUDGET_S if budget_s is None else budget_s
@@ -275,9 +295,11 @@ class LinuxAccessibility:
 
     def _snapshot(self, max_elements: int = 300) -> list[UIElement]:
         """Walk the front window. A node whose call failed (an app that didn't answer in time)
-        drops its whole subtree, so when that happened and time is left the walk runs once more
-        and the fuller result wins."""
+        drops its whole subtree, so when that happened and time is left the walk runs once more;
+        the walks' elements are merged, so a node one walk missed (CI lost mousepad's File menu to
+        such stalls) is still listed when another walk read it."""
         deadline = time.monotonic() + self.budget_s
+        self._deadline = deadline
         best: list[UIElement] = []
         for _attempt in range(3):
             app, win, name, pid, _ = self._resolve()
@@ -296,8 +318,7 @@ class LinuxAccessibility:
             self._errors = 0
             els = collect(win, self._counting_fetch, max_elements=max_elements, max_depth=self.max_depth,
                           deadline=deadline, app=name)
-            if len(els) > len(best):
-                best = els
+            best = _merge(best, els) if self._errors or len(els) < len(best) else els
             if (not self._errors and best) or time.monotonic() >= deadline - 0.2:
                 break
             log.debug("AT-SPI walk had %d failed calls (%d elements); walking again", self._errors, len(els))
@@ -316,6 +337,16 @@ class LinuxAccessibility:
         return False
 
     def _counting_fetch(self, acc: Any) -> dict[str, Any]:
+        """One node's attributes. A call that timed out is asked once more right away: the app
+        usually finished the slow first answer meanwhile (a freshly opened mousepad lost its File
+        menu this way in CI when both whole-window walks hit the same stall)."""
+        try:
+            return self._fetch(acc)
+        except Exception as first:
+            if time.monotonic() >= getattr(self, "_deadline", float("inf")) - 0.2:
+                self._errors = getattr(self, "_errors", 0) + 1
+                raise
+            log.debug("AT-SPI call failed (%s); asking that node again", first)
         try:
             return self._fetch(acc)
         except Exception:
@@ -331,6 +362,19 @@ class LinuxAccessibility:
 CALL_TIMEOUT_MS = 800
 STARTUP_TIMEOUT_MS = 800
 DEFAULT_BUDGET_S = 2.5
+
+
+def _merge(a: list[UIElement], b: list[UIElement]) -> list[UIElement]:
+    """Elements of two walks of the same window, each once (same role, label and box), in the
+    first walk's order with the second's extras after; ids renumbered 1..N."""
+    seen: set[tuple[str, str, tuple]] = set()
+    out: list[UIElement] = []
+    for e in [*a, *b]:
+        key = (e.role, e.label, tuple(e.bbox))
+        if key not in seen:
+            seen.add(key)
+            out.append(e)
+    return [e.model_copy(update={"id": i}) for i, e in enumerate(out, start=1)]
 
 
 def set_call_timeouts(pyatspi: Any) -> bool:

@@ -466,3 +466,75 @@ def test_snapshot_does_not_retry_an_app_without_accessibility(monkeypatch):
     monkeypatch.setattr(AL.time, "sleep", sleeps.append)
     a = _a11y(_Node("desktop", "", [_mousepad(pid=10)]), (99, ("xterm", 20), "va$"))
     assert a.snapshot() == [] and sleeps == []
+
+
+def test_a_node_that_one_walk_missed_is_merged_from_another():
+    # CI: the File menu's calls stalled in one whole-window walk, and the result lacked File
+    desktop = _Node("desktop", "", [_mousepad(pid=10)])
+    a = _a11y(desktop, (5, ("mousepad", 10), "Untitled 1 - Mousepad"))
+    real, calls = a._fetch, {"file": 0, "text": 0}
+
+    def stalls(acc):
+        if acc.name == "File":
+            calls["file"] += 1
+            if calls["file"] <= 2:  # walk 1: the call and its immediate retry both time out
+                raise TimeoutError("no reply within 800 ms")
+        if acc.role == "text":
+            calls["text"] += 1
+            if calls["text"] >= 2:  # later walks lose the text area instead
+                raise TimeoutError("no reply within 800 ms")
+        return real(acc)
+    a._fetch = stalls
+    els = a.snapshot()
+    labels = [(e.role, e.label) for e in els]
+    assert ("menu button", "File") in labels and any(e.role == "text area" for e in els)
+    assert [e.id for e in els] == list(range(1, len(els) + 1))
+
+
+def test_a_node_whose_first_call_stalls_is_asked_again():
+    desktop = _Node("desktop", "", [_mousepad(pid=10)])
+    a = _a11y(desktop, (5, ("mousepad", 10), "Untitled 1 - Mousepad"))
+    real, seen = a._fetch, []
+
+    def first_call_stalls(acc):
+        if acc.name == "File" and not seen:
+            seen.append(acc)
+            raise TimeoutError("no reply within 800 ms")
+        return real(acc)
+    a._fetch = first_call_stalls
+    assert any(e.label == "File" for e in a.snapshot()) and a._errors == 0
+
+
+def test_marker_command_is_relative_to_the_terminal_folder(tmp_path):
+    from voice_agent.prove import platform_linux as PL
+    from voice_agent.safety.labels import secret_kind
+    plat = PL.LinuxPlatform.__new__(PL.LinuxPlatform)
+    plat.workdir = tmp_path / "20261224-034920-linux-scripted" / "tmp"
+    assert plat.marker_command(plat.workdir / "va_yes.txt") == "touch va_yes.txt"
+    assert secret_kind("touch va_yes.txt") is None
+    assert plat.marker_command(tmp_path / "x y.txt") == f"touch '{tmp_path}/x y.txt'"
+
+
+def test_timestamp_folder_is_not_a_card_but_grouped_cards_are():
+    from voice_agent.safety.labels import secret_kind as sk
+    assert sk("touch /home/runner/evidence/20261224-034920-linux-scripted/tmp/va_yes.txt") is None
+    assert sk("4111 1111 1111 1111") == "a card number"
+    assert sk("4111-1111-1111-1111") == "a card number"
+    assert sk("3782 822463 10005") == "a card number"
+    assert sk("4111111111111111") == "a card number"
+
+
+def test_linux_a11y_refuses_to_start_without_a_session_bus(monkeypatch, tmp_path):
+    import importlib.util
+
+    import pytest as _pytest
+
+    from voice_agent.screen import a11y_linux as AL
+    monkeypatch.setattr(importlib.util, "find_spec", lambda name: object())
+    for var in ("DBUS_SESSION_BUS_ADDRESS", "DISPLAY"):
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path))
+    with _pytest.raises(RuntimeError, match="D-Bus"):
+        AL._check_can_start()
+    (tmp_path / "bus").write_text("")
+    AL._check_can_start()  # a bus socket is enough

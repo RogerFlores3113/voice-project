@@ -5,6 +5,7 @@ The VAD and segmenter are pure numpy so they can be tested without a microphone.
 """
 from __future__ import annotations
 
+import contextlib
 import asyncio
 import io
 import logging
@@ -24,6 +25,8 @@ SUBSCRIBER_QUEUE_MAX = 300
 #: Once speech has started, this long without any chunk means the stream died (device
 #: unplugged, PortAudio error): record_utterance raises MicStalled instead of waiting forever.
 STALL_S = 1.0
+#: Push-to-talk: with no chunk for this long, check whether the stream stopped by itself.
+STREAM_CHECK_S = 0.25
 
 
 class MicStalled(RuntimeError):
@@ -368,6 +371,10 @@ class MicInput:
         self._ring = RingBuffer(SAMPLE_RATE * 2)
         self._subscribers: list[asyncio.Queue[np.ndarray]] = []
         self.overflows = 0
+        #: set from PortAudio's thread when the stream stops by itself (see ``_on_finished``)
+        self._died = False
+        self._closing = False
+        self.restarts = 0
 
     # -- stream lifecycle -------------------------------------------------
     @property
@@ -382,24 +389,56 @@ class MicInput:
 
             self._sd = sd
         self._loop = asyncio.get_running_loop()
-        stream = self._sd.InputStream(
-            samplerate=self.sample_rate,
-            channels=1,
-            dtype="float32",
-            blocksize=self.blocksize,
-            device=self.device,
-            callback=self._callback,
-        )
+        kw = dict(samplerate=self.sample_rate, channels=1, dtype="float32", blocksize=self.blocksize,
+                  device=self.device, callback=self._callback)
+        try:
+            stream = self._sd.InputStream(finished_callback=self._on_finished, **kw)
+        except TypeError:  # a stand-in without finished_callback
+            stream = self._sd.InputStream(**kw)
+        self._died = False
         stream.start()
         self._stream = stream
+
+    def _on_finished(self) -> None:
+        # PortAudio thread. CoreAudio can stop an input stream by itself: macOS stops it when the
+        # device is reconfigured under it ("AUHAL -10863: cannot do in current context" when
+        # another stream opens on the same device), after which it delivers nothing at all.
+        if not self._closing:
+            self._died = True
+
+    @property
+    def stream_dead(self) -> bool:
+        st = self._stream
+        return st is not None and (self._died or getattr(st, "active", True) is False)
+
+    async def ensure_alive(self) -> bool:
+        """Reopen a stream that stopped by itself. True when it was reopened."""
+        if not self.stream_dead:
+            return False
+        log.warning("The microphone stream (%s) stopped by itself (the device was reconfigured); "
+                    "reopening it.", self.device or "default input")
+        old, self._stream = self._stream, None
+        self._closing = True
+        try:
+            with contextlib.suppress(Exception):
+                old.stop()
+            with contextlib.suppress(Exception):
+                old.close()
+        finally:
+            self._closing = False
+        self.restarts += 1
+        await self.start()
+        return True
 
     async def aclose(self) -> None:
         stream, self._stream = self._stream, None
         if stream is not None:
+            self._closing = True
             try:
                 stream.stop()
             finally:
                 stream.close()
+                self._closing = False
 
     def _callback(self, indata: Any, frames: int, time_info: Any, status: Any) -> None:
         # PortAudio thread: copy and hand off, nothing else.
@@ -453,7 +492,9 @@ class MicInput:
 
     # -- recording ---------------------------------------------------------
     async def record_until_released(self, released: asyncio.Event) -> np.ndarray:
-        """Push-to-talk: pre-roll + everything until `released` is set (capped at max length)."""
+        """Push-to-talk: pre-roll + everything until `released` is set (capped at max length).
+        A stream that stops by itself meanwhile is reopened (``ensure_alive``)."""
+        await self.ensure_alive()
         await self.start()
         q = self.subscribe()
         parts = [self.pre_roll(PRE_ROLL_MS)]
@@ -464,11 +505,15 @@ class MicInput:
                 get = asyncio.ensure_future(q.get())
                 rel = asyncio.ensure_future(released.wait())
                 try:
-                    done, _ = await asyncio.wait({get, rel}, return_when=asyncio.FIRST_COMPLETED)
+                    done, _ = await asyncio.wait({get, rel}, timeout=STREAM_CHECK_S,
+                                                 return_when=asyncio.FIRST_COMPLETED)
                 finally:
                     for t in (get, rel):
                         if not t.done():
                             t.cancel()
+                if not done:
+                    await self.ensure_alive()
+                    continue
                 if get in done and not get.cancelled():
                     chunk = get.result()
                     parts.append(chunk)
@@ -499,6 +544,7 @@ class MicInput:
         (plus a second of slack), and a stream that stops delivering chunks for `STALL_S`
         raises MicStalled. ``pre_roll=False`` skips the buffered audio from before the call
         (use it right after our own speech, so the agent never hears itself)."""
+        await self.ensure_alive()
         await self.start()
         q = self.subscribe()
         seg = Segmenter(self.vad, silence_ms=self.silence_ms, max_len_s=self.max_utterance_s)

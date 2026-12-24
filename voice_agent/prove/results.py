@@ -60,11 +60,14 @@ class Capability:
     scenarios: tuple[str, ...]          # any one of these passing proves it
     needs_ollama: bool = False          # planner must be ollama:NAME
     needs_audio: bool = False           # audio path must be device or file
+    needs_device: bool = False          # audio must have gone through a microphone device
     needs_local_host: bool = False      # recorded Ollama host must be loopback
 
 
 CAPABILITIES: tuple[Capability, ...] = (
-    Capability("stt", "Speech to text drives a real action (mic -> STT -> act)", ("S1",), needs_audio=True),
+    Capability("stt", "Speech to text drives a real action (speech -> STT -> act)", ("S1",), needs_audio=True),
+    Capability("mic_device", "Microphone device path (speech recorded from an input device)", ("S1", "S3", "S8"),
+               needs_audio=True, needs_device=True),
     Capability("stt_accuracy", "Speech to text accuracy (every command phrase, WER <= 0.2)", ("S8",),
                needs_audio=True),
     Capability("tts", "Text to speech (real audio out)", ("S9",)),
@@ -248,6 +251,8 @@ def hits_for(cap: Capability, platform: str, runs: Iterable[Run]) -> list[Hit]:
                 continue
             status = str(sc.get("status", "")).lower()
             audio = run.audio_for(sc)
+            if cap.needs_device and audio != "device":
+                continue
             if cap.needs_audio and audio not in ("device", "file"):
                 continue
             if status == PASS and cap.needs_local_host:
@@ -333,7 +338,9 @@ def render(runs: list[Run], results_path: Path, *, now: datetime | None = None,
         "(`scripted` = the harness's scripted planner grounded on the live screen; `ollama:NAME` = the real",
         "vision model), the audio path (`device` = through a microphone device, `file` = WAV into the same",
         "speech to text without a device, `text` = no audio) and links to the evidence folder.",
-        "Scripted runs prove everything except the two Ollama rows. See docs/PROVING.md and docs/CI.md.",
+        "Scripted runs prove everything except the two Ollama rows. Rows proven only on the `file`",
+        "path never went through a microphone device: the \"Microphone device path\" row shows where",
+        "that has been proven. See docs/PROVING.md and docs/CI.md.",
         "",
         "| Capability | Scenarios | " + " | ".join(PLATFORM_TITLES[p] for p in PLATFORMS) + " |",
         "|---|---|" + "---|" * len(PLATFORMS),

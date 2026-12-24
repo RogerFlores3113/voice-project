@@ -213,6 +213,11 @@ STUCK_TEXT = (
     "Warning: you did the same step ({what}) {n} times in a row and the screen did not change. It is "
     "not working. Do something different, or use say to tell the user what is in the way."
 )
+RETYPE_TEXT = (
+    "Warning: you typed the same text {n} times in a row, so it is now in the field {n} times. "
+    "Do not type it again. If the request is done, reply with done; if extra copies need removing, "
+    "say so."
+)
 NO_PROGRESS_TEXT = (
     "Warning: your last {n} steps did not change the screen. What you are trying is not working. "
     "Try a different approach, or use say to tell the user what is in the way."

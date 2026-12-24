@@ -158,3 +158,27 @@ async def test_length_cut_while_thinking_gets_its_own_correction():
                         "done_reason": "length"}, _say("ok")])
     await make(fake).decide(obs(), [], Turn(user="x"))
     assert "while thinking" in fake.chats[1]["messages"][-1]["content"]
+
+
+# ---- retype guard (small models retype a finished request) ---------------------------
+async def test_typing_the_same_text_again_warns_then_stops():
+    from voice_agent.brain import RETYPE_STOP_AT, RETYPE_WARN_AT
+    fake = FakeOllama([_act(kind="type", element=1, text="hello world") for _ in range(RETYPE_STOP_AT + 2)])
+    brain = make(fake)
+    turn = Turn(user="type hello world")
+    for i in range(RETYPE_STOP_AT + 1):
+        d = await brain.decide(obs(f"screen {i}"), [], turn)  # each step changes the screen
+        assert brain.retype_streak(turn) == i
+        assert ("you typed the same text" in fake.text()) == (i >= RETYPE_WARN_AT)
+        assert (brain.stop_reason(turn) is not None) == (i >= RETYPE_STOP_AT)
+        record(turn, d.action)
+
+
+async def test_different_text_is_not_a_retype():
+    fake = FakeOllama([_act(kind="type", element=1, text=f"line {i}") for i in range(4)])
+    brain = make(fake)
+    turn = Turn(user="x")
+    for i in range(4):
+        record(turn, (await brain.decide(obs(f"screen {i}"), [], turn)).action)
+    assert brain.retype_streak(turn) == 1
+    assert "you typed the same text" not in fake.text()

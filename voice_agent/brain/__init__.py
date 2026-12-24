@@ -34,6 +34,7 @@ from voice_agent.brain.prompts import (
     ACTION_SCHEMA,
     CORRECTION_PROMPT,
     NO_PROGRESS_TEXT,
+    RETYPE_TEXT,
     STUCK_TEXT,
     SYSTEM_PROMPT,
     StepNote,
@@ -55,7 +56,8 @@ from voice_agent.models import (
 log = logging.getLogger("voice_agent.brain")
 
 __all__ = [
-    "ACTION_SCHEMA", "NO_PROGRESS_STOP_AT", "NO_PROGRESS_WARN_AT", "STUCK_STOP_AT", "STUCK_WARN_AT",
+    "ACTION_SCHEMA", "NO_PROGRESS_STOP_AT", "NO_PROGRESS_WARN_AT", "RETYPE_STOP_AT", "RETYPE_WARN_AT",
+    "STUCK_STOP_AT", "STUCK_WARN_AT",
     "SYSTEM_PROMPT", "Brain", "GroundingError",
     "ModelMissing", "OllamaClient", "OllamaError", "OllamaUnavailable", "ParseError", "StepNote",
     "build_messages", "describe_target", "ground", "make_brain", "normalize_app_name", "parse_decision",
@@ -68,6 +70,10 @@ STUCK_STOP_AT = 5
 #: Consecutive steps of any kind with no screen change (catches A/B/A/B loops): warn, then stop.
 NO_PROGRESS_WARN_AT = 4
 NO_PROGRESS_STOP_AT = 6
+#: The same text typed this many times in a row (each time changes the screen, so the guards above
+#: miss it; small models retype a finished request): warn, then stop.
+RETYPE_WARN_AT = 2
+RETYPE_STOP_AT = 4
 #: Warn in the log when Ollama's prompt count gets this close to num_ctx.
 CTX_WARN_MARGIN = 512
 DESCRIBE_NUM_PREDICT = 320
@@ -273,6 +279,20 @@ class Brain:
             streak += 1
         return streak
 
+    def retype_streak(self, turn: Turn) -> int:
+        """How many of the turn's latest steps typed the very same text."""
+        streak, text = 0, None
+        for step in reversed(turn.steps):
+            a = step.action
+            if a.kind != "type" or not (a.text or "").strip():
+                break
+            t = a.text.strip().casefold()
+            if text is not None and t != text:
+                break
+            text = t
+            streak += 1
+        return streak
+
     def stop_reason(self, turn: Turn) -> str | None:
         """Why the agent should end the turn now (call right after decide()), or None. Covers both
         the identical-repeat guard and the no-progress guard."""
@@ -280,6 +300,8 @@ class Brain:
             return f"the same step had no visible effect {n} times"
         if (n := self.no_progress_streak(turn)) >= NO_PROGRESS_STOP_AT:
             return f"the last {n} steps did not change the screen"
+        if (n := self.retype_streak(turn)) >= RETYPE_STOP_AT:
+            return f"the same text was typed {n} times in a row"
         return None
 
     def _stuck_warning(self, turn: Turn) -> str | None:
@@ -289,6 +311,8 @@ class Brain:
             return STUCK_TEXT.format(what=action_compact(last.action, note.target if note else ""), n=n)
         if (n := self.no_progress_streak(turn)) >= NO_PROGRESS_WARN_AT:
             return NO_PROGRESS_TEXT.format(n=n)
+        if (n := self.retype_streak(turn)) >= RETYPE_WARN_AT:
+            return RETYPE_TEXT.format(n=n)
         return None
 
     def _messages(self, obs: Observation, conversation: list[Turn], turn: Turn, coord: CoordMode,

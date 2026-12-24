@@ -270,3 +270,9 @@ async def test_decide_without_screenshot():
     brain, rec = make_test_brain([SAY])
     await brain.decide(obs(screenshot_png=None), [], Turn(user="hi"))
     assert rec.images() == []
+
+
+def test_prompt_says_say_means_speak():
+    from voice_agent.brain.prompts import system_prompt
+    p = system_prompt(platform="win32")
+    assert '"Say ..." or "tell me ..." means speak it to the user with say' in p

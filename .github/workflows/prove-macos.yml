@@ -147,8 +147,19 @@ jobs:
                    NSAutomaticDashSubstitutionEnabled NSAutomaticTextReplacementEnabled; do
             defaults write -g "$k" -bool false
           done
-          # 10 s per app; exits 1 when any app does not answer (prove then fails those scenarios at once)
-          python -m voice_agent.prove.platform_macos --check --timeout 10 | tee "$EVIDENCE/ci-logs/automation-check.json"
+          # 10 s per app; exits 1 when any app does not answer (prove then fails those scenarios at once).
+          # tccd sometimes keeps its old view of the databases after the restart (seen once: every row
+          # in place, Accessibility still not trusted): grant again and restart it, up to three times.
+          for attempt in 1 2 3; do
+            python -m voice_agent.prove.platform_macos --check --timeout 10 > "$EVIDENCE/ci-logs/automation-check.json" || true
+            cat "$EVIDENCE/ci-logs/automation-check.json"
+            if python -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get("accessibility_trusted") else 1)' \
+                 "$EVIDENCE/ci-logs/automation-check.json"; then break; fi
+            echo "Accessibility not trusted yet (attempt $attempt): granting again and restarting tccd"
+            bash scripts/macos_ci_tcc.sh "$(python -c 'import sys; print(sys.executable)')" \
+              "$(python -c 'import sys,os; print(os.path.realpath(sys.executable))')" "$(command -v ffmpeg)" || true
+            sleep 5
+          done
 
       # BlackHole 2ch: the virtual microphone (the harness plays into it, the agent records it).
       # BlackHole 16ch as the system output: the speaker monitor S9 records what `say` plays.

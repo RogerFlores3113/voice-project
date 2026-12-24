@@ -108,7 +108,7 @@ class FakePopen:
 def popen(monkeypatch):
     FakePopen.runs, FakePopen.result, FakePopen.raise_timeout = [], (0, "", ""), False
     monkeypatch.setattr(subprocess, "Popen", FakePopen)
-    monkeypatch.setattr(macmod.os, "killpg", lambda pid, sig: None)
+    monkeypatch.setattr(macmod.os, "killpg", lambda pid, sig: None, raising=False)
     return FakePopen
 
 

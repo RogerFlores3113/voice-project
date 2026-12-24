@@ -38,11 +38,11 @@ on:
       - "**/*.md"
 
 permissions:
-  contents: read
+  contents: write  # publishes the evidence branch
 
 concurrency:
   group: prove-linux-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'push' }}
+  cancel-in-progress: false
 
 env:
   MODEL: ${{ inputs.model || 'qwen3-vl:2b' }}
@@ -211,6 +211,13 @@ jobs:
           path: evidence/
           if-no-files-found: warn
           retention-days: 30
+
+      - name: Publish evidence branch (readable with git) and print reports
+        if: always()
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash scripts/ci_publish_evidence.sh "$EVIDENCE" linux
 
       - name: Pass only if every prove run passed
         if: always()

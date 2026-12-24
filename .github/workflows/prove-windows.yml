@@ -39,11 +39,11 @@ on:
       - "**/*.md"
 
 permissions:
-  contents: read
+  contents: write  # publishes the evidence branch
 
 concurrency:
   group: prove-windows-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'push' }}
+  cancel-in-progress: false
 
 env:
   MODEL: ${{ inputs.model || 'qwen3-vl:2b' }}
@@ -102,7 +102,7 @@ jobs:
         continue-on-error: true  # a unit failure is reported, but the real proof runs still happen
         run: |
           python -m pytest -q tests/test_win_*.py
-          python -m pytest -q -x
+          python -m pytest -q
 
       - name: ffmpeg
         shell: pwsh
@@ -140,19 +140,19 @@ jobs:
           }
           $dir = Join-Path $env:LOCALAPPDATA 'Programs\Ollama'
           $dir | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
-          # The installer starts the tray app and its server; replace it with ours (cached models folder, log file).
+          # The installer's tray app runs a server on the default models folder; replace it with ours.
           Get-Process -Name 'ollama*' -ErrorAction SilentlyContinue | Stop-Process -Force
           Start-Sleep -Seconds 2
           New-Item -ItemType Directory -Force $env:OLLAMA_MODELS | Out-Null
-          Start-Process -FilePath (Join-Path $dir 'ollama.exe') -ArgumentList 'serve' -WindowStyle Hidden `
-            -RedirectStandardOutput (Join-Path $env:RUNNER_TEMP 'ollama.out.log') `
-            -RedirectStandardError (Join-Path $env:RUNNER_TEMP 'ollama.log')
+          $env:Path = "$dir;$env:Path"
+          ./scripts/ci_ollama_up.ps1 -TimeoutSeconds 120
           & (Join-Path $dir 'ollama.exe') --version
 
       - name: Pull the model
         id: ollama
         if: env.RUN_OLLAMA == 'true'
         run: |
+          pwsh -NoProfile -File scripts/ci_ollama_up.ps1 -TimeoutSeconds 120
           python scripts/ollama_models.py wait --timeout 120
           chosen=$(python scripts/ollama_models.py ensure "$MODEL" --fallback "$FALLBACK_MODEL" | tail -n1 | tr -d '\r')
           echo "model=$chosen" >> "$GITHUB_OUTPUT"
@@ -203,6 +203,7 @@ jobs:
           VA_OLLAMA__VISION_MODEL: ${{ steps.ollama.outputs.model }}
         run: |
           set +e
+          pwsh -NoProfile -File scripts/ci_ollama_up.ps1 -TimeoutSeconds 120
           voice-agent prove --model "ollama:${{ steps.ollama.outputs.model }}" --audio "${{ steps.audio.outputs.path }}" \
             --scenarios "$SCENARIOS" --out "$EVIDENCE" --record --keep-going
           code=$?
@@ -242,6 +243,13 @@ jobs:
           path: evidence/
           if-no-files-found: warn
           retention-days: 30
+
+      - name: Publish evidence branch (readable with git) and print reports
+        if: always()
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash scripts/ci_publish_evidence.sh "$EVIDENCE" windows
 
       - name: Pass only if every prove run passed
         if: always()
